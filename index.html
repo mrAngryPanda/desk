@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pairs Desk Live — парний трейдинг криптовалют</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e14;
+  --card:#11161f;
+  --surf:#161c28;
+  --text:#e6edf7;
+  --muted:#7d8ca3;
+  --line:#1f2838;
+  --line-hi:#2d3a52;
+  --long:#00e5a8;
+  --short:#ff4d6d;
+  --warn:#f5a623;
+  --acc:#4f7df3;
+  --chip:#171e2b;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(1200px 500px at 50% -180px,rgba(79,125,243,.09),transparent 70%) no-repeat,var(--bg);
+  color:var(--text);
+  font:400 13.5px/1.45 var(--sans);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-hi);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+.wrap{max-width:1400px;margin:0 auto;padding:18px 20px 48px}
+header{
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line);
+}
+.hleft{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+h1{
+  margin:0;font-size:21px;line-height:1.1;font-weight:800;letter-spacing:-.02em;
+  display:flex;align-items:center;gap:8px;color:#fff;
+}
+h1::before{
+  content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+  background:linear-gradient(135deg,var(--long),var(--acc));
+  box-shadow:0 0 12px rgba(0,229,168,.55);
+}
+.vtabs{margin-top:0;display:inline-flex}
+#vjournal iframe{
+  display:block;width:100%;height:calc(100vh - 125px);min-height:520px;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);
+}
+#vdesk[hidden],#vjournal[hidden]{display:none}
+.hr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.st{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:5px 12px;font:600 12px var(--mono);width:190px;overflow:hidden;white-space:nowrap;flex:none;
+}
+#stt{overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.long{background:var(--long);box-shadow:0 0 8px var(--long)}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.short{background:var(--short);box-shadow:0 0 8px var(--short)}
+
+.seg{
+  display:inline-flex;background:var(--card);border:1px solid var(--line);
+  border-radius:7px;padding:2px;gap:2px;
+}
+.seg button{
+  font:600 12.5px var(--sans);border:0;background:none;color:var(--muted);
+  padding:5px 12px;border-radius:5px;cursor:pointer;transition:all .15s ease;
+}
+.seg button:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.seg button.on{background:var(--surf);color:#fff;box-shadow:inset 0 0 0 1px var(--line-hi)}
+.seg.sm{background:var(--bg)}.seg.sm button{padding:4px 9px;font-size:12px}
+
+.dd{position:relative}
+.ddb{
+  font:600 12.5px var(--sans);background:var(--card);border:1px solid var(--line);
+  border-radius:7px;padding:6px 12px;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s;
+}
+.ddb:hover{border-color:var(--line-hi);background:var(--surf)}
+.pop{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:30;
+  width:min(340px,calc(100vw - 40px));
+  background:rgba(17,22,31,.96);backdrop-filter:blur(14px);
+  border:1px solid var(--line-hi);border-radius:10px;padding:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,.65);display:grid;gap:10px;
+}
+.pop[hidden],.cbl[hidden]{display:none}
+.pop p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.45}
+
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin-bottom:12px;
+}
+label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
+input[type=number],.cb input,.pop input[type=text],.pop input[type=password]{
+  width:100%;font:500 13.5px var(--mono);color:var(--text);
+  background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;
+  transition:border-color .15s;
+}
+.cb input{font-family:var(--sans);font-weight:600}
+input:hover{border-color:var(--line-hi)}
+.cb{position:relative}
+.cbl{
+  position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;max-height:260px;overflow:auto;
+  background:var(--surf);border:1px solid var(--line-hi);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.65);
+}
+.opt{padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:13px}
+.opt b{font-family:var(--mono);font-size:12.5px}
+.opt span{color:var(--muted);font-size:12px}
+.opt.on,.opt:hover{background:rgba(79,125,243,.16)}.opt.none{cursor:default;color:var(--muted)}
+
+button.go{
+  font:600 13px var(--sans);background:var(--acc);color:#fff;border:1px solid transparent;
+  border-radius:6px;padding:8px 14px;cursor:pointer;width:100%;transition:filter .15s,transform .05s;
+}
+button.go:hover{filter:brightness(1.1)}
+button.go:active{transform:translateY(1px)}
+button.alt{background:var(--surf);color:var(--text);border:1px solid var(--line)}
+button.alt:hover{border-color:var(--line-hi);background:#1c2433;filter:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px solid var(--acc);outline-offset:1px}
+
+.note{color:var(--warn);font-size:12.5px;font-weight:500;min-height:18px;margin:0 0 8px}
+
+.list{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+}
+.cols,.row{
+  display:grid;grid-template-columns:1.8fr .9fr 1fr .9fr .8fr .7fr .7fr 1fr 22px;
+  gap:8px;align-items:center;padding:9px 16px;
+}
+.cols{
+  background:rgba(255,255,255,.015);border-bottom:1px solid var(--line);padding-left:44px;
+}
+.sh{
+  font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);background:none;border:0;padding:3px 0;text-align:center;cursor:pointer;
+}
+.cols .sh:first-child{text-align:left}
+.sh:hover{color:var(--text)}
+.sh.on{color:var(--long)}
+
+.item{border-bottom:1px solid var(--line);position:relative;background:var(--card);transition:background .12s}
+.item:last-child{border-bottom:0}
+.item.open{background:#0f141d}
+.row{width:100%;cursor:pointer;padding-left:44px;user-select:none;-webkit-user-select:none}
+.row:hover{background:rgba(255,255,255,.028)}
+.pn{font:700 14.5px var(--mono);letter-spacing:-.01em;display:inline-flex;align-items:center;color:#fff}
+.v{font:600 13.5px var(--mono);text-align:center}
+.chev{color:var(--muted);transition:transform .2s;justify-self:end;font-size:12px}
+.item.open .chev{transform:rotate(180deg);color:var(--text)}
+
+.det{padding:10px 16px 16px;background:var(--bg);border-top:1px solid var(--line)}
+.tabs{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.del{margin-left:auto;font:600 12px var(--sans);background:none;border:0;color:var(--short);cursor:pointer;opacity:.85}
+.del:hover{opacity:1;text-decoration:underline}
+
+.cv{
+  width:100%;height:780px;display:block;background:#0d1118;
+  border:1px solid var(--line);border-radius:8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.rw{position:relative}
+.star{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  background:none;border:0;font-size:17px;line-height:1;cursor:pointer;color:var(--muted);padding:4px;z-index:1;
+}
+.star:hover,.star.on{color:var(--warn)}
+.item.fl{border-bottom:1px solid rgba(79,125,243,.45)}
+.item.nl{border-bottom:1px solid rgba(245,166,35,.45)}
+.item.sl{border-bottom:1px solid rgba(245,166,35,.55)}
+.item.el{border-bottom:1px solid rgba(0,229,168,.4)}
+.item.drg{z-index:5;box-shadow:0 12px 36px rgba(0,0,0,.7);cursor:grabbing;background:var(--surf)}
+
+.sw{
+  margin-left:8px;width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--line);background:var(--surf);color:var(--muted);
+  font-size:11px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;
+}
+.sw:hover{color:var(--long);border-color:var(--long)}
+.nw{
+  margin-left:8px;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(79,125,243,.2);color:#8ab0ff;border:1px solid rgba(79,125,243,.4);
+  border-radius:4px;padding:1px 6px;display:inline-block;
+}
+.pcell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.bellw{display:inline-flex;color:var(--warn);flex:none;margin-left:6px}
+
+.rz{
+  font:600 12px var(--sans);background:var(--card);border:1px solid var(--line);
+  color:var(--text);border-radius:6px;padding:5px 10px;cursor:pointer;transition:all .15s;
+}
+.rz:hover{border-color:var(--line-hi);background:var(--surf)}
+.rz.on{background:rgba(79,125,243,.2);border-color:var(--acc);color:#fff}
+
+.tb{
+  position:fixed;z-index:60;display:flex;align-items:center;gap:6px;
+  background:rgba(22,28,40,.95);backdrop-filter:blur(10px);
+  border:1px solid var(--line-hi);border-radius:8px;padding:5px 8px;box-shadow:0 12px 36px rgba(0,0,0,.6);
+}
+.tb[hidden]{display:none}
+.tb .grip{cursor:grab;color:var(--muted);padding:2px 4px;user-select:none;touch-action:none;letter-spacing:-2px;font-size:14px}
+.tb .tbc{position:relative;display:inline-flex;align-items:center;cursor:pointer;padding:2px 6px;font-size:15px}
+.tb .tbc span{border-bottom:2px solid #2962ff;line-height:1.1}
+.tb .tbc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.tb select{font:600 12px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+.tb button{background:none;border:0;cursor:pointer;font-size:14px;color:var(--text);padding:2px 4px}
+
+.cw{position:relative}
+.cw2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv.half{height:620px}
+.ctb{
+  position:absolute;right:68px;top:8px;z-index:3;display:flex;align-items:center;gap:5px;
+  background:rgba(17,22,31,.88);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:7px;padding:3px 6px;box-shadow:0 6px 20px rgba(0,0,0,.45);
+}
+.ctb .grip{cursor:grab;color:var(--muted);padding:2px 3px;user-select:none;touch-action:none;letter-spacing:-2px;font-size:13px}
+.row>.emp::before{display:none}
+.pb{gap:8px 12px;margin-top:0}
+.pg{display:inline-flex;align-items:center;gap:4px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;border-radius:6px;
+  padding:3px 6px 3px 9px;font:600 12px var(--mono);background:var(--card);border:1px solid var(--line);
+}
+.chip.in{color:var(--warn);border-color:rgba(245,166,35,.35);background:rgba(245,166,35,.07)}
+.chip.out{color:var(--long);border-color:rgba(0,229,168,.35);background:rgba(0,229,168,.07)}
+.chip.sl{color:var(--short);border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.07)}
+.wsel{font:600 12px var(--mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 5px}
+.chip .wsel{padding:1px 4px;font-size:11px}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px;font-size:12px}
+.chip button:hover{color:#fff}
+
+.hist{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 10px;overflow:hidden}
+.hrow{
+  display:grid;grid-template-columns:2.4fr .7fr 1.2fr 1.2fr .9fr 28px;
+  gap:8px;align-items:center;padding:7px 12px;font:500 12.5px var(--mono);border-bottom:1px solid var(--line);
+}
+.hrow:last-child{border-bottom:0}
+.hrow.hh{color:var(--muted);font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;background:rgba(255,255,255,.015)}
+.hrow[data-hs]{cursor:pointer}.hrow[data-hs]:hover{background:rgba(255,255,255,.03)}
+.hrow.on{background:rgba(79,125,243,.14)}
+.hrow button{background:none;border:0;color:var(--muted);cursor:pointer}
+
+.grp{
+  display:flex;align-items:center;gap:8px;padding:6px 16px;
+  background:rgba(255,255,255,.02);border-bottom:1px solid var(--line);
+  font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);cursor:pointer;user-select:none;
+}
+.grp:hover{color:var(--text)}
+.grp .gch{display:inline-block;width:12px;transition:transform .15s}
+.grp.col .gch{transform:rotate(-90deg)}
+.grp .gn{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 11px var(--mono)}
+
+.pop.wide{width:min(700px,calc(100vw - 40px));padding:0;overflow:hidden}
+.hsum{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);background:var(--surf)}
+.hsum b{color:var(--text);font-family:var(--mono)}
+#hlist{max-height:min(60vh,520px);overflow:auto}
+.hrow.hm{grid-template-columns:1.1fr 2.2fr .7fr 1.1fr 1.1fr .9fr}
+.hrow.hm[data-ho]{cursor:pointer}.hrow.hm[data-ho]:hover{background:rgba(255,255,255,.03)}
+@media (max-width:820px){
+  .pop.wide{position:fixed;left:16px;right:16px;top:80px;width:auto}
+  .hrow.hm{grid-template-columns:1fr 1.6fr .7fr .9fr .9fr .8fr;font-size:11px;gap:4px}
+}
+.go.arm{background:var(--short);border-color:var(--short);color:#fff}
+
+.tbar{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}
+.tbar .pop{left:0;right:auto}
+.ddb.ico{padding:6px 10px;display:inline-flex;align-items:center}
+.rblk{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start}
+.rblk .chips{flex-basis:auto;justify-content:flex-start;margin:0}
+
+.ctb .afb{
+  position:static;height:auto;width:28px;padding:4px 0;font:700 12px var(--mono);
+  border-radius:5px;background:var(--card);color:var(--muted);border:1px solid var(--line);cursor:pointer;
+}
+.ctb .afb.on{background:rgba(79,125,243,.22);border-color:var(--acc);color:#fff}
+
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);margin:0;text-transform:none;letter-spacing:0}
+.chk input{width:auto}
+#tgst{min-height:16px}
+.albt{background:none;border:0;cursor:pointer;color:var(--muted);padding:0 2px;display:inline-flex;align-items:center}
+.albt.on{color:var(--warn)}
+.tb #tba{color:var(--muted);padding:2px 4px;display:inline-flex}
+.tb #tba.on{color:var(--warn)}
+.sh2{font:700 12px var(--sans);color:var(--text)}
+.pop:not(.wide){max-height:min(78vh,720px);overflow:auto}
+
+.ctb .rfb{
+  background:var(--card);border:1px solid var(--line);color:var(--muted);
+  border-radius:5px;padding:4px 6px;cursor:pointer;display:inline-flex;align-items:center;
+}
+.ctb .rfb:hover{color:var(--text);border-color:var(--line-hi)}
+.ctb .rfb.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+details.acc{border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+details.acc>summary{cursor:pointer;padding:8px 10px;font:600 12.5px var(--sans);list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
+details.acc:not([open])>summary::after{transform:rotate(-90deg)}
+details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
+.cnt{background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:0 6px;font:600 11px var(--mono);color:var(--muted)}
+.addrow{display:flex;gap:6px;align-items:center}
+.addrow input{flex:1}
+.addrow .go{width:auto;padding:7px 12px}
+
+.addp{display:grid;grid-template-columns:1fr 36px 1fr 1fr 1fr 1fr;gap:10px;align-items:end}
+.swp{
+  height:34px;border-radius:6px;border:1px solid var(--line);background:var(--bg);
+  color:var(--muted);font:600 15px var(--sans);cursor:pointer;transition:all .15s;
+}
+.swp:hover{border-color:var(--long);color:var(--long)}
+
+.hint{font-size:11.5px;color:var(--muted);line-height:1.4}
+.empty{padding:36px;text-align:center;color:var(--muted);font-size:13px}
+.foot{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.55;max-width:105ch}
+
+.apop{left:0;right:auto;width:min(300px,calc(100vw - 40px))}
+#ast:empty{display:none}#ast{color:var(--text)}
+.bwrap{position:relative;display:inline-flex}
+.bbtn{display:inline-flex;align-items:center;gap:5px}
+.bpop{
+  position:absolute;left:0;top:calc(100% + 6px);z-index:6;width:300px;max-width:78vw;
+  background:var(--surf);border:1px solid var(--line-hi);border-radius:8px;padding:12px;
+  box-shadow:0 12px 34px rgba(0,0,0,.6);display:grid;gap:8px;font-size:12.5px;text-align:left;
+}
+.bpop .bl{display:flex;flex-wrap:wrap;gap:6px}
+.bpop .bh{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.bpop .chip{display:inline-flex;align-items:center;gap:4px}
+
+@media (max-width:820px){
+ .cols{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 14px 10px 42px}
+ .row{grid-template-columns:repeat(3,1fr);padding:12px 14px 12px 42px}
+ .row>:nth-child(1){grid-column:1/3}.row>:nth-child(9){grid-column:3;grid-row:1}
+ .row>[data-l]::before{content:attr(data-l);display:block;font:600 10.5px var(--sans);text-transform:uppercase;color:var(--muted)}
+ .det{padding:8px 10px 14px}.cv{height:680px}.cv.half{height:540px}.cw2{grid-template-columns:1fr}
+ .hrow{grid-template-columns:1.6fr .6fr 1fr 1fr .8fr 24px;font-size:11.5px;padding:7px}
+ .addp{grid-template-columns:1fr 36px 1fr}.addp>:nth-child(4),.addp>:nth-child(5),.addp>:nth-child(6){grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="hleft">
+  <h1>Pairs Desk Live</h1>
+  <div class="seg vtabs" id="vtabs" role="tablist" aria-label="Розділи">
+   <button type="button" role="tab" data-v="desk" class="on" aria-selected="true">Pairs Desk</button>
+   <button type="button" role="tab" data-v="journal" aria-selected="false">Журнал угод</button>
+  </div>
+  <div class="dd">
+   <button class="ddb" id="abtn" type="button" aria-expanded="false" aria-controls="apop" title="Експорт та імпорт усіх даних">Дані ▾</button>
+   <div class="pop apop" id="apop" hidden>
+    <button class="go alt" id="aexp" type="button">Експортувати все</button>
+    <button class="go alt" id="aimp" type="button">Імпортувати все</button><input type="file" id="afile" accept=".json,application/json" hidden>
+    <p id="ast" role="status"></p>
+    <p>Один файл .json із даними Pairs Desk і журналу. У ньому є токен бота Telegram, тож файл нікому не передавайте. Імпорт замінює всі поточні дані; перед заміною їх копія автоматично зберігається файлом.</p>
+   </div>
+  </div>
+ </div>
+ <div class="hr">
+  <span class="st"><span class="dot" id="dot"></span><span id="stt">Запуск…</span></span>
+ </div>
+</header>
+
+<div id="vdesk">
+<section class="panel addp">
+ <div><label for="ia">Актив A</label><div class="cb" id="cbA"><input type="text" id="ia" autocomplete="off" placeholder="Пошук…"><div class="cbl" hidden></div></div></div>
+ <button class="swp" id="swp" type="button" aria-label="Поміняти активи місцями" title="Поміняти місцями">⇄</button>
+ <div><label for="ib">Актив B</label><div class="cb" id="cbB"><input type="text" id="ib" autocomplete="off" placeholder="Пошук…"><div class="cbl" hidden></div></div></div>
+ <div><button class="go alt" id="addb" type="button">Додати пару</button></div>
+ <div><button class="go alt" id="scan" type="button" title="Додає до 8 пар із кореляцією не нижче порогу з налаштувань">Автопідбір пар</button></div>
+ <div><button class="go alt" id="clr" type="button" title="Видаляє всі пари, крім відкритих позицій, обраних і тих, що мають дзвіночок">Очистити пари</button></div>
+</section>
+<div class="tbar">
+  <div class="seg" id="tf" role="group" aria-label="Таймфрейм"></div>
+  <div class="dd">
+   <button class="ddb" id="ddb" type="button" aria-expanded="false" aria-controls="pop">Налаштування ▾</button>
+   <div class="pop" id="pop" hidden>
+    <details class="acc" data-sec="ind"><summary>Індикатори</summary><div class="accb">
+     <div><label for="bb">Період BB</label><input id="bb" type="number" value="20" min="5" max="100"></div>
+     <div><label for="k">Множник <span style="text-transform:none">σ</span> (поріг Z)</label><input id="k" type="number" value="2" min="0.5" max="4" step="0.1"></div>
+     <div><label for="cw">Вікно кореляції (свічок)</label><input id="cw" type="number" value="60" min="10" max="200"></div>
+    </div></details>
+    <details class="acc" data-sec="pick"><summary>Підбір пар</summary><div class="accb">
+     <div><label for="cmin">Мін. кореляція</label><input id="cmin" type="number" value="0.8" min="-1" max="1" step="0.05"></div>
+     <p>Автопідбір бере до 8 пар із кореляцією не нижче порогу, серед токенів, що пройшли фільтр і не виключені.</p>
+     <div class="sh2">Фільтр FDV і MCap</div>
+     <div><label for="fdv">Мін. FDV, $ млн</label><input id="fdv" type="number" value="50" min="0" step="10"></div>
+     <div><label for="mc">Мін. MCap, $ млн</label><input id="mc" type="number" value="0" min="0" step="10"></div>
+     <p>FDV і MCap беруться з CoinGecko та фільтрують і вибір активів, і пари в таблиці.</p>
+     <div class="sh2">Виключені токени <span class="cnt" id="exn">0</span></div>
+     <p>Пари з цими токенами автопідбір не шукатиме. Можна вписати кілька тікерів через кому чи пробіл.</p>
+     <div class="addrow"><input id="exi" type="text" autocomplete="off" placeholder="Тікер, напр. DOGE"><button class="go alt" id="exa" type="button">Виключити</button></div>
+     <div class="chips" id="exl"></div>
+    </div></details>
+    <details class="acc" data-sec="sig"><summary>Сигнал (дзвіночок)</summary><div class="accb">
+     <div><label for="hz">Поріг |Z-score|</label><input id="hz" type="number" value="1.8" min="0.5" max="4" step="0.1"></div>
+     <div><label for="rl">Long: RSI не вище</label><input id="rl" type="number" value="35" min="1" max="99"></div>
+     <div><label for="rh">Short: RSI не нижче</label><input id="rh" type="number" value="65" min="1" max="99"></div>
+    </div></details>
+    <details class="acc" data-sec="tg"><summary>Telegram</summary><div class="accb">
+     <div class="sh2">Підключення</div>
+     <div><label for="tgt">Токен бота</label><input id="tgt" type="password" autocomplete="off" placeholder="123456:ABC…"></div>
+     <div><label for="tgc">Chat ID</label><input id="tgc" type="text" autocomplete="off" placeholder="наприклад 123456789"></div>
+     <div><label for="tga">Адреса API (необов’язково)</label><input id="tga" type="text" autocomplete="off" placeholder="https://api.telegram.org"></div>
+     <div><button class="go alt" id="tgtest" type="button">Надіслати тест</button></div>
+     <p id="tgst"></p>
+     <p>Бота створіть у @BotFather, напишіть йому будь-що й візьміть свій Chat ID (наприклад у @userinfobot). Сповіщення надсилає ця сторінка, тож вони працюють лише поки вона відкрита. Якщо Telegram відповідає «Bad Gateway» чи не відповідає, сторінка повторює спробу до 3 разів; якщо не допомагає, спробуйте VPN (або вимкніть його) чи вкажіть власну адресу API-проксі.</p>
+     <div class="sh2">Що надсилати: дзвіночок, 1д</div>
+     <label class="chk"><input type="checkbox" id="tgs1d" checked> Надсилати сигнали на 1д</label>
+     <p>Одне сповіщення на пару на добу для 1д.</p>
+     <div class="sh2">Що надсилати: дзвіночок, 1т</div>
+     <label class="chk"><input type="checkbox" id="tgs1w" checked> Надсилати сигнали на 1т</label>
+     <p>Одне сповіщення на пару на добу для 1т, ліміт окремий від 1д.</p>
+     <div class="sh2">Що надсилати: лінії BB</div>
+     <p>Вмикаються дзвіночком на самій парі (праворуч від «Історія»): оберіть таймфрейм і лінію. Одне сповіщення на добу для кожної обраної лінії.</p>
+     <div class="sh2">Що надсилати: лінії</div>
+     <p>Сповіщення для входу, виходу, стопу й трендових ліній вмикаються дзвіночком біля лінії. Кожна лінія надсилає не більше одного сповіщення на добу й лишається активною, поки ви не вимкнете дзвіночок.</p>
+    </div></details>
+    <details class="acc" data-sec="data"><summary>Дані</summary><div class="accb">
+     <div><button class="go alt" id="dexp" type="button">Експортувати дані</button></div>
+     <div><button class="go alt" id="dimp" type="button">Імпортувати дані</button><input type="file" id="dfile" accept=".json,application/json" hidden></div>
+     <p id="dst"></p>
+     <p>Експорт зберігає у файл .json усе: пари, обрані, лінії, позиції, історію угод, виключені токени, налаштування і Telegram (разом із токеном бота, тож файл нікому не передавайте). Імпорт замінює всі поточні дані даними з файлу, тому перед ним варто зробити експорт.</p>
+    </div></details>
+   </div>
+  </div>
+  <div class="dd">
+   <button class="ddb ico" id="hbtn" type="button" aria-expanded="false" aria-controls="hpop" aria-label="Історія угод" title="Історія угод"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v13a3 3 0 0 1-3 3H8a2 2 0 0 1-2-2z"/><path d="M6 4a2 2 0 0 0-2 2v1h2"/><path d="M9 9h6M9 12.5h6M9 16h3.5"/></svg></button>
+   <div class="pop wide" id="hpop" hidden><div id="hlist"></div></div>
+  </div>
+</div>
+<p class="note" id="note"></p>
+
+<section class="list" id="list"></section>
+<p class="foot">Ціна пари — співвідношення A/B за цінами безстрокових ф'ючерсів Binance USDⓈ-M (свічки: open/open, high/high, low/low, close/close). Bollinger Bands — SMA і σ за закриттям, Z-score = (ціна − SMA) / σ, тож Z = ±σ-множник означає дотик до смуги. RSI 14 — Wilder, жовта лінія — його SMA 14. ADX 14 — Wilder, рахується по свічках співвідношення: значення вище 25 означає, що співвідношення в тренді, і повернення до середнього менш імовірне. Кореляція — по змінах цін між свічками. Це інструмент аналізу, а не фінансова порада.</p>
+</div>
+<div id="vjournal" hidden><iframe id="jframe" title="Журнал угод"></iframe></div>
+</div>
+
+<div class="tb" id="tb" hidden role="toolbar" aria-label="Налаштування лінії">
+ <span class="grip" id="tbg" title="Перетягнути панель">⋮⋮</span>
+ <label class="tbc" title="Колір лінії"><span id="tbpen">✎</span><input type="color" id="tbcol" value="#2962ff"></label>
+ <select id="tbw" title="Товщина"><option value="1">1px</option><option value="2">2px</option><option value="3">3px</option><option value="4">4px</option></select>
+ <select id="tbs" title="Стиль"><option value="0">Суцільна</option><option value="1">Пунктир</option><option value="2">Крапки</option></select>
+ <button id="tba" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення при перетині лінії"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button>
+ <button id="tbd" type="button" title="Видалити (Del)" aria-label="Видалити лінію">🗑</button>
+</div>
+<!-- ЖУРНАЛ УГОД: окрема сторінка всередині цього файлу (власні стилі та код), показується у вкладці через iframe srcdoc.
+     Закривний тег script тут пишеться як <\/script>. -->
+<script type="text/html" id="jsrc">
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Журнал результатів</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0b0e14;--surf:#11161f;--surf2:#171e2b;--ink:#e6edf7;--mute:#7d8ca3;--line:#1f2838;--line-hi:#2d3a52;
+  --acc:#4f7df3;--accs:rgba(79,125,243,.16);--pos:#00e5a8;--poss:rgba(0,229,168,.12);--neg:#ff4d6d;--negs:rgba(255,77,109,.12);
+  --mono:"JetBrains Mono",ui-monospace,monospace;--sans:Inter,system-ui,sans-serif;
+  color-scheme:dark;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-y:scroll}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13.5px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0;color:#fff}
+.sub{color:var(--mute);margin:2px 0 0;font-size:12.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:600 12.5px var(--sans);border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:7px 12px;border-radius:7px;cursor:pointer;transition:all .15s}
+button:hover,.btn:hover{border-color:var(--line-hi);background:var(--surf2)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{filter:brightness(1.1)}
+:focus-visible{outline:1.5px solid var(--acc);outline-offset:1px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:3px;background:var(--surf);border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+.tab{border:0;background:none;padding:6px 13px;border-radius:6px;color:var(--mute);white-space:nowrap;font:600 12.5px var(--sans)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--surf2);color:#fff;box-shadow:inset 0 0 0 1px var(--line-hi)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hero{grid-column:span 6;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;position:relative;min-height:148px}
+.hero .big{font:700 44px/1 var(--mono);letter-spacing:-.03em}
+.st{grid-column:span 3;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.lbl{color:var(--mute);font:600 11.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.val{font:700 24px var(--mono);letter-spacing:-.02em}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start}
+.card h2{font:700 14px var(--sans);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.chip{font:600 12px var(--mono);padding:2px 9px;border-radius:5px;background:var(--surf2);border:1px solid var(--line)}
+.chip.pos{background:var(--poss);border-color:rgba(0,229,168,.3)}.chip.neg{background:var(--negs);border-color:rgba(255,77,109,.3)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);text-align:left;padding:6px}
+td{padding:4px 6px;border-top:1px solid var(--line);font:500 13px var(--mono)}
+td.n{color:var(--mute);width:28px;text-align:center;font-size:12px}
+input,select{font:600 13px var(--mono);width:100%;min-width:64px;padding:6px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink)}
+input:hover,select:hover{background:var(--surf2)}
+input:focus,select:focus{background:var(--bg);border-color:var(--acc);outline:0}
+input[type=number]{text-align:right}
+td.x{width:70px;white-space:nowrap;text-align:right}
+.x button.has{color:var(--pos);text-shadow:0 0 8px var(--pos)}.x button[data-pen]:hover{color:var(--acc)}
+.cr td{border-top:0;padding-top:0}.ci{font:400 12.5px var(--sans);color:var(--mute);font-style:italic}
+.x button{border:0;background:none;color:var(--mute);padding:3px 6px}
+.x button:hover{color:var(--neg)}
+.add{margin-top:10px;width:100%;border-style:dashed;border-color:var(--line-hi);color:var(--mute);background:transparent}
+.add:hover{color:#fff;border-color:var(--acc)}
+.empty{color:var(--mute);padding:14px 6px;font-family:var(--sans)}
+.st3{grid-column:span 4}.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.scr{max-height:520px;overflow-y:auto}
+.tot td{border-top:2px solid var(--line-hi);padding-top:9px;padding-bottom:6px}
+.cols table{table-layout:fixed}
+.tab.cur{background:rgba(245,166,35,.16);color:#f5a623;border:1px solid rgba(245,166,35,.35)}.tab.cur[aria-selected=true]{background:#f5a623;color:#0b0e14}
+.hd{display:flex;gap:6px}
+.hrow{display:block}
+.eye{position:absolute;top:12px;left:12px;padding:5px 7px;border-radius:6px;line-height:0;color:var(--mute)}.eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eye .sl{display:none}.hide .eye .sl{display:inline}.hide .eye{color:var(--acc)}
+.hide .sum{color:transparent!important;position:relative;user-select:none}
+.hide .sum::after{content:"*****";position:absolute;inset:0;color:var(--ink);font-weight:700}
+.hide .chip.sum{background:var(--surf2)}
+.hide .sum.hrow::after{content:none}
+.dd>summary{list-style:none;cursor:pointer;font:700 14px var(--sans);display:flex;justify-content:space-between;align-items:center;color:#fff}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:.2s}
+.dd[open]>summary:after{transform:rotate(-135deg)}.dd[open]>summary{margin-bottom:12px}
+.meter{height:6px;border-radius:99px;background:var(--surf2);margin:10px 0;overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:var(--pos)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surf2);border:1px solid var(--line-hi);color:#fff;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;font-size:13px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.hero{grid-column:span 12}.st{grid-column:span 6}.cols,.cols2{grid-template-columns:1fr}.st3{grid-column:span 12}.hero .big{font-size:36px}}
+@media(max-width:480px){.wrap{padding:16px 12px 48px}.card{padding:14px 12px}.cols,.cols2{grid-template-columns:minmax(0,1fr)}.cols input,.cols select{min-width:0;padding:6px 4px;font-size:12.5px}.cols td,.cols th{padding-left:3px;padding-right:3px}.cols th{font-size:10px;letter-spacing:0}.cols th:first-child{width:26px!important}.cols th:nth-last-child(2){width:78px!important}.cols th:last-child{width:54px!important}.cols th:nth-child(3):nth-last-child(3){width:78px!important}.cols .x button{padding:3px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Журнал результатів</h1><p class="sub">Парні трейди та спекуляції по місяцях</p></div>
+ <div class="acts">
+  <button id="bCsv">Експорт CSV</button>
+  <button id="bJson">Експорт JSON</button>
+  <button id="bImp">Імпорт</button>
+  <input type="file" id="file" accept=".json,.csv" hidden>
+ </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Місяці"></nav>
+<main id="main"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const seed=()=>({months:MN.map((n,i)=>({id:'2026-'+String(i+1).padStart(2,'0'),name:n,pairs:[],specs:[]}))});
+let S,view='all',dl=null;
+const L=(t,r,c)=>[t,'long',r,c],T='перенос';
+const DATA={5:{p:[],s:[]},6:{p:[],s:[]},7:{p:[],s:[]},8:{p:[],s:[]},9:{p:[],s:[]},11:{p:[],s:[]}};
+function fillM(m,d){m.pairs=d.p.map(([pair,result,c])=>({pair,result,c:c||''}));m.specs=d.s.map(([token,side,result,c])=>({token,side,result,c:c||''}))}
+function load(){try{const j=localStorage.getItem('tj-v2');if(j){S=JSON.parse(j);S.filled=S.filled||[5,6,7,8,9];S.months.forEach(m=>{const k=+m.id.slice(5);if(DATA[k]&&!S.filled.includes(k)){if(!m.pairs.length&&!m.specs.length)fillM(m,DATA[k]);S.filled.push(k)}});save();return}}catch(e){}
+ S=seed();S.months.forEach(m=>{const d=DATA[+m.id.slice(5)];if(d)fillM(m,d)});S.filled=Object.keys(DATA).map(Number)}
+function save(){try{localStorage.setItem('tj-v2',JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const EYE=`<button class="eye" data-eye aria-label="Показати або приховати суми" title="Показати або приховати суми"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M3 3l18 18"/></svg></button>`;
+let hide=false;try{hide=localStorage.getItem('tj-hide')==='1'}catch(e){}
+const applyHide=()=>document.body.classList.toggle('hide',hide);
+function toggleHide(){hide=!hide;applyHide();try{localStorage.setItem('tj-hide',hide?'1':'0')}catch(e){}}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=a=>a.reduce((t,r)=>t+(+r.result||0),0);
+const fmt=n=>new Intl.NumberFormat('uk-UA',{signDisplay:'exceptZero'}).format(n);
+const cls=n=>n>0?'pos':n<0?'neg':'';
+const tot=m=>({p:sum(m.pairs),s:sum(m.specs),t:sum(m.pairs)+sum(m.specs)});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function tabs(){$('#tabs').innerHTML=['all','an',...S.months.map(m=>m.id)].map(id=>{
+ const mm=S.months.find(m=>m.id===id);const n=id==='all'?'Загальні':id==='an'?'Аналітика':(+id.slice(5)||mm.name);
+ return `<button class="tab${id.slice(5)===String(new Date().getMonth()+1).padStart(2,'0')?' cur':''}" role="tab" aria-selected="${id===view}" data-v="${id}" title="${mm?mm.name:n}">${n}</button>`}).join('')}
+
+function stats(m){const all=[...m.pairs,...m.specs].filter(r=>r.result!=null&&r.result!==''&&+r.result!==0).map(r=>+r.result);
+ const t=tot(m),w=all.filter(x=>x>0).length;
+ return {t,n:all.length,wr:all.length?Math.round(w/all.length*100):0,best:all.length?Math.max(...all):0,worst:all.length?Math.min(...all):0}}
+
+const openC=new Set();
+const pen=(k,i,r)=>`<button class="${r.c?'has':''}" data-pen="${k}" data-i="${i}" aria-label="Коментар до угоди">✎</button>`;
+const crow=(k,i,r)=>openC.has(k+i)?`<tr class="cr"><td></td><td colspan="${k==='pairs'?3:4}"><input class="ci" data-k="${k}" data-i="${i}" data-f="c" value="${esc(r.c)}" placeholder="Коментар до угоди" aria-label="Коментар"></td></tr>`:'';
+function rows(m,k){const L=m[k];if(!L.length)return `<tr><td colspan="5" class="empty">Поки немає записів</td></tr>`;
+ return L.map((r,i)=>(k==='pairs'
+ ?`<tr><td class="n">${i+1}</td><td><input data-k="pairs" data-i="${i}" data-f="pair" value="${esc(r.pair)}" aria-label="Пара"></td><td><input type="number" data-k="pairs" data-i="${i}" data-f="result" value="${r.result??''}" aria-label="Результат"></td><td class="x">${pen('pairs',i,r)}<button data-del="pairs" data-i="${i}" aria-label="Видалити рядок">✕</button></td></tr>`
+ :`<tr><td class="n">${i+1}</td><td><input data-k="specs" data-i="${i}" data-f="token" value="${esc(r.token)}" aria-label="Токен"></td><td><select data-k="specs" data-i="${i}" data-f="side" aria-label="Напрямок">${['','long','short'].map(o=>`<option value="${o}" ${r.side===o?'selected':''}>${o||'—'}</option>`).join('')}</select></td><td><input type="number" data-k="specs" data-i="${i}" data-f="result" value="${r.result??''}" aria-label="Результат"></td><td class="x">${pen('specs',i,r)}<button data-del="specs" data-i="${i}" aria-label="Видалити рядок">✕</button></td></tr>`)+crow(k,i,r)).join('')}
+
+const valid=r=>r.result!=null&&r.result!=='';
+const pct=(w,c)=>c?Math.round(w/c*100):0;
+const wrOf=L=>{const v=L.filter(valid);return{c:v.length,w:v.filter(r=>r.result>0).length}};
+const tokK=t=>String(t||'').replace(/\(.*?\)/g,'').trim().toUpperCase();
+function grp(L,kf){const g={};L.filter(valid).forEach(r=>{const k=kf(r);if(!k)return;const o=g[k]||(g[k]={n:k,s:0,c:0,w:0});o.s+=+r.result;o.c++;if(r.result>0)o.w++});return Object.values(g).sort((a,b)=>b.s-a.s)}
+function tbl(L,h){return `<div class="tw scr"><table><tr><th>${h}</th><th style="text-align:right">Угод</th><th style="text-align:right">Прибуткових</th><th style="text-align:right">Результат</th></tr>${L.length?L.map(o=>`<tr><td>${esc(o.n)}</td><td style="text-align:right">${o.c}</td><td style="text-align:right">${pct(o.w,o.c)}%</td><td style="text-align:right" class="${cls(o.s)}"><b>${fmt(o.s)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Немає даних</td></tr>'}</table></div>`}
+function analytics(){const P=S.months.flatMap(m=>m.pairs),Q=S.months.flatMap(m=>m.specs);
+ const a=wrOf(P),b=wrOf(Q),t={c:a.c+b.c,w:a.w+b.w};
+ const wc=(l,x)=>`<div class="card st3"><div class="lbl">${l}</div><div class="val">${pct(x.w,x.c)}%</div><div class="meter"><i style="width:${pct(x.w,x.c)}%"></i></div><div class="lbl">${x.w} з ${x.c} угод прибуткові</div></div>`;
+ return `<div class="bento">${wc('Прибуткові угоди: загалом',t)}${wc('Парні трейди',a)}${wc('Спекуляції',b)}</div><div class="cols2"><div class="card"><h2>Пари за весь час <span class="chip ${cls(sum(P))}">${fmt(sum(P))}</span></h2>${tbl(grp(P,r=>String(r.pair||'').trim().toUpperCase()),'Пара')}</div><div class="card"><h2>Токени за весь час <span class="chip ${cls(sum(Q))}">${fmt(sum(Q))}</span></h2>${tbl(grp(Q,r=>tokK(r.token)||'Без назви'),'Токен')}</div></div>`}
+function render(){tabs();const main=$('#main');
+ if(view==='an'){main.innerHTML=analytics();return}
+ if(view==='all'){
+  const T=S.months.map(m=>({m,...tot(m)}));const grand=T.reduce((a,x)=>a+x.t,0);
+  const mx=Math.max(1,...T.map(x=>Math.abs(x.t)));let cum=0;
+  const best=T.reduce((a,x)=>x.t>a.t?x:a,T[0]);
+  main.innerHTML=`<div class="bento"><div class="card hero"><div class="lbl hrow"><span>Підсумок за весь період</span>${EYE}</div><div class="big sum ${cls(grand)}">${fmt(grand)}</div><div class="lbl sum">Найкращий місяць: ${esc(best.m.name)} (${fmt(best.t)})</div></div>
+  <div class="card st"><div class="lbl">Парні трейди</div><div class="val sum ${cls(T.reduce((a,x)=>a+x.p,0))}">${fmt(T.reduce((a,x)=>a+x.p,0))}</div></div>
+  <div class="card st"><div class="lbl">Спекуляції</div><div class="val sum ${cls(T.reduce((a,x)=>a+x.s,0))}">${fmt(T.reduce((a,x)=>a+x.s,0))}</div></div></div>
+  <details class="card dd" open><summary>Таблиця</summary><div class="tw"><table><tr><th>Місяць</th><th style="text-align:right">Парні</th><th style="text-align:right">Спекуляції</th><th style="text-align:right">Всього</th></tr>
+  ${T.map(x=>{cum+=x.t;return `<tr><td>${esc(x.m.name)}</td><td style="text-align:right" class="sum ${cls(x.p)}">${fmt(x.p)}</td><td style="text-align:right" class="sum ${cls(x.s)}">${fmt(x.s)}</td><td style="text-align:right" class="sum ${cls(x.t)}"><b>${fmt(x.t)}</b></td></tr>`}).join('')}${(()=>{const p=T.reduce((a,x)=>a+x.p,0),s=T.reduce((a,x)=>a+x.s,0);return `<tr class="tot"><td><b>Всього</b></td><td style="text-align:right" class="sum ${cls(p)}"><b>${fmt(p)}</b></td><td style="text-align:right" class="sum ${cls(s)}"><b>${fmt(s)}</b></td><td style="text-align:right" class="sum ${cls(grand)}"><b>${fmt(grand)}</b></td></tr>`})()}</table></div></details>`;
+  return}
+ const m=S.months.find(x=>x.id===view),s=stats(m);
+ main.innerHTML=`<div class="bento"><div class="card hero" style="grid-column:span 12"><div class="lbl hrow"><span>Всього за ${esc(m.name.toLowerCase())}</span>${EYE}</div><div class="big sum" id="sT"></div><div class="lbl" id="sN"></div></div></div>
+ <div class="cols"><div class="card"><h2>Парні трейди <span class="hd"><span class="chip" id="wP"></span><span class="chip sum" id="cP"></span></span></h2><div class="tw"><table><tr><th style="width:34px"></th><th>Пара</th><th style="text-align:right;width:110px">Результат</th><th style="width:76px"></th></tr>${rows(m,'pairs')}</table></div><button class="add" data-add="pairs">+ Додати пару</button></div>
+ <div class="card"><h2>Спекуляції <span class="hd"><span class="chip" id="wS"></span><span class="chip sum" id="cS"></span></span></h2><div class="tw"><table><tr><th style="width:34px"></th><th>Токен</th><th style="width:104px">Лонг / шорт</th><th style="text-align:right;width:110px">Результат</th><th style="width:76px"></th></tr>${rows(m,'specs')}</table></div><button class="add" data-add="specs">+ Додати угоду</button></div></div>`;
+ upd()}
+
+function upd(){if(view==='all')return;const m=S.months.find(x=>x.id===view),s=stats(m);
+ const set=(id,t,c)=>{const e=$('#'+id);if(!e)return;e.textContent=t;if(c!==undefined)e.className=e.className.replace(/\b(pos|neg)\b/g,'').trim()+' '+c};
+ set('sT',fmt(s.t.t),cls(s.t.t));$('#sN').innerHTML=s.n?`${s.n} угод · <b>${s.wr}% прибуткових</b>`:'—';
+ set('cP',fmt(s.t.p),'chip sum '+cls(s.t.p));set('cS',fmt(s.t.s),'chip sum '+cls(s.t.s));
+ [['wP',m.pairs],['wS',m.specs]].forEach(([id,L])=>{const x=wrOf(L),p=pct(x.w,x.c);set(id,x.c?p+'% прибуткових':'—','chip')})}
+
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const m=S.months.find(x=>x.id===view),r=m[k][+t.dataset.i],f=t.dataset.f;
+ if(f==='pair'&&t.value.includes('\\')){const p=t.selectionStart;t.value=t.value.replace(/\\/g,'/');t.setSelectionRange(p,p)}
+ r[f]=f==='result'?(t.value===''?null:+t.value):t.value;save();upd();if(f==='c'){const b=document.querySelector(`button[data-pen="${k}"][data-i="${t.dataset.i}"]`);if(b)b.classList.toggle('has',!!r.c)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ci')){e.preventDefault();openC.delete(t.dataset.k+t.dataset.i);render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('eye' in d)toggleHide();
+ else if(d.v){view=d.v;openC.clear();render()}
+ else if(d.add){const m=S.months.find(x=>x.id===view);m[d.add].push(d.add==='pairs'?{pair:'',result:null}:{token:'',side:'long',result:null});save();render()}
+ else if(d.del){const m=S.months.find(x=>x.id===view);m[d.del].splice(+d.i,1);openC.clear();save();render()}
+ else if(d.pen){const key=d.pen+d.i,was=openC.has(key);if(was)openC.delete(key);else openC.add(key);render();if(was)return;const e=document.querySelector(`input.ci[data-k="${d.pen}"][data-i="${d.i}"]`);if(e)e.focus()}});
+
+const csvEsc=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function toCsv(){const o=[['Місяць','Тип','Назва','Лонг/шорт','Результат','Коментар']];
+ S.months.forEach(m=>{m.pairs.forEach(r=>o.push([m.name,'Парний трейд',r.pair,'',r.result??'',r.c||'']));m.specs.forEach(r=>o.push([m.name,'Спекуляція',r.token,r.side,r.result??'',r.c||'']))});
+ return '\ufeff'+o.map(r=>r.map(csvEsc).join(',')).join('\r\n')}
+async function out(name,data){if(!dl){toast('Збереження файлів недоступне в цьому вікні');return}
+ try{await dl.save({filename:name,data});toast('Файл збережено')}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('#bCsv').onclick=()=>out('results-'+stamp()+'.csv',toCsv());
+$('#bJson').onclick=()=>out('results-'+stamp()+'.json',JSON.stringify(S,null,2));
+$('#bImp').onclick=()=>$('#file').click();
+function parseCsv(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^\ufeff/,'');
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+ if(c||r.length){r.push(c);rows.push(r)}return rows.slice(1).filter(r=>r.length>=5)}
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const t=await f.text();
+  if(f.name.endsWith('.json')){const j=JSON.parse(t);if(!Array.isArray(j.months))throw 0;S=j}
+  else{S=seed();S.months.forEach(m=>{m.pairs=[];m.specs=[]});
+   parseCsv(t).forEach(([mn,type,name,side,res,c])=>{let m=S.months.find(x=>x.name===mn);if(!m){m={id:'x-'+mn,name:mn,pairs:[],specs:[]};S.months.push(m)}
+    const v=res===''?null:+res;if(type.startsWith('Парн'))m.pairs.push({pair:name,result:v,c:c||''});else m.specs.push({token:name,side:side,result:v,c:c||''})})}
+  fixP();save();view='all';render();toast('Дані імпортовано')}catch(err){toast('Не вдалося прочитати файл')}};
+
+function fixP(){S.months.forEach(m=>m.pairs.forEach(r=>{if(r.pair)r.pair=String(r.pair).replace(/\\/g,'/')}))}
+load();fixP();{const k=String(new Date().getMonth()+1).padStart(2,'0'),m=S.months.find(x=>x.id.slice(5)===k);if(m)view=m.id}applyHide();render();
+(async()=>{try{dl=await claude.use('downloads')}catch(e){}if(!dl)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}})();
+<\/script>
+</body>
+</html>
+
+</script>
+<!-- PAIRS DESK: код -->
+<script>
+function loadJ(){document.getElementById("jframe").srcdoc=document.getElementById("jsrc").textContent.trim().replace(/<\\\/script/g,"<"+"/script")}
+const CG_KEY=""; // за бажанням: ключ CoinGecko Demo API, якщо публічний ліміт вичерпується
+// Дані: ф'ючерси Binance USDⓈ-M (безстрокові контракти до USDT)
+const HOSTS=[["https://fapi.binance.com","wss://fstream.binance.com/market"]];
+// Скільки свічок вантажити на кожному таймфреймі: 1г — 1200 (50 днів), 4г — 600 (100 днів), 1д і 1т — 300
+const KLIM={"1h":1200,"4h":600,"1d":300,"1w":300};
+// Binance віддає до 1500 свічок за запит, тож довшу історію догружаємо частинами назад у часі
+async function fetchK(sym,t){
+ const need=KLIM[t]||300;let out=[],end=null;
+ while(out.length<need){
+  const lim=Math.min(1500,need-out.length);
+  const r=await bget(`/fapi/v1/klines?symbol=${sym}USDT&interval=${t}&limit=${lim}${end!=null?"&endTime="+end:""}`);
+  if(!Array.isArray(r)||!r.length)break;
+  out=r.concat(out);end=r[0][0]-1;if(r.length<lim)break;
+ }
+ return out;
+}
+const TFS={"1h":"1г","4h":"4г","1d":"1д","1w":"1т"};
+const STABLE=new Set("USDT USDC DAI FDUSD TUSD USDE USDS PYUSD USD1 BUSD USDD WBTC WETH STETH WSTETH WEETH CBBTC WBETH BUIDL".split(" "));
+const FALLBACK="BTC ETH BNB SOL XRP ADA DOGE AVAX LINK DOT LTC ATOM NEAR UNI APT ARB OP AAVE INJ SUI".split(" ");
+const $=id=>document.getElementById(id);
+// Запис у сховище: вимикається під час імпорту та у другій (неактивній) вкладці
+let frozenStore=false,passive=false;
+const lsSet=(k,v)=>{if(!frozenStore)localStorage.setItem(k,v)};
+let hi=0,U=[],UM={},ALLS=[],hasCG=false,tf="1d",K={},LD={},bad=new Set(),dirty=true,lastMsg=0,ws,wt,curS="";
+let pairs=[{a:"BTC",b:"ETH"},{a:"SOL",b:"AVAX"},{a:"LINK",b:"UNI"},{a:"ADA",b:"DOT"}];
+let sort={k:"z",d:-1},favs=[],newKeys=[],hov=null,meas=null,lines={},selLine=null,tool=null,tbPos=null,lineColor="#4f7df3",hoverKey=null,frozen=null,ctlHover=false,drawing=null,lastPlace=0,pos={},hist={},entryMode=null,ctbPos=null,ctbDrag=null;const seen=new Set(),geo={},vmode={},histOpen=new Set(),histShow=new Set(),newW={},collapsed=new Set(),forceShow=new Set(),refreshing=new Set();let pendingFit=null;const open=new Set(),ctf={},cache={},view={};
+try{const p=JSON.parse(localStorage.getItem("pd3")||"null");if(Array.isArray(p))pairs=p}catch(e){}
+try{const t=localStorage.getItem("pd3tf");if(TFS[t])tf=t}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3fav")||"[]");if(Array.isArray(f))favs=f}catch(e){}
+const save=()=>{try{lsSet("pd3",JSON.stringify(pairs))}catch(e){}};
+const saveF=()=>{try{lsSet("pd3fav",JSON.stringify(favs))}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem("pd3new")||"[]");if(Array.isArray(f))newKeys=f}catch(e){}
+const saveN=()=>{try{lsSet("pd3new",JSON.stringify(newKeys))}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem("pd3seen")||"[]");if(Array.isArray(f))f.forEach(x=>seen.add(x))}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3lines")||"{}");if(f&&typeof f==="object")lines=f}catch(e){}
+const saveS=()=>{try{lsSet("pd3seen",JSON.stringify([...seen]))}catch(e){}};
+const saveL=()=>{try{lsSet("pd3lines",JSON.stringify(lines))}catch(e){}};
+try{JSON.parse(localStorage.getItem("pd3col")||"[]").forEach(x=>collapsed.add(x))}catch(e){}
+const saveCol=()=>{try{lsSet("pd3col",JSON.stringify([...collapsed]))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const saveP=()=>{try{fixSides()}catch(e){}try{jHook()}catch(e){}try{lsSet("pd3pos",JSON.stringify(pos))}catch(e){}};
+const saveH=()=>{try{lsSet("pd3hist",JSON.stringify(hist))}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem("pd3pos")||"{}");if(f&&typeof f==="object")pos=f}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3hist")||"{}");if(f&&typeof f==="object")hist=f}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3ent")||"null");if(f&&typeof f==="object"){Object.keys(f).forEach(k=>{if(!pos[k]&&f[k]>0)pos[k]={ins:[{id:uid(),p:f[k],t:Date.now()}],outs:[],sl:null,side:1}});localStorage.removeItem("pd3ent");saveP()}}catch(e){}
+const posOf=k=>pos[k]||(pos[k]={ins:[],outs:[],sl:null,side:1});
+const avgP=a=>{if(!a.length)return null;let t=0,w=0;a.forEach(x=>{const ww=x.w||1;t+=x.p*ww;w+=ww});return t/w};
+// Напрям визначається за першим стопом і далі не змінюється, коли стоп рухають; змінити можна кнопкою Long/Short
+const sideOf=q=>(q&&q.side)||1;
+function fixSides(){Object.keys(pos).forEach(k=>{const q=pos[k];if(!q.sideSet&&q.sl!=null&&q.ins.length){q.side=q.sl>avgP(q.ins)?-1:1;q.sideSet=true}})}
+// Результат рахується в тому напрямку пари, в якому угоду відкрили (inv — пару перевернули після входу)
+const px=(q,v)=>q.inv?1/v:v,oz=(q,a)=>a.map(z=>({...z,p:px(q,z.p)}));
+const avgQ=(q,a)=>a.length?px(q,avgP(oz(q,a))):null;
+const pctQ=(q,out)=>(px(q,out)/avgP(oz(q,q.ins))-1)*100*(q.inv?-sideOf(q):sideOf(q));
+const sumW=a=>a.reduce((s,z)=>s+(z.w||1),0);
+const restOf=q=>{const r=sumW(q.ins)-sumW(q.outs);return r>.001?r:0};
+function tradeRes(q,cur){const r=restOf(q);if(r&&cur==null)return null;return pctQ(q,avgQ(q,r?[...q.outs,{p:cur,w:r}]:q.outs))}
+const fresh=()=>!!(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS);
+try{fixSides()}catch(e){}
+const tidy=k=>{const q=pos[k];if(q&&!q.ins.length&&!q.outs.length&&q.sl==null)delete pos[k]};
+try{const f=JSON.parse(localStorage.getItem("pd3ctb")||"null");if(f&&typeof f.x==="number")ctbPos=f}catch(e){}
+const saveC=()=>{try{lsSet("pd3ctb",JSON.stringify(ctbPos))}catch(e){}};
+// ---------- Автозапис пари в журнал при першому вході ----------
+// jMap["A/B"] — id рядка журналу поточної угоди, jQ — черга на запис. Дані журналу лежать у localStorage "tj-v2"
+let jMap={},jQ=[];
+try{const f=JSON.parse(localStorage.getItem("pd3jm")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))jMap=f}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3jq")||"[]");if(Array.isArray(f))jQ=f}catch(e){}
+const saveJ=()=>{try{lsSet("pd3jm",JSON.stringify(jMap));lsSet("pd3jq",JSON.stringify(jQ))}catch(e){}};
+// Позиції, відкриті до цієї зміни (або імпортовані), у журнал не дописуємо
+Object.values(pos).forEach(q=>{if(q.ins.length)q.jr=true});
+function jHook(){
+ let add=false;
+ Object.keys(pos).forEach(k=>{
+  const q=pos[k];
+  if(!q.ins.length){q.jr=false;return}
+  if(q.jr)return;
+  q.jr=true;add=true;
+  const d=new Date();jQ.push({k,id:uid(),mon:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),old:jMap[k]||null});
+ });
+ if(add){saveJ();setTimeout(flushJ,0)}
+}
+function flushJ(){
+ if(!jQ.length||passive||frozenStore)return;
+ let raw=null;try{raw=localStorage.getItem("tj-v2")}catch(e){return}
+ if(!raw){
+  // Журнал у цьому браузері ще нічого не зберігав: хай сам підготує свої записи, тоді допишемо пару
+  const y=new Date().getFullYear();
+  try{lsSet("tj-v2",JSON.stringify({filled:[],pdInit:1,months:["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"].map((name,i)=>({id:y+"-"+String(i+1).padStart(2,"0"),name,pairs:[],specs:[]}))}))}catch(e){return}
+  jLoaded=true;loadJ();return;
+ }
+ let S;try{S=JSON.parse(raw);if(!Array.isArray(S.months))throw 0}catch(e){note("Не вдалося записати пару в журнал: дані журналу пошкоджено.");return}
+ if(S.pdInit&&!(S.filled||[]).length)return; // журнал ще готує записи
+ const it=jQ[0],rows=S.months.flatMap(m=>m.pairs||[]),prev=it.old&&rows.find(r=>r.pd===it.old);
+ const name=it.k;
+ // Вхід прибрали й поставили знову, а рядок ще без результату: другий не додаємо
+ if(prev&&(prev.result==null||prev.result==="")){jMap[it.k]=it.old;jQ.shift();saveJ();return}
+ const m=S.months.find(x=>x.id===it.mon);
+ if(!m||!Array.isArray(m.pairs)){if(!it.warn){it.warn=1;saveJ();note(`У журналі немає місяця ${it.mon}, тому пару ${name} поки не записано.`)}return}
+ if(!rows.some(r=>r.pd===it.id)){
+  m.pairs.push({pair:name,result:null,c:"",pd:it.id});
+  try{lsSet("pdjbak",raw);lsSet("tj-v2",JSON.stringify(S))}catch(e){note("Не вдалося записати пару в журнал: браузер не зберіг дані.");return}
+  jStale=true;note(`Пару ${name} записано в журнал (${m.name}).`);
+ }
+ if(!it.done)jMap[it.k]=it.id;jQ.shift();saveJ();
+ if(curView==="journal"&&jLoaded){loadJ();jStale=false}
+}
+// Розділи сторінки: "desk" або "journal". Журнал вбудовано в цей файл (id="jsrc")
+let curView="desk",jLoaded=false,jStale=false;
+function showView(v){
+ if(v!=="journal")v="desk";
+ if(v==="journal"){
+  const f=$("jframe");
+  if(!jLoaded){jLoaded=true;loadJ()}
+  else if(jStale)loadJ();
+  jStale=false;
+  // Щоб клавіші (Del, Esc) не діяли на сховані графіки
+  cancelDraw();selLine=null;tool=null;entryMode=null;meas=null;syncTb();closeDD();
+ }
+ curView=v;$("vdesk").hidden=v!=="desk";$("vjournal").hidden=v!=="journal";
+ [...$("vtabs").children].forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
+ try{lsSet("pd3view",JSON.stringify(v))}catch(e){}
+ if(v==="desk"){ctlHover=false;render()}
+}
+let msgT=0;const note=t=>{$("note").textContent=t;msgT=Date.now()};
+function setSt(c,t){$("dot").className="dot "+c;$("stt").textContent=t}
+
+async function bget(path){
+ for(let n=0;n<HOSTS.length;n++){const i=(hi+n)%HOSTS.length;
+  try{const r=await fetch(HOSTS[i][0]+path);if(r.ok){hi=i;return await r.json()}}catch(e){}}
+ throw new Error("binance");
+}
+function ensure(sym,t,force){
+ const key=sym+"|"+t;
+ if(!force){
+  if(bad.has(key))return Promise.resolve();
+  // Свічки в пам'яті, які зараз не оновлюються наживо, могли застаріти: довантажуємо хвіст
+  if(K[key])return curS.split(",").includes(key)?Promise.resolve():tail(sym,t);
+ }
+ const t0=Date.now();
+ return LD[key]||(LD[key]=fetchK(sym,t)
+  .then(r=>{if(!r.length)throw new Error("empty");mergeK(key,t,r,t0,true);bad.delete(key)})
+  .catch(()=>{if(!K[key])bad.add(key);dirty=true}).finally(()=>{delete LD[key]}));
+}
+// Зведення свічок із запиту з тими, що прийшли наживо (w — час приходу): свіжіші живі не затираємо
+function mergeK(key,t,rows,t0,full){
+ const m=new Map();(K[key]||[]).forEach(x=>{if(!full||x.w>=t0)m.set(x.t,x)});
+ rows.forEach(x=>{const o=m.get(x[0]);if(!(o&&o.w>=t0))m.set(x[0],{t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})});
+ K[key]=[...m.values()].sort((a,b)=>a.t-b.t).slice(-((KLIM[t]||300)+50));dirty=true;
+}
+function tail(sym,t){
+ const key=sym+"|"+t,a=K[key];if(!a||!a.length)return ensure(sym,t,true);
+ const miss=Math.ceil((Date.now()-a[a.length-1].t)/(IVMS[t]||864e5))+2;
+ if(miss>1500)return ensure(sym,t,true);
+ const t0=Date.now(),lk=key+"|tail";
+ return LD[lk]||(LD[lk]=bget(`/fapi/v1/klines?symbol=${sym}USDT&interval=${t}&limit=${Math.max(2,miss)}`)
+  .then(r=>{if(Array.isArray(r))mergeK(key,t,r,t0)}).catch(()=>{}).finally(()=>{delete LD[lk]}));
+}
+// Раз на хвилину повторюємо невдалі завантаження (крім тікерів, яких на Binance немає)
+function retryBad(){streamSet().forEach(s=>{const[y,t]=s.split("|");if(bad.has(s)&&(!ALLS.length||ALLS.includes(y)))ensure(y,t,true)})}
+const used=()=>[...new Set(pairs.flatMap(p=>[p.a,p.b]))];
+// ---------- Сповіщення на лінії BB: користувач сам обирає пару, таймфрейм і лінію ----------
+// ba["A/B"]=[{t,ln,s}]: ln — u/m/l (верхня/середня/нижня), s — з якого боку лінії була ціна (1 вище, −1 нижче)
+let ba={},bellOpen=null;try{const f=JSON.parse(localStorage.getItem("pd3ba")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))ba=f}catch(e){}
+const saveBa=()=>{try{lsSet("pd3ba",JSON.stringify(ba))}catch(e){}};
+const BLN={u:"Верхня",m:"Середня",l:"Нижня"};
+const baTfs=()=>{const r=[];pairs.forEach(p=>(ba[p.a+"/"+p.b]||[]).forEach(x=>r.push([p.a,x.t],[p.b,x.t])));return r};
+function bbLast(p,t,n,k){
+ const A=K[p.a+"|"+t],B=K[p.b+"|"+t];if(!A||!B||A.length<n||B.length<n)return null;
+ const a=A.slice(-n),b=B.slice(-n);
+ // Лише поточні свічки з однаковим часом в обох токенів
+ if(a.some((x,i)=>x.t!==b[i].t)||a[n-1].t+IVMS[t]<=Date.now())return null;
+ const c=a.map((x,i)=>x.c/b[i].c),m=mean(c),s=Math.sqrt(mean(c.map(v=>(v-m)**2)));
+ return s?{pr:c[n-1],m,u:m+k*s,l:m-k*s}:null;
+}
+function checkBa(){
+ if(!fresh())return;
+ const P=params(),n=Math.round(P.bb);let ch=false;
+ pairs.forEach(p=>{const k=p.a+"/"+p.b;(ba[k]||[]).forEach(x=>{
+  const d=bbLast(p,x.t,n,P.k);if(!d)return;
+  const sg=d.pr>d[x.ln]?1:d.pr<d[x.ln]?-1:-(x.s||1);
+  if(!x.s){x.s=d.pr>=d[x.ln]?1:-1;ch=true;return}
+  if(sg===x.s)return;
+  x.s=sg;ch=true;
+  const key=`ba|${k}|${x.t}|${x.ln}`;if(sentDay[key]===dayStr())return;
+  sendOnce(key,`🔔 ${k} · ${TFS[x.t]}\n${BLN[x.ln]} лінія BB ${fmt(d[x.ln])}: ціна ${fmt(d.pr)} дійшла до лінії ${sg>0?"знизу":"згори"}`,`${k} · ${TFS[x.t]} · ${BLN[x.ln]} лінія BB`);
+ })});
+ if(ch)saveBa();
+}
+function toggleBa(k,t,ln){
+ const a=ba[k]||[],on=a.some(x=>x.t===t&&x.ln===ln);
+ if(on){ba[k]=a.filter(x=>!(x.t===t&&x.ln===ln));if(!ba[k].length)delete ba[k];delete sentDay[`ba|${k}|${t}|${ln}`];saveDay()}
+ else{
+  const [pa,pb]=k.split("/"),x={t,ln},P=params(),d=fresh()?bbLast({a:pa,b:pb},t,Math.round(P.bb),P.k):null;
+  if(d)x.s=d.pr>=d[ln]?1:-1;
+  ba[k]=[...a,x];
+  ensure(pa,t);ensure(pb,t);
+  if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+ }
+ saveBa();syncWS();
+}
+function bellHTML(k,ct){
+ const a=ba[k]||[],op=bellOpen&&bellOpen.k===k,t=op?bellOpen.t:ct;
+ const ic='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg>';
+ const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l)}">${BLN[l]}</button>`).join("")}</div>${a.length?`<span class="bh">Увімкнено на цій парі</span><div class="bl">${a.map(x=>`<span class="chip">${TFS[x.t]} · ${BLN[x.ln]}<button data-ba="${k}|${x.t}|${x.ln}" type="button" aria-label="Прибрати">✕</button></span>`).join("")}</div>`:""}<span class="hint">Сповіщення в Telegram, коли ціна дійде до лінії. Не частіше 1 разу на добу для кожного.</span></div>`:"";
+ return `<span class="bwrap"><button class="rz bbtn${a.length?" on":""}" data-bell="${k}" type="button" title="Сповіщення на лінії BB" aria-label="Сповіщення на лінії BB" aria-expanded="${!!op}">${ic}${a.length||""}</button>${pop}</span>`;
+}
+// Клік поза меню закриває його без перемальовування, щоб не збити сам клік
+document.addEventListener("pointerdown",e=>{if(bellOpen&&!(e.target.closest&&e.target.closest(".bwrap"))){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bellOpen){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
+function streamSet(){
+ const s=new Set();used().forEach(y=>{s.add(y+"|"+tf);s.add(y+"|1d");s.add(y+"|1w")});baTfs().forEach(([y,t])=>s.add(y+"|"+t));
+ open.forEach(k=>{const t=ctf[k];if(t&&t!==tf){const[a,b]=k.split("/");s.add(a+"|"+t);s.add(b+"|"+t)}});
+ return s;
+}
+function ensureChart(k){const[a,b]=k.split("/"),t=ctf[k]||tf;Promise.all([ensure(a,t),ensure(b,t)]).then(()=>{dirty=true;
+ // Якщо графік ще показує «Завантаження…», малюємо одразу, навіть коли мишка над кнопками графіка
+ const L=document.getElementById("list"),w=L&&L.querySelector(`.item[data-k="${k}"] .det .empty`);if(w&&!rdOn&&!editing())render()})}
+function upd(sym,t,c){
+ const a=K[sym+"|"+t];if(!a||!a.length)return;
+ const l=a[a.length-1];c.w=Date.now();
+ if(l.t===c.t)a[a.length-1]=c;else if(c.t>l.t){a.push(c);if(a.length>(KLIM[t]||300)+50)a.shift()}
+ dirty=true;
+}
+function connect(){
+ clearTimeout(wt);if(passive)return;
+ if(ws){ws.onclose=null;ws.onmessage=null;ws.close()}
+ const st=[...streamSet()];curS=st.slice().sort().join(",");if(!st.length)return;
+ setSt("warn","Підключення…");
+ ws=new WebSocket(HOSTS[hi][1]+"/stream?streams="+st.map(s=>{const[y,t]=s.split("|");return y.toLowerCase()+"usdt@kline_"+t}).join("/"));
+ wsOpenAt=0;
+ ws.onopen=()=>{setSt("long","Live");rcN=0;wsOpenAt=Date.now();const d=wasDown;wasDown=false;catchUp(!d)};
+ // Кожне оновлення ціни також запускає перевірку сповіщень: браузер не гальмує WebSocket у фоновій вкладці
+ ws.onmessage=e=>{try{const m=JSON.parse(e.data),k=m.data.k;upd(m.data.s.slice(0,-4),k.i,{t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c});lastMsg=Date.now()}catch(x){}runAlerts()};
+ // Обрив: пауза росте 3 → 6 → 12 … до 60 с; свічки довантажуються лише після успішного підключення
+ ws.onclose=()=>{wasDown=true;const ms=Math.min(60000,3000*2**rcN);rcN++;setSt("short",`Повтор через ${Math.round(ms/1000)} с…`);wt=setTimeout(connect,ms)};
+}
+let rcN=0,wasDown=false,wsOpenAt=0;
+// Якщо з'єднання відкрите, але дані не приходять понад 60 с (сон ноутбука, зміна мережі) — перепідключаємося
+const STALE_MS=60000;
+function watchdog(){
+ if(!ws||ws.readyState!==1)return;
+ const last=Math.max(lastMsg,wsOpenAt);
+ if(last&&Date.now()-last>STALE_MS){wasDown=true;setSt("short","Перепідключення…");connect()}
+}
+const IVMS={"1h":36e5,"4h":144e5,"1d":864e5,"1w":6048e5};
+// Після обриву догружаємо тільки пропущені свічки (маленькі запити), а не всю історію
+function catchUp(onlyRolled){
+ streamSet().forEach(s=>{
+  const[y,t]=s.split("|"),a=K[y+"|"+t];
+  if(!a||!a.length){if(!onlyRolled)ensure(y,t,true);return}
+  if(onlyRolled&&Date.now()-a[a.length-1].t<(IVMS[t]||864e5))return;
+  tail(y,t);
+ });
+}
+function syncWS(){if([...streamSet()].sort().join(",")!==curS)connect()}
+function syncAll(){Promise.all(used().flatMap(s=>[ensure(s,tf),ensure(s,"1d"),ensure(s,"1w")]).concat(baTfs().map(([y,t])=>ensure(y,t)))).then(()=>{dirty=true});open.forEach(ensureChart);connect()}
+
+let avail=null,cg2f={};
+async function loadU(){
+ // Список безстрокових ф'ючерсів; токени на кшталт 1000PEPE зіставляються з PEPE на CoinGecko
+ try{const ex=await bget("/fapi/v1/exchangeInfo");avail=new Set(ex.symbols.filter(x=>x.contractType==="PERPETUAL"&&x.quoteAsset==="USDT"&&x.status==="TRADING"&&x.symbol.endsWith("USDT")).map(x=>x.symbol.slice(0,-4)));ALLS=[...avail].sort();cg2f={};
+  ALLS.forEach(f=>{const m=f.match(/^(1000000|100000|10000|1000|1M)([A-Z0-9]+)$/);const base=m?m[2]:f;if(!cg2f[base]||!m)cg2f[base]=f})}catch(e){}
+ try{
+  const r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1"+(CG_KEY?"&x_cg_demo_api_key="+CG_KEY:""));
+  if(!r.ok)throw 0;const cg=await r.json(),seen=new Set();
+  U=cg.map(c=>{const s=c.symbol.toUpperCase();return{sym:avail?(cg2f[s]||s):s,name:c.name,mc:c.market_cap||0,fdv:c.fully_diluted_valuation||c.market_cap||0,cs:s}})
+   .filter(c=>(!avail||avail.has(c.sym))&&!STABLE.has(c.cs)&&!seen.has(c.sym)&&seen.add(c.sym));
+  if(!hasCG)note("");hasCG=true;
+ }catch(e){
+  if(!U.length){U=FALLBACK.map(s=>({sym:s,name:"",mc:0,fdv:0}));hasCG=false}
+  note(hasCG?"CoinGecko тимчасово недоступний: фільтр FDV/MCap працює за попередніми даними. Спробую ще раз за 5 хв.":"CoinGecko недоступний (ліміт запитів?): фільтр FDV/MCap вимкнено, показано базовий список. Спробую ще раз за 5 хв.");
+ }
+ UM={};U.forEach(u=>UM[u.sym]=u);dirty=true;
+}
+function pass(sym){
+ if(!hasCG)return true;const u=UM[sym];if(!u)return false;
+ return u.fdv>=(+$("fdv").value||0)*1e6&&u.mc>=(+$("mc").value||0)*1e6;
+}
+
+function combo(id,def){
+ const root=$(id),inp=root.querySelector("input"),list=root.querySelector(".cbl");
+ let val=def,idx=0,items=[];inp.value=def;
+ // Ручний вибір: усі токени з CoinGecko + усі USDT-пари Binance, без фільтрів FDV/MCap і виключень
+ const opts=()=>U.concat(ALLS.filter(s=>!UM[s]).map(s=>({sym:s,name:""})));
+ function show(q){
+  q=(q||"").trim().toLowerCase();
+  // Спершу точний збіг тікера, потім ті, що з нього починаються
+  const rank=u=>{const s=u.sym.toLowerCase();return s===q?0:s.startsWith(q)?1:2};
+  items=opts().filter(u=>!q||u.sym.toLowerCase().includes(q)||(u.name||"").toLowerCase().includes(q));
+  if(q)items.sort((x,y)=>rank(x)-rank(y));items=items.slice(0,80);idx=0;
+  list.innerHTML=!U.length?'<div class="opt none">Завантаження списку…</div>':items.length?items.map((u,i)=>`<div class="opt ${i?"":"on"}" data-s="${u.sym}"><b>${u.sym}</b><span>${u.name||""}</span></div>`).join(""):'<div class="opt none">Немає в списку. Натисніть Enter, щоб узяти тікер як є</div>';
+  list.hidden=false;
+ }
+ function pick(s){val=s;inp.value=s;list.hidden=true;inp.blur()}
+ inp.onfocus=()=>{inp.select();show("")};
+ inp.oninput=()=>show(inp.value);
+ inp.onkeydown=e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+   if(list.hidden)show(inp.value);
+   else if(items.length){idx=(idx+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;[...list.children].forEach((c,i)=>c.classList.toggle("on",i===idx));if(list.children[idx])list.children[idx].scrollIntoView({block:"nearest"})}
+   e.preventDefault();
+  }else if(e.key==="Enter"){if(!list.hidden&&items[idx])pick(items[idx].sym);else{const s=inp.value.trim().toUpperCase();if(/^[A-Z0-9]{2,15}$/.test(s))pick(s)}e.preventDefault()}
+  else if(e.key==="Escape"){list.hidden=true}
+ };
+ list.onmousedown=e=>{const o=e.target.closest(".opt[data-s]");if(o){pick(o.dataset.s);e.preventDefault()}};
+ inp.onblur=()=>{list.hidden=true;const s=inp.value.trim().toUpperCase();if(opts().some(u=>u.sym===s))val=s;inp.value=val};
+ return{get:()=>val,set(s){val=s;inp.value=s},fix(){if(U.length&&!val){const f=opts()[0];val=f?f.sym:"";inp.value=val}}};
+}
+const cA=combo("cbA","BTC"),cB=combo("cbB","ETH");
+
+const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;
+function corr(x,y){const mx=mean(x),my=mean(y);let c=0,a=0,b=0;for(let i=0;i<x.length;i++){c+=(x[i]-mx)*(y[i]-my);a+=(x[i]-mx)**2;b+=(y[i]-my)**2}return c/Math.sqrt(a*b)}
+const logr=x=>x.slice(1).map((v,i)=>Math.log(v/x[i]));
+function bbS(c,n,k){
+ const m=[],u=[],l=[],sd=[];
+ for(let i=0;i<c.length;i++){
+  if(i<n-1){m.push(null);u.push(null);l.push(null);sd.push(null);continue}
+  const w=c.slice(i-n+1,i+1),a=mean(w),s=Math.sqrt(mean(w.map(v=>(v-a)**2)));
+  m.push(a);u.push(a+k*s);l.push(a-k*s);sd.push(s);
+ }
+ return{m,u,l,sd};
+}
+function rsiS(c,p){
+ const r=Array(c.length).fill(null);if(c.length<=p)return r;
+ let g=0,l=0;
+ for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}
+ g/=p;l/=p;r[p]=l?100-100/(1+g/l):100;
+ for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;r[i]=l?100-100/(1+g/l):100}
+ return r;
+}
+function smaS(a,n){return a.map((_,i)=>{if(i<n-1)return null;const w=a.slice(i-n+1,i+1);return w.some(v=>v==null)?null:mean(w)})}
+function adxS(R,p){
+ const n=R.length,out=Array(n).fill(null);if(n<2*p+1)return out;
+ const tr=[],pd=[],md=[];
+ for(let i=1;i<n;i++){
+  const h=R[i].h,l=R[i].l,pc=R[i-1].c,up=h-R[i-1].h,dn=R[i-1].l-l;
+  tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));pd.push(up>dn&&up>0?up:0);md.push(dn>up&&dn>0?dn:0);
+ }
+ let a=0,sp=0,sm=0;for(let i=0;i<p;i++){a+=tr[i];sp+=pd[i];sm+=md[i]}
+ const dxf=()=>{const x=100*sp/a,y=100*sm/a,s=x+y;return s?100*Math.abs(x-y)/s:0},dx=[dxf()];
+ for(let i=p;i<tr.length;i++){a=a-a/p+tr[i];sp=sp-sp/p+pd[i];sm=sm-sm/p+md[i];dx.push(dxf())}
+ if(dx.length<p)return out;
+ let v=mean(dx.slice(0,p));out[2*p-1]=v;
+ for(let j=p;j<dx.length;j++){v=(v*(p-1)+dx[j])/p;out[j+p]=v}
+ return out;
+}
+function params(){return{bb:Math.max(5,+$("bb").value||20),k:+$("k").value||2,cw:Math.max(10,+$("cw").value||60)}}
+// EMA для графіків окремих токенів: [період, колір, товщина]; "text" — колір тексту теми (білий у темній)
+const EMAS=[[20,"#f23645",1.3],[35,"text",2],[50,"#ff9800",1.3],[100,"#00bcd4",1.3],[200,"#2962ff",1.3]];
+function emaS(c,n){const r=Array(c.length).fill(null);if(c.length<n)return r;let e=mean(c.slice(0,n));r[n-1]=e;const k=2/(n+1);for(let i=n;i<c.length;i++){e=c[i]*k+e*(1-k);r[i]=e}return r}
+// β (коефіцієнт хеджу): нахил регресії log(A) на log(B) за останні до 200 свічок. Лише для показу на графіку
+const HBW=200;
+function hedgeBeta(R){
+ const r=R.slice(-HBW);if(r.length<30)return null;
+ const x=r.map(v=>Math.log(v.cb)),y=r.map(v=>Math.log(v.ca)),mx=mean(x),my=mean(y);
+ let sxy=0,sxx=0;for(let i=0;i<r.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}
+ return sxx?{beta:sxy/sxx,n:r.length}:null;
+}
+function calcP(p,t=tf,w){
+ const A=K[p.a+"|"+t],B=K[p.b+"|"+t];if(!A||!B)return null;
+ const mb=new Map(B.map(x=>[x.t,x])),R=[];
+ for(const a of A){const b=mb.get(a.t);if(!b)continue;
+  let o,c,h,l;
+  if(w==="a"){o=a.o;c=a.c;h=a.h;l=a.l}else if(w==="b"){o=b.o;c=b.c;h=b.h;l=b.l}
+  else{o=a.o/b.o;c=a.c/b.c;const hh=a.h/b.h,ll=a.l/b.l;h=Math.max(o,c,hh,ll);l=Math.min(o,c,hh,ll)}
+  R.push({t:a.t,o,c,h,l,ca:a.c,cb:b.c})}
+ if(R.length<40)return null;
+ const P=params(),c=R.map(x=>x.c),n=c.length-1,BB=bbS(c,P.bb,P.k),Rs=rsiS(c,14),Rm=smaS(Rs,14),AD=adxS(R,14);
+ const z=BB.sd[n]?(c[n]-BB.m[n])/BB.sd[n]:0,ra=logr(R.map(x=>x.ca)),rb=logr(R.map(x=>x.cb));
+ return{R,c,BB,Rs,Rm,AD,z,rsi:Rs[n],adx:AD[n],price:c[n],ra,rb,corr:corr(ra.slice(-P.cw),rb.slice(-P.cw)),P,t,hb:w?null:hedgeBeta(R),E:w?EMAS.map(([n,col,lw])=>({n,col,lw,v:emaS(c,n)})):null};
+}
+
+function dayChg(p){const A=K[p.a+"|1d"],B=K[p.b+"|1d"];if(!A||!B||!A.length||!B.length)return null;const a=A[A.length-1],b=B[B.length-1];return((a.c/b.c)/(a.o/b.o)-1)*100}
+const fmt=v=>v==null?"—":v>=100?v.toFixed(1):v>=1?v.toFixed(2):v>=.01?v.toFixed(4):v.toPrecision(3);
+const f2=v=>v==null?"—":v.toFixed(2);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function cv2(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.font=FONT;return{x,w,h}}
+function tag(x,w,y,t,col,ax){x.fillStyle=col;x.fillRect(w-ax+2,y-8,ax-2,16);x.fillStyle="#0b0e14";x.font="700 10.5px JetBrains Mono,monospace";x.textAlign="left";x.fillText(t,w-ax+5,y+3.5);x.font=FONT}
+
+const FONT="11px 'JetBrains Mono',monospace",BOLD="700 12px 'JetBrains Mono',monospace",VAXW=64,AH=22;
+const raf=f=>typeof requestAnimationFrame==="function"?requestAnimationFrame(f):setTimeout(f,16);
+const pl=n=>n%10===1&&n%100!==11?"бар":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"бари":"барів";
+const p2=n=>String(n).padStart(2,"0");
+const fd=(t,full)=>{const D=new Date(t);return `${p2(D.getDate())}.${p2(D.getMonth()+1)}.${String(D.getFullYear()).slice(2)}${full?` ${p2(D.getHours())}:${p2(D.getMinutes())}`:""}`};
+const fdur=ms=>{const m=Math.round(ms/6e4);return m>=1440?Math.round(m/1440)+"д":m>=60?Math.round(m/60)+"г":m+"хв"};
+function segs(x,px,y,a){a.forEach(([t,c,f])=>{x.font=f||FONT;x.fillStyle=c;x.fillText(t,px,y);px+=x.measureText(t).width});x.font=FONT}
+function arrow(x,x1,y1,x2,y2,c,lw,hs){x.strokeStyle=x.fillStyle=c;x.lineWidth=lw||1.3;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1),s=hs||7;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-s*Math.cos(a-.4),y2-s*Math.sin(a-.4));x.lineTo(x2-s*Math.cos(a+.4),y2-s*Math.sin(a+.4));x.closePath();x.fill()}
+function bellIc(x,cx,cy,col){x.save();x.fillStyle=col;x.beginPath();x.arc(cx,cy-1,4.5,Math.PI,0);x.lineTo(cx+5.5,cy+3.5);x.lineTo(cx-5.5,cy+3.5);x.closePath();x.fill();x.beginPath();x.arc(cx,cy+5.5,1.6,0,6.2832);x.fill();x.restore()}
+function lay(h,np=4){const gap=8,sh=Math.round(h*.105),s2=Math.round(sh*.67);return np===1?{gap,hs:[sh],ph:h-AH-gap-sh}:{gap,hs:[sh,sh,s2,s2],ph:h-AH-4*gap-2*sh-2*s2}}
+const clampE=(e,n,len)=>Math.max(Math.ceil(n*.3),Math.min(e,len+Math.floor(n*.7)));
+function vw(k,len,pw){
+ const v=view[k]||{},n=Math.max(Math.min(8,len),Math.min(Math.round(v.n||pw/6),len*2));
+ const e=clampE(v.follow===false?v.e:len+(v.pad||0),n,len);
+ return{n,s:e-n,e};
+}
+function setView(k,len,e,n){
+ n=Math.max(Math.min(8,len),Math.min(Math.round(n),len*2));e=Math.round(clampE(e,n,len));
+ const o=view[k]||{},t=e>=len?{n,follow:true,pad:e-len}:{n,follow:false,e};
+ if(o.auto===false){t.auto=false;t.lo=o.lo;t.hi=o.hi}
+ view[k]=t;
+}
+function drawChart(cv,d,k){
+ const {x,w,h}=cv2(cv),ax=VAXW,pw=w-ax,P=d.P,{gap,hs,ph}=lay(h,d.E?1:4),TX=css("--text"),eCol=e=>e.col==="text"?TX:e.col;
+ const R=d.R,B=d.BB,len=R.length,{n:N,s,e}=vw(k,len,pw),bw=pw/N,s0=Math.max(0,s),e0=Math.min(len,e),Xa=i=>(i-s+.5)*bw;
+ const up="#00e5a8",dn="#ff4d6d",muted="#6e7f99",line="#1b2332",txt="#e6edf7",Lb=len-1,bs=k.split("#"),pr=bs[0].split("/"),ttl=bs[1]==="a"?pr[0]+"/USDT":bs[1]==="b"?pr[1]+"/USDT":bs[0];
+ const iv=len>1?R[Lb].t-R[Lb-1].t:864e5,tAt=i=>i<0?R[0].t+i*iv:i>=len?R[Lb].t+(i-Lb)*iv:R[i].t;
+ const hv=hov&&hov.k===k&&hov.x>=0&&hov.x<=pw&&hov.y>=0&&hov.y<=h?hov:null;
+ const hi_=hv?Math.max(0,Math.min(Lb,Math.floor(hv.x/bw)+s)):Lb;
+ let lo=Infinity,hi2=-Infinity;
+ for(let i=s0;i<e0;i++){if(d.E){lo=Math.min(lo,R[i].l);hi2=Math.max(hi2,R[i].h)}else{lo=Math.min(lo,R[i].l,B.l[i]??R[i].l);hi2=Math.max(hi2,R[i].h,B.u[i]??R[i].h)}}
+ if(!isFinite(lo)){lo=0;hi2=1}
+ const pd=(hi2-lo)*.05||1e-9;lo-=pd;hi2+=pd;
+ const vv=view[k];if(vv&&vv.auto===false&&vv.lo!=null&&vv.hi>vv.lo){lo=vv.lo;hi2=vv.hi}
+ const Y=v=>ph-(v-lo)/(hi2-lo)*ph,pv=y=>lo+(ph-y)/ph*(hi2-lo);
+ const i2t=f=>{const i=Math.floor(f);return tAt(i)+(f-i)*iv};
+ const t2i=t=>{if(t>=R[Lb].t)return Lb+(t-R[Lb].t)/iv;if(t<=R[0].t)return(t-R[0].t)/iv;let a=0,b=Lb;while(b-a>1){const m=(a+b)>>1;if(R[m].t<=t)a=m;else b=m}return a+(t-R[a].t)/(R[b].t-R[a].t)};
+ geo[k]={s,bw,lo,hi:hi2,ph,pw,i2t,t2i,pv,Y,Xf:f=>(f-s+.5)*bw,snap:(xx,yy)=>{const i=Math.floor(xx/bw)+s;if(i<0||i>Lb)return null;const c=R[i];let best=c.c,bd=1e9;[c.o,c.h,c.l,c.c].forEach(v=>{const dd=Math.abs(Y(v)-yy);if(dd<bd){bd=dd;best=v}});return{f:i,p:best}}};
+ x.clearRect(0,0,w,h);x.strokeStyle=line;x.fillStyle=muted;x.lineWidth=1;x.textAlign="left";
+ for(let t=0;t<=6;t++){const v=lo+(hi2-lo)*t/6,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillText(fmt(v),pw+6,y+4)}
+ x.beginPath();x.moveTo(pw+.5,0);x.lineTo(pw+.5,h);x.stroke();
+ x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
+ const ix=[];for(let i=s0;i<e0;i++)if(B.u[i]!=null)ix.push(i);
+ if(d.E)d.E.forEach(e=>{x.beginPath();x.strokeStyle=eCol(e);x.lineWidth=e.lw;let st=false;for(let i=s0;i<e0;i++){const v=e.v[i];if(v==null)continue;st?x.lineTo(Xa(i),Y(v)):x.moveTo(Xa(i),Y(v));st=true}x.stroke()});
+ else if(ix.length){
+  x.beginPath();ix.forEach((i,j)=>j?x.lineTo(Xa(i),Y(B.u[i])):x.moveTo(Xa(i),Y(B.u[i])));
+  [...ix].reverse().forEach(i=>x.lineTo(Xa(i),Y(B.l[i])));x.closePath();x.fillStyle="rgba(79,125,243,.08)";x.fill();
+  [[B.u,"#ff4d6d"],[B.m,"#4f7df3"],[B.l,"#00e5a8"]].forEach(([a,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=1.15;ix.forEach((i,j)=>j?x.lineTo(Xa(i),Y(a[i])):x.moveTo(Xa(i),Y(a[i])));x.stroke()});
+ }
+ // Дзвіночок на лінії BB, для якої ввімкнено сповіщення на цьому таймфреймі
+ if(!d.E&&Xa(Lb)>0&&Xa(Lb)<=pw)(ba[k]||[]).filter(q=>q.t===d.t).forEach(q=>{const v=B[q.ln][Lb];if(v!=null)bellIc(x,Math.min(Xa(Lb),pw-10),Y(v)-9,q.ln==="u"?"#ff4d6d":q.ln==="m"?"#4f7df3":"#00e5a8")});
+ x.lineWidth=1;
+ for(let i=s0;i<e0;i++){const r=R[i],col=r.c>=r.o?up:dn;x.strokeStyle=x.fillStyle=col;
+  x.beginPath();x.moveTo(Xa(i),Y(r.h));x.lineTo(Xa(i),Y(r.l));x.stroke();
+  x.fillRect(Xa(i)-bw*.36,Y(Math.max(r.o,r.c)),bw*.72,Math.max(1.2,Math.abs(Y(r.o)-Y(r.c))))}
+ const Lr=R[Lb],ly=Y(Lr.c),lc=Lr.c>=Lr.o?up:dn;
+ if(ly>=0&&ly<=ph){x.strokeStyle=lc;x.setLineDash([2,3]);x.beginPath();x.moveTo(0,ly);x.lineTo(pw,ly);x.stroke();x.setLineDash([])}
+ x.restore();
+ const ls=lines[k];
+ if(ls&&ls.length){
+  x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
+  ls.forEach(l=>{
+   const x0=Xa(t2i(l.t0)),y0=Y(l.p0),x1=Xa(t2i(l.t1)),y1=Y(l.p1);
+   x.strokeStyle=l.color;x.lineWidth=l.w;x.setLineDash(l.dash===1?[8,6]:l.dash===2?[2,5]:[]);
+   x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.setLineDash([]);
+   if(selLine&&selLine.id===l.id)[[x0,y0],[x1,y1]].forEach(([px,py])=>{x.beginPath();x.arc(px,py,5,0,6.2832);x.fillStyle=css("--card");x.fill();x.strokeStyle=l.color;x.lineWidth=2;x.stroke()});
+   if(l.al)bellIc(x,x1,y1-11,l.color);
+  });
+  x.restore();
+ }
+ const hvA=hov&&hov.k===k&&hov.x>pw&&hov.x<=w&&hov.y>=0&&hov.y<=h?hov:null;
+ const q0=k.indexOf("#")<0?pos[k]:null,pdr=[];
+ if(q0){
+  const sg2=v=>(v>=0?"+":"")+v.toFixed(2)+"%";
+  q0.ins.forEach(z=>pdr.push({pr:z.p,col:"#f5a623",dash:[6,4],a:1,lw:1.2,al:z.al}));
+  if(q0.ins.length>1)pdr.push({pr:avgQ(q0,q0.ins),col:"#f5a623",dash:[],a:0.45,lw:2});
+  q0.outs.forEach(z=>pdr.push({pr:z.p,col:"#00e5a8",dash:[6,4],a:1,lw:1.2,al:z.al}));
+  if(q0.outs.length>1)pdr.push({pr:avgQ(q0,q0.outs),col:"#00e5a8",dash:[],a:0.45,lw:2});
+  if(q0.sl!=null)pdr.push({pr:q0.sl,col:"#ff4d6d",dash:[],a:1,lw:1.2,al:q0.slAl,txt:`Стоп  ${sg2((q0.sl/Lr.c-1)*100)}`});
+ }
+ const hsx=k.indexOf("#")<0?(hist[k]||[]).filter(h=>histShow.has(h.id)):[];
+ const items=pdr.map(o=>({o,y:Y(o.pr)})).filter(t=>t.y>=0&&t.y<=ph);
+ if(ly>=0&&ly<=ph)items.push({o:{pr:Lr.c,col:lc,a:1,last:1},y:ly});
+ items.sort((a,b)=>a.y-b.y);items.forEach(t=>{t.ty=t.y});
+ for(let i=1;i<items.length;i++)if(items[i].ty-items[i-1].ty<17)items[i].ty=items[i-1].ty+17;
+ let pf=null;
+ if(hvA&&hvA.y<=ph+9){let bd=9;items.forEach(t=>{const dd=Math.abs(hvA.y-t.ty);if(dd<=bd){bd=dd;pf=t}})}
+ else if(hv&&hv.y<=ph){let bd=6;items.forEach(t=>{if(t.o.last)return;const dd=Math.abs(hv.y-t.y);if(dd<=bd){bd=dd;pf=t}})}
+ x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
+ items.forEach(t=>{
+  const o=t.o;if(o.last)return;
+  x.globalAlpha=(pf&&pf!==t?0.4:1)*o.a;x.strokeStyle=o.col;x.lineWidth=pf===t?2.4:o.lw;x.setLineDash(o.dash);
+  x.beginPath();x.moveTo(0,t.y);x.lineTo(pw,t.y);x.stroke();x.setLineDash([]);
+  if(o.txt){x.fillStyle=o.col;x.textAlign="right";x.fillText(o.txt,pw-8,t.y+14>ph-2?t.y-5:t.y+14);x.textAlign="left"}
+  if(o.al)bellIc(x,12,t.y-9,o.col);
+ });
+ x.globalAlpha=1;
+ if(hsx.length){
+  const cidx=t=>Math.floor(t2i(t)+1e-6);
+  const mark=(z,isIn)=>{
+   const i=cidx(z.t),cx=Xa(i),cy=Y(z.p),col=isIn?"#f5a623":"#00e5a8",L=36;
+   let dir=isIn?1:-1;if(cy+dir*(L+16)>ph||cy+dir*(L+16)<16)dir=-dir;
+   x.globalAlpha=1;x.fillStyle=isIn?"rgba(245,166,35,.14)":"rgba(0,229,168,.14)";x.fillRect(cx-Math.max(bw,3)/2,0,Math.max(bw,3),ph);
+   arrow(x,cx,cy+dir*L,cx,cy,col,2.2,9);
+   x.beginPath();x.arc(cx,cy,3.2,0,6.2832);x.fillStyle=col;x.fill();x.strokeStyle="#0b0e14";x.lineWidth=1;x.stroke();
+   x.fillStyle=col;x.textAlign="center";x.fillText((isIn?"Вхід ":"Вихід ")+fmt(z.p),cx,cy+dir*(L+12));x.textAlign="left";
+  };
+  hsx.forEach(h=>{
+   const ai=avgQ(h,h.ins),ao=avgQ(h,h.outs),xa=Xa(t2i(h.t0)),xb=Xa(t2i(h.t1)),col=h.res>=0?up:dn;
+   h.ins.forEach(z=>mark(z,true));h.outs.forEach(z=>mark(z,false));
+   x.strokeStyle=col;x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();x.moveTo(xa,Y(ai));x.lineTo(xb,Y(ao));x.stroke();x.setLineDash([]);
+   x.fillStyle=col;x.textAlign="center";x.fillText((h.res>=0?"+":"")+h.res.toFixed(2)+"%",(xa+xb)/2,(Y(ai)+Y(ao))/2-8);x.textAlign="left";
+  });
+ }
+ x.restore();
+ items.filter(t=>t!==pf).forEach(t=>{x.globalAlpha=(pf?0.3:1)*t.o.a;tag(x,w,t.ty,fmt(t.o.pr),t.o.col,ax)});x.globalAlpha=1;
+ if(pf)tag(x,w,pf.ty,fmt(pf.o.pr),pf.o.col,ax);
+ const zs=d.c.map((v,i)=>B.sd[i]?(v-B.m[i])/B.sd[i]:null),rc=Array(len).fill(null);
+ const cc=i=>i>=P.cw&&i<=d.ra.length?corr(d.ra.slice(i-P.cw,i),d.rb.slice(i-P.cw,i)):null;
+ for(let i=Math.max(s0,P.cw);i<e0;i++)rc[i]=cc(i);
+ const vis=a=>a.slice(s0,e0).filter(v=>v!=null),zm=Math.max(3.2,...vis(zs).map(Math.abs)),am=Math.max(40,...vis(d.AD));
+ const panesAll=[
+  {lab:[["RSI 14   ",muted],[f2(d.Rs[hi_]),"#a78bfa"],["   ",muted],[f2(d.Rm[hi_]),"#f5a623"]],lo:0,hi:100,ser:[[d.Rs,"#a78bfa"],[d.Rm,"#f5a623"]],g:[[30,"#00e5a8"],[50,line],[70,"#ff4d6d"]],bg:"rgba(167,139,250,.04)"},
+  {lab:[["Z-score   ",muted],[f2(zs[hi_]),"#4f7df3"]],lo:-zm,hi:zm,ser:[[zs,"#4f7df3"]],g:[[0,line],[P.k,"#ff4d6d"],[-P.k,"#00e5a8"]],bg:"rgba(79,125,243,.04)"},
+  {lab:[["ADX 14   ",muted],[f2(d.AD[hi_]),"#fb923c"]],lo:0,hi:am*1.05,ser:[[d.AD,"#fb923c"]],g:[[25,muted]],bg:"rgba(251,146,60,.04)"},
+  {lab:[[`Кореляція (${P.cw})   `,muted],[f2(cc(hi_)),"#00e5a8"]],lo:-1,hi:1,ser:[[rc,"#00e5a8"]],g:[[0,line],[.6,"#f5a623"]],bg:"rgba(0,229,168,.04)"}
+ ];
+ const panes=d.E?panesAll.slice(0,1):panesAll; // окремий токен: тільки RSI
+ let top=ph+AH+gap;const pt=[];
+ panes.forEach((p,j)=>{
+  const hh=hs[j],tp=top,Yp=v=>tp+hh-(v-p.lo)/(p.hi-p.lo)*hh;pt.push({p,tp,hh});
+  x.fillStyle=p.bg;x.fillRect(0,tp,pw,hh);x.strokeStyle=line;x.lineWidth=1;x.strokeRect(.5,tp+.5,pw-1,hh-1);
+  x.setLineDash([4,4]);
+  p.g.forEach(([v,c])=>{x.strokeStyle=c;x.beginPath();x.moveTo(0,Yp(v));x.lineTo(pw,Yp(v));x.stroke();x.fillStyle=muted;x.textAlign="left";x.fillText(String(+v.toFixed(1)),pw+6,Yp(v)+4)});
+  x.setLineDash([]);
+  const tgs=p.ser.map(([a,c],si)=>{const v=a[Lb];if(v==null)return null;const y=Yp(v);return y>=tp-2&&y<=tp+hh+2?{y,ty:y,v,c,si}:null}).filter(Boolean).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<tgs.length;i++)if(tgs[i].ty-tgs[i-1].ty<17)tgs[i].ty=tgs[i-1].ty+17;
+  let fs=-1;
+  if(hvA&&hvA.y>=tp-9&&hvA.y<=tp+hh+9){let bd=9;tgs.forEach(t=>{const dd=Math.abs(hvA.y-t.ty);if(dd<=bd){bd=dd;fs=t.si}})}
+  else if(hv&&hv.y>=tp&&hv.y<=tp+hh&&p.ser.length>1){let bd=10;p.ser.forEach(([a],si)=>{const v=a[hi_];if(v==null)return;const dd=Math.abs(hv.y-Yp(v));if(dd<=bd){bd=dd;fs=si}})}
+  p.ser.forEach(([a,c],si)=>{x.beginPath();x.strokeStyle=c;x.lineWidth=si===fs?2.4:1.4;x.globalAlpha=fs<0||si===fs?1:.35;let st=false;
+   for(let i=s0;i<e0;i++){const v=a[i];if(v==null)continue;st?x.lineTo(Xa(i),Yp(v)):x.moveTo(Xa(i),Yp(v));st=true}x.stroke();x.globalAlpha=1});
+  tgs.filter(t=>t.si!==fs).forEach(t=>{x.globalAlpha=fs<0?1:.3;tag(x,w,t.ty,f2(t.v),t.c,ax)});x.globalAlpha=1;
+  tgs.filter(t=>t.si===fs).forEach(t=>tag(x,w,t.ty,f2(t.v),t.c,ax));
+  segs(x,6,tp+13,p.lab);
+  top+=hh+gap;
+ });
+ const c0=R[hi_],cl=c0.c>=c0.o?up:dn,chp=(c0.c/c0.o-1)*100;
+ segs(x,8,15,[[ttl,txt,BOLD],[` · ${TFS[d.t]} · Binance Futures`,muted],["   O ",muted],[fmt(c0.o),cl],["  H ",muted],[fmt(c0.h),cl],["  L ",muted],[fmt(c0.l),cl],["  C ",muted],[fmt(c0.c),cl],[`  ${chp>=0?"+":""}${chp.toFixed(2)}%`,cl]]);
+ if(d.E)segs(x,8,30,d.E.flatMap(e=>[[`EMA ${e.n} `,muted],[e.v[hi_]==null?"—   ":fmt(e.v[hi_])+"   ",eCol(e)]]));
+ else segs(x,8,30,[[`BB(${P.bb},${P.k}) `,muted],[fmt(B.m[hi_]),"#4f7df3"],["  ",muted],[fmt(B.u[hi_]),"#ff4d6d"],["  ",muted],[fmt(B.l[hi_]),"#00e5a8"]]);
+ if(d.hb){const be=d.hb.beta;segs(x,8,45,[[`β ${be.toFixed(2)}`,txt,"600 11px 'JetBrains Mono',monospace"],[be>0?`  $100 ${pr[0]} → $${(100*be).toFixed(0)} ${pr[1]} у протилежний бік`:"  від’ємна: токени рухались у різні боки, хеджу немає",be>0?muted:"#ff4d6d"],[` (${d.hb.n} св.)`,muted]])}
+ x.fillStyle=muted;x.textAlign="center";
+ const step=Math.max(1,Math.ceil(100/bw)),full=d.t==="1h"||d.t==="4h";
+ for(let i=Math.ceil(s/step)*step;i<e;i+=step){const cx=Xa(i);if(cx>20&&cx<pw-20)x.fillText(fd(tAt(i),full),cx,ph+15)}
+ x.textAlign="left";
+ if(hv){
+  const ci=Math.floor(hv.x/bw)+s,cx=Xa(ci);
+  x.setLineDash([4,4]);x.strokeStyle="#475569";x.lineWidth=1;
+  x.beginPath();x.moveTo(cx,0);x.lineTo(cx,h);x.stroke();
+  let t2=null;const sn=hv.ctrl&&hv.y<=ph&&geo[k].snap?geo[k].snap(hv.x,hv.y):null,hy=sn?Y(sn.p):hv.y;
+  if(hv.y<=ph)t2=fmt(sn?sn.p:pv(hv.y));
+  else{const q=pt.find(q=>hv.y>=q.tp&&hv.y<=q.tp+q.hh);if(q)t2=f2(q.p.lo+(q.tp+q.hh-hv.y)/q.hh*(q.p.hi-q.p.lo))}
+  if(t2!=null){x.beginPath();x.moveTo(0,hy);x.lineTo(pw,hy);x.stroke();x.setLineDash([]);
+   x.fillStyle="#2d3a52";x.fillRect(w-ax+2,hy-8,ax-2,16);x.fillStyle="#fff";x.textAlign="left";x.fillText(t2,w-ax+5,hy+3.5);
+   if(sn){x.beginPath();x.arc(cx,hy,4,0,6.2832);x.fillStyle="#fff";x.fill();x.strokeStyle="#2d3a52";x.stroke()}}
+  x.setLineDash([]);
+  const tx=fd(tAt(ci),true);x.font="600 10.5px 'JetBrains Mono',monospace";
+  const tw=x.measureText(tx).width+12,bx=Math.max(0,Math.min(pw-tw,cx-tw/2));
+  x.fillStyle="#2d3a52";x.fillRect(bx,ph+2,tw,17);x.fillStyle="#fff";x.textAlign="center";x.fillText(tx,bx+tw/2,ph+14);x.textAlign="left";x.font=FONT;
+ }
+ if(meas&&meas.k===k){
+  const m=meas,xa=Xa(m.i0),xb=Xa(m.i1),cl=v=>Math.max(0,Math.min(ph,v)),yA=cl(Y(m.p0)),yB=cl(Y(m.p1));
+  const dl=m.p1-m.p0,upv=dl>=0,col=upv?"#4f7df3":"#ff4d6d";
+  x.fillStyle=upv?"rgba(79,125,243,.18)":"rgba(255,77,109,.18)";x.fillRect(Math.min(xa,xb),Math.min(yA,yB),Math.abs(xb-xa),Math.abs(yB-yA));
+  m.hit={x:Math.min(xa,xb),y:Math.min(yA,yB),w:Math.abs(xb-xa),h:Math.abs(yB-yA)};
+  const xm=(xa+xb)/2,ym=(yA+yB)/2;arrow(x,xm,yA,xm,yB,col);arrow(x,xa,ym,xb,ym,col);
+  const bars=Math.abs(m.i1-m.i0),pc=m.p0?Math.abs(dl)/Math.abs(m.p0)*100:0,sg=upv?"+":"-";
+  const t1=`${sg}${fmt(Math.abs(dl))} (${sg}${pc.toFixed(2)}%)`,t3=`${bars} ${pl(bars)}, ${fdur(bars*iv)}`;
+  x.font="600 11px 'JetBrains Mono',monospace";
+  const tw=Math.max(x.measureText(t1).width,x.measureText(t3).width)+18,bx=Math.max(2,Math.min(pw-tw-2,xm-tw/2));
+  const by=upv?Math.max(2,Math.min(yA,yB)-44):Math.min(ph-40,Math.max(yA,yB)+6);
+  x.fillStyle=col;x.fillRect(bx,by,tw,38);x.fillStyle="#fff";x.textAlign="center";x.fillText(t1,bx+tw/2,by+16);x.fillText(t3,bx+tw/2,by+31);x.textAlign="left";x.font=FONT;
+ }
+}
+
+function fitTrade(k,d,h){
+ const R=d.R,len=R.length,iv=len>1?R[len-1].t-R[len-2].t:864e5;
+ const ti=t=>{if(t>=R[len-1].t)return len-1+(t-R[len-1].t)/iv;if(t<=R[0].t)return(t-R[0].t)/iv;let lo=0,hi=len-1;while(hi-lo>1){const m=(lo+hi)>>1;if(R[m].t<=t)lo=m;else hi=m}return lo+(t-R[lo].t)/(R[hi].t-R[lo].t)};
+ const i0=ti(h.t0),i1=ti(h.t1),n=Math.min(len*2,Math.max(40,Math.round(Math.max(i1-i0,5)*2.2))),c=(i0+i1)/2;
+ setView(k,len,Math.round(c+n/2),n);
+}
+function renderHist(){
+ const rows=[];Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(h=>rows.push({k,h})));
+ rows.sort((a,b)=>b.h.t1-a.h.t1);
+ const fa=(h,a)=>a.length?fmt(avgQ(h,a)):"—",sgn=v=>(v>=0?"+":"")+v.toFixed(2)+"%",col=v=>v>=0?"var(--long)":"var(--short)";
+ const tot=rows.reduce((t,r)=>t+(r.h.res||0),0),wins=rows.filter(r=>r.h.res>=0).length;
+ $("hlist").innerHTML=rows.length?`<div class="hsum">Угод: <b>${rows.length}</b> · прибуткових: <b>${wins}</b> · сума результатів: <b style="color:${col(tot)}">${sgn(tot)}</b> · клік по угоді відкриває пару з лініями входів і виходів</div><div class="hrow hh hm"><span>Пара</span><span>Період</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span></div>${rows.map(({k,h})=>`<div class="hrow hm" data-ho="${k}|${h.id}" role="button" tabindex="0" title="Показати на графіку"><span><b>${k}</b></span><span>${fd(h.t0,true)} → ${fd(h.t1,true)}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length}× ${fa(h,h.outs)}</span><b style="color:${col(h.res)}">${sgn(h.res)}</b></div>`).join("")}`:'<div class="empty" style="padding:24px">Угод ще немає. Додайте вхід і вихід у меню пари та натисніть «Закрити угоду».</div>';
+}
+function openTrade(k,id){
+ const[a,b]=k.split("/");
+ if(!pairs.some(p=>p.a===a&&p.b===b)){pairs.push({a,b});save();syncAll()}
+ forceShow.add(k);
+ if(pos[k]&&pos[k].ins.length)collapsed.delete("e");else if(favs.includes(k))collapsed.delete("f");
+ saveCol();
+ open.add(k);vmode[k]="p";histOpen.add(k);histShow.add(id);tool=null;entryMode=null;
+ ensureChart(k);syncWS();pendingFit={k,id};
+ $("hpop").hidden=true;$("hbtn").setAttribute("aria-expanded","false");
+ render();
+ const it=LST.querySelector(`.item[data-k="${k}"]`);if(it&&it.scrollIntoView)it.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function addTyped(k,kd){
+ const inp=LST.querySelector(`input[data-pin="${kd}"][data-k="${k}"]`),v=inp?parseFloat(inp.value):NaN;
+ if(!(v>0))return;const q=posOf(k),it={id:uid(),p:v,t:Date.now()};
+ if(kd==="in")q.ins.push(it);else q.outs.push(it);saveP();
+}
+function closeTrade(k,cur){
+ const q=pos[k];if(!q||!q.ins.length)return;
+ const rest=restOf(q),now=Date.now(),tot=sumW(q.ins);
+ if(rest){
+  if(cur==null||!fresh()){note("Немає свіжої ціни, тому решту позиції закрити не можна. Додайте вихід вручну або зачекайте на «Live».");return}
+  if(q.outs.length&&!confirm(`Виходи покривають ${Math.round((tot-rest)/tot*100)}% позиції.\n\nЗакрити решту (${Math.round(rest/tot*100)}%) за поточною ціною ${fmt(cur)}?\n\n«Скасувати» — угода лишиться відкритою, і можна додати ще один вихід.`))return;
+ }
+ const res=tradeRes(q,cur),tIn=Math.min(now,...q.ins.map(z=>z.t));
+ const outs=(rest?[...q.outs,{id:uid(),p:cur,t:now,w:rest}]:q.outs).map(z=>z.t<tIn?{...z,t:now}:z);
+ (hist[k]=hist[k]||[]).unshift({id:uid(),ins:q.ins,outs,sl:q.sl,side:sideOf(q),inv:!!q.inv,t0:tIn,t1:Math.max(...outs.map(z=>z.t)),res});
+ delete pos[k];delete jMap[k];jQ.forEach(x=>{if(x.k===k)x.done=1});saveJ();saveP();saveH();
+}
+function histPanel(k,cur){
+ const q=pos[k],rows=[],fa=(h,a)=>a.length?fmt(avgQ(h,a)):"—";
+ if(q&&q.ins.length){rows.push({id:"act",act:1,lab:"Відкрита",ins:q.ins,outs:q.outs,side:sideOf(q),inv:q.inv,res:tradeRes(q,cur)})}
+ (hist[k]||[]).forEach(h=>rows.push({...h,lab:fd(h.t0,true)+" → "+fd(h.t1,true)}));
+ if(!rows.length)return `<div class="hist"><div class="empty" style="padding:18px">Угод ще немає. Додайте вхід і вихід, потім натисніть «Закрити угоду».</div></div>`;
+ return `<div class="hist"><div class="hrow hh"><span>Угода</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span><span></span></div>${rows.map(h=>`<div class="hrow${h.act||histShow.has(h.id)?" on":""}"${h.act?"":` data-hs="${k}|${h.id}" title="Показати на графіку"`}><span>${h.lab}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length?h.outs.length+"× "+fa(h,h.outs):"—"}</span><b style="color:${h.res==null?"inherit":h.res>=0?"var(--long)":"var(--short)"}">${h.res==null?"—":(h.res>=0?"+":"")+h.res.toFixed(2)+"%"}</b><span>${h.act?"":`<button data-hdel="${k}|${h.id}" type="button" aria-label="Видалити з історії">✕</button>`}</span></div>`).join("")}</div>`;
+}
+function detail(p,D,k){
+ const ct=ctf[k]||tf,vm=vmode[k]||"p",q=pos[k],ins=q?q.ins:[],outs=q?q.outs:[],hl=hist[k]||[];
+ const tfseg=`<div class="seg sm" role="group" aria-label="Таймфрейм графіка">${Object.keys(TFS).map(t=>`<button type="button" class="${t===ct?"on":""}" data-k="${k}" data-ct="${t}">${TFS[t]}</button>`).join("")}</div>`;
+ const vseg=`<div class="seg sm" role="group" aria-label="Що показувати">${[["p",`${p.a}/${p.b}`],["a",p.a],["b",p.b],["ab",`${p.a} + ${p.b}`]].map(([m,l])=>`<button type="button" class="${m===vm?"on":""}" data-k="${k}" data-vm="${m}" title="${m==="p"?"Графік пари":m==="ab"?"Обидва токени поруч":"Графік токена "+l}">${l}</button>`).join("")}</div>`;
+ const ctl=`<div class="tabs"><span class="hint">Колесо — масштаб · Перетягування — зсув (з вимкненим «A» — у всі боки) · Шкали — розтягування · Ctrl — магніт · Shift+клік — лінійка · Подвійний клік — скинути масштаб</span><button class="del" data-k="${k}" type="button">Видалити пару</button></div>`;
+ const on=kd=>entryMode&&entryMode.k===k&&entryMode.kind===kd?" on":"";
+ const WO=[[.25,"1/4"],[1/3,"1/3"],[.5,"1/2"],[1,"1"]];
+ const wsel=(attr,cur)=>`<select class="wsel" ${attr} title="Розмір відносно першого (перший = 1)">${WO.map(([v,l])=>`<option value="${v}"${Math.abs(v-cur)<1e-3?" selected":""}>×${l}</option>`).join("")}</select>`;
+ const grp=(kd,lab,tt)=>`<span class="pg"><button class="rz${on(kd)}" data-en="${k}" data-kind="${kd}" type="button" title="${tt}">${lab}</button>${wsel(`data-wsel="${kd}" data-k="${k}"`,newW[k+"|"+kd]||1)}</span>`;
+ const chip=(cls,lab,z,i,kd)=>`<span class="chip ${cls}">${lab} ${i+1}: ${fmt(z.p)}${wsel(`data-wchip="${k}|${kd}|${z.id}"`,z.w||1)}<button class="albt${z.al?" on":""}" data-al="${k}|${kd}|${z.id}" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-rm="${k}|${kd}|${z.id}" type="button" aria-label="Прибрати">✕</button></span>`;
+ const chips=vm==="p"&&(ins.length||outs.length||(q&&q.sl!=null))?`<div class="chips">${ins.map((z,i)=>chip("in","Вх",z,i,"in")).join("")}${outs.map((z,i)=>chip("out","Вих",z,i,"out")).join("")}${q&&q.sl!=null?`<span class="chip sl">Стоп: ${fmt(q.sl)}<button class="albt${q.slAl?" on":""}" data-al="${k}|sl" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-slc="${k}" type="button" aria-label="Прибрати стоп">✕</button></span>`:""}</div>`:"";
+ const flipBtn=`<button class="rz" data-sw="${k}" type="button" title="Поміняти місцями">⇄ ${p.b}/${p.a}</button>`;
+ const rb=`<div class="rblk">${tfseg}${flipBtn}${vseg}${chips}</div>`;
+ const pb=vm==="p"?`<div class="tabs pb">${grp("in","Вхід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого входу")}${grp("out","Вихід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого виходу")}<span class="pg"><button class="rz${on("sl")}" data-en="${k}" data-kind="sl" type="button" title="Клацніть по графіку; подвійний клік по кнопці — за поточною ціною">Стоп</button></span><button class="rz${histOpen.has(k)?" on":""}" data-hist="${k}" type="button">Історія (${hl.length})</button>${bellHTML(k,ct)}${q?`<button class="rz" data-side="${k}" type="button" title="Напрям угоди. Визначається за першим стопом, натисніть, щоб змінити">Напрям: ${sideOf(q)>0?"Long":"Short"}</button>`:""}${ins.length?`<button class="rz" data-close="${k}" type="button" title="Перенести угоду в історію">Закрити угоду</button>`:""}${rb}</div>`:`<div class="tabs pb">${rb}</div>`;
+ const hp=vm==="p"&&histOpen.has(k)?histPanel(k,D.p?D.p.price:null):"";
+ const need=vm==="p"?["p"]:vm==="a"?["a"]:vm==="b"?["b"]:["a","b"];
+ if(need.some(x=>!D[x]))return `<div class="det">${ctl}${pb}${hp}<div class="empty">${bad.has(p.a+"|"+ct)||bad.has(p.b+"|"+ct)?"Немає даних на ф'ючерсах Binance для цього таймфрейма":"Завантаження…"}</div></div>`;
+ const ckOf=x=>x==="p"?k:k+"#"+x,ps=ctbPos?`left:min(${ctbPos.x}px,calc(100% - 290px));top:${ctbPos.y}px;right:auto`:"";
+ const cw=(x,cls)=>{const ck=ckOf(x);return `<div class="cw"><canvas class="cv ${cls}" data-k="${ck}"></canvas><div class="ctb" style="${ps}"><span class="grip" data-cg title="Перетягнути панель">⋮⋮</span><button class="rz ${tool===ck?"on":""}" data-tl="${ck}" type="button" title="Клік — перша точка, ще клік — друга; Shift — горизонтально, Ctrl — магніт">✎ Лінія</button><button class="afb${view[ck]&&view[ck].auto===false?"":" on"}" data-af="${ck}" type="button" title="Автофокус: ${view[ck]&&view[ck].auto===false?"вимкнено — графік можна вільно тягнути й розтягувати":"увімкнено — ціна підлаштовується під видимі свічки"}">A</button><button class="rfb${refreshing.has(ck)?" spin":""}" data-rf="${ck}" type="button" title="Оновити графік (перезавантажити свічки)" aria-label="Оновити графік"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div></div>`};
+ return `<div class="det">${ctl}${pb}${hp}${vm==="ab"?`<div class="cw2">${cw("a","half")}${cw("b","half")}</div>`:cw(need[0],"")}</div>`;
+}
+// Кнопка «A» завжди відповідає стану автофокуса, навіть коли його змінили мишкою без перемальовування таблиці
+function syncAf(){
+ document.querySelectorAll("#list [data-af]").forEach(b=>{
+  const v=view[b.dataset.af],on=!(v&&v.auto===false);
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+  b.title="Автофокус: "+(on?"увімкнено — ціна підлаштовується під видимі свічки":"вимкнено — графік можна вільно тягнути й розтягувати");
+ });
+}
+function drawOpen(){
+ if(curView!=="desk")return; // графіки сховано, розмірів у них немає
+ syncAf();
+ if(pendingFit&&cache[pendingFit.k]&&cache[pendingFit.k].R){const h=(hist[pendingFit.k]||[]).find(x=>x.id===pendingFit.id);if(h)fitTrade(pendingFit.k,cache[pendingFit.k],h);pendingFit=null}
+ document.querySelectorAll("canvas[data-k]").forEach(cv=>{const d=cache[cv.dataset.k];if(d)drawChart(cv,d,cv.dataset.k)});
+}
+
+function render(){
+ const K0=p=>p.a+"/"+p.b,find=k=>pairs.find(q=>K0(q)===k);
+ const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;
+ const sigOf=d=>!d||d.rsi==null?null:d.z<=-hz&&d.rsi<=rl?"l":d.z>=hz&&d.rsi>=rh?"s":null;
+ const mkr=(p,f)=>{const k=K0(p),d=calcP(p),q=pos[k],ai=q&&q.ins.length?avgP(q.ins):null;return{p,k,d,chg:dayChg(p),f,sg:sigOf(d),ent:d&&ai>0?pctQ(q,d.price):null}};
+ const er=[];Object.keys(pos).forEach(k=>{if(pos[k].ins.length){const p=find(k);if(p)er.push(mkr(p,"e"))}});
+ const inE=new Set(er.map(r=>r.k)),fr=[];favs.forEach(k=>{const p=find(k);if(p&&!inE.has(k))fr.push(mkr(p,"f"))});
+ const taken=new Set([...er,...fr].map(r=>r.k)),cand=[];let hidden=0;
+ pairs.forEach(p=>{if(taken.has(K0(p)))return;if(!p.m&&(!pass(p.a)||!pass(p.b))&&!forceShow.has(K0(p))){hidden++;return}cand.push(mkr(p,"r"))});
+ const natural=r=>r.sg?"s":(newKeys.includes(r.k)&&(!seen.has(r.k)||r.k===hoverKey))?"n":"r",fz=open.size&&frozen?frozen:null;
+ cand.forEach(r=>{r.f=fz&&fz.blk[r.k]?fz.blk[r.k]:natural(r)});
+ const sg=cand.filter(r=>r.f==="s").sort((a,b)=>Math.abs(b.d?b.d.z:0)-Math.abs(a.d?a.d.z:0));
+ const nw=cand.filter(r=>r.f==="n").sort((a,b)=>newKeys.indexOf(a.k)-newKeys.indexOf(b.k));
+ const rows=cand.filter(r=>r.f==="r");
+ if(sort.k){
+  const val=r=>({pair:r.k,ent:r.ent,price:r.d&&r.d.price,chg:r.chg,z:r.d&&Math.abs(r.d.z),rsi:r.d&&r.d.rsi,adx:r.d&&r.d.adx,corr:r.d&&r.d.corr})[sort.k];
+  rows.sort((x,y)=>{const a=val(x),b=val(y);if(a==null)return 1;if(b==null)return-1;
+   return typeof a==="string"?a.localeCompare(b)*sort.d:(a-b)*sort.d});
+ }
+ if(fz){const bi=(a,b)=>{const x=fz.idx[a.k],y=fz.idx[b.k];return(x==null?1e9:x)-(y==null?1e9:y)};sg.sort(bi);nw.sort(bi);rows.sort(bi)}
+ if(!open.size)frozen=null;
+ else if(!frozen){frozen={blk:{},idx:{}};let n=0;[...sg,...nw,...rows].forEach(r=>{frozen.blk[r.k]=r.f;frozen.idx[r.k]=n++})}
+ const total=er.length+fr.length+sg.length+nw.length+rows.length;
+ const H=[["pair","Пара"],["ent","Від входу"],["price","Ціна"],["chg","Зміна 1д"],["z","Z-score"],["rsi","RSI"],["adx","ADX"],["corr","Кореляція"]];
+ const head=`<div class="cols">${H.map(([k,l])=>`<button class="sh ${sort.k===k?"on":""}" data-s="${k}" type="button" ${k==="z"?'title="Сортування за модулем"':k==="chg"?'title="Зміна співвідношення від відкриття поточної денної свічки"':k==="ent"?'title="Зміна ціни пари від середньої точки входу (з урахуванням напрямку)"':""}>${l}${sort.k===k?(sort.d>0?" ▲":" ▼"):""}</button>`).join("")}<span></span></div>`;
+ const rowHTML=(r,cl)=>{
+  const {p,k,d,chg,f,ent}=r,isFav=favs.includes(k);
+  const star=`<button class="star ${isFav?"on":""}" data-star="${k}" type="button" aria-pressed="${isFav}" aria-label="${isFav?"Прибрати з обраного":"Додати в обране"}">${isFav?"★":"☆"}</button>`;
+  if(!d)return `<div class="item${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" data-k="${k}" data-ld="1"><span class="pn">${k}</span><span class="v" style="grid-column:2/9;color:var(--muted);font-family:var(--sans);font-weight:400">${bad.has(p.a+"|"+tf)||bad.has(p.b+"|"+tf)?"немає даних на ф'ючерсах Binance":K[p.a+"|"+tf]&&K[p.b+"|"+tf]?"замало спільних свічок (треба щонайменше 40)":"завантаження…"} <button class="del" data-k="${k}" type="button">Видалити пару</button></span></div></div></div>`;
+  const rc=d.rsi>70?"var(--short)":d.rsi<30?"var(--long)":"inherit",zc=d.z>=d.P.k?"var(--short)":d.z<=-d.P.k?"var(--long)":"inherit",o=open.has(k);
+  const cc=chg==null?"inherit":chg>=0?"var(--long)":"var(--short)",ec=ent==null?"inherit":ent>=0?"var(--long)":"var(--short)",isNew=newKeys.includes(k)&&!seen.has(k);
+  let dc=null;
+  if(o){
+   const ct=ctf[k]&&ctf[k]!==tf?ctf[k]:tf,vm=vmode[k]||"p";dc={};
+   if(vm==="p"){dc.p=ct===tf?d:calcP(p,ct);cache[k]=dc.p}
+   if(vm==="a"||vm==="ab"){dc.a=calcP(p,ct,"a");cache[k+"#a"]=dc.a}
+   if(vm==="b"||vm==="ab"){dc.b=calcP(p,ct,"b");cache[k+"#b"]=dc.b}
+  }
+  return `<div class="item ${o?"open":""}${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" role="button" tabindex="0" data-k="${k}" aria-expanded="${o}">
+   <span class="pcell"><span><span class="pn">${k}<button class="sw" data-sw="${k}" type="button" aria-label="Поміняти місцями: ${p.b}/${p.a}" title="${p.b}/${p.a}">⇄</button>${r.sg?`<span class="bellw" title="${r.sg==="l"?`Сигнал long: Z ≤ −${hz} і RSI ≤ ${rl}`:`Сигнал short: Z ≥ ${hz} і RSI ≥ ${rh}`}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></span>`:""}${isNew?'<span class="nw">Нове</span>':""}</span></span></span>
+   <span class="v${ent==null?" emp":""}" data-l="Від входу" style="color:${ec}">${ent==null?"":(ent>=0?"+":"")+ent.toFixed(2)+"%"}</span>
+   <span class="v" data-l="Ціна">${fmt(d.price)}</span>
+   <span class="v" data-l="1д" style="color:${cc}">${chg==null?"—":(chg>=0?"+":"")+chg.toFixed(2)+"%"}</span>
+   <span class="v" data-l="Z-score" style="color:${zc}">${f2(d.z)}</span>
+   <span class="v" data-l="RSI" style="color:${rc}">${d.rsi==null?"—":d.rsi.toFixed(0)}</span>
+   <span class="v" data-l="ADX">${d.adx==null?"—":d.adx.toFixed(0)}</span>
+   <span class="v" data-l="Кореляція">${f2(d.corr)}</span><span class="chev" aria-hidden="true">▾</span></div></div>${o?detail(p,dc,k):""}</div>`};
+ const BL=[["e",er,"el","Відкриті позиції"],["f",fr,"fl","Обрані"],["s",sg,"sl",""],["n",nw,"nl",""],["r",rows,"",""]];
+ const body=BL.map(([key,arr,sc,title],bi)=>{
+  if(!arr.length)return "";
+  const later=BL.slice(bi+1).some(x=>x[1].length),col=!!title&&collapsed.has(key);
+  const hd=title?`<div class="grp${col?" col":""}" data-grp="${key}" role="button" tabindex="0" aria-expanded="${!col}" title="${col?"Розгорнути":"Згорнути"}"><span class="gch" aria-hidden="true">▾</span><span class="gt">${title}</span><span class="gn">${arr.length}</span></div>`:"";
+  if(col)return hd;
+  return hd+arr.map((r,i)=>rowHTML(r,i===arr.length-1&&later&&sc?" "+sc:"")).join("");
+ }).join("");
+ $("list").innerHTML=total?head+body:'<div class="empty">Немає пар, що відповідають фільтру. Змініть FDV/MCap або додайте пару.</div>';
+ if(hasCG&&Date.now()-msgT>6000)$("note").textContent=hidden?`Приховано фільтром FDV/MCap: ${hidden} пар (обрані ★ і пари з входом показуються завжди).`:"";
+ drawOpen();syncTb();
+}
+
+$("tf").innerHTML=Object.keys(TFS).map(k=>`<button type="button" data-tf="${k}" class="${k===tf?"on":""}">${TFS[k]}</button>`).join("");
+$("tf").onclick=e=>{const b=e.target.closest("[data-tf]");if(!b)return;tf=b.dataset.tf;try{lsSet("pd3tf",tf)}catch(x){}
+ Object.keys(ctf).forEach(k=>delete ctf[k]);Object.keys(view).forEach(k=>delete view[k]);
+ [...$("tf").children].forEach(c=>c.classList.toggle("on",c.dataset.tf===tf));syncAll();dirty=true};
+function flip(k){
+ const[a,b]=k.split("/"),nk=b+"/"+a,sw2={"":"","#a":"#b","#b":"#a"};
+ if(pairs.some(p=>p.a===b&&p.b===a)){note(`Пара ${nk} уже є у списку.`);return}
+ pairs=pairs.map(p=>p.a===a&&p.b===b?{...p,a:b,b:a}:p);
+ favs=favs.map(x=>x===k?nk:x);newKeys=newKeys.map(x=>x===k?nk:x);
+ if(open.has(k)){open.delete(k);open.add(nk)}
+ if(ctf[k]){ctf[nk]=ctf[k];delete ctf[k]}
+ if(lines[k]){lines[nk]=lines[k].map(l=>({...l,p0:1/l.p0,p1:1/l.p1,alS:undefined}));delete lines[k]}
+ ["1d","1w"].forEach(t=>{if(k+"|"+t in sigSt){sigSt[nk+"|"+t]=sigSt[k+"|"+t];delete sigSt[k+"|"+t]}});saveSig();
+ if(ba[k]){ba[nk]=ba[k].map(x=>({t:x.t,ln:x.ln==="u"?"l":x.ln==="l"?"u":"m"}));delete ba[k];saveBa()}
+ bellOpen=null;
+ if(jMap[k]){jMap[nk]=jMap[k];delete jMap[k];saveJ()}
+ if(forceShow.has(k)){forceShow.delete(k);forceShow.add(nk)}
+ ["#a","#b"].forEach(sf=>{if(lines[k+sf]){lines[nk+sw2[sf]]=lines[k+sf];delete lines[k+sf]}});
+ ["","#a","#b"].forEach(sf=>{const v0=view[k+sf];if(v0){const v1={...v0};if(sf===""){v1.auto=true;delete v1.lo;delete v1.hi}view[nk+sw2[sf]]=v1;delete view[k+sf]}});
+ if(vmode[k]){vmode[nk]=vmode[k]==="a"?"b":vmode[k]==="b"?"a":vmode[k];delete vmode[k]}
+ const inv=a=>a.map(z=>({...z,p:1/z.p,alS:z.alS?-z.alS:z.alS}));
+ if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv}}else o[x]=pos[x]});pos=o;saveP()}
+ if(hist[k]){hist[nk]=hist[k].map(h=>({...h,ins:inv(h.ins),outs:inv(h.outs),sl:h.sl?1/h.sl:null,side:-h.side,inv:!h.inv}));delete hist[k];saveH()}
+ if(histOpen.has(k)){histOpen.delete(k);histOpen.add(nk)}
+ if(selLine&&selLine.k.split("#")[0]===k)selLine=null;
+ if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
+ delete cache[k];save();saveF();saveN();saveL();
+}
+function toggleRow(k){open.has(k)?open.delete(k):(open.add(k),ensureChart(k));syncWS();render()}
+function refreshChart(ck){
+ const k=ck.split("#")[0],[a,b]=k.split("/"),ct=ctf[k]||tf;
+ refreshing.add(ck);dirty=true;
+ Promise.all([ensure(a,ct,true),ensure(b,ct,true)]).finally(()=>{refreshing.delete(ck);dirty=true;sched()});
+}
+function cancelDraw(){if(drawing){const k=drawing.k;lines[k]=(lines[k]||[]).filter(l=>l.id!==drawing.id);drawing=null;selLine=null}}
+function placeNow(k,kd){
+ const cp=curPrice(k);
+ if(cp==null||!fresh()){note("Немає свіжої ціни. Зачекайте, поки вгорі з’явиться «Live», або клацніть ціну на графіку.");lastPlace=Date.now();return}
+ const pr=+cp.toPrecision(6),q=posOf(k);
+ if(kd==="in")q.ins.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|in"]||1});
+ else if(kd==="out")q.outs.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|out"]||1});
+ else q.sl=pr;
+ saveP();lastPlace=Date.now();
+}
+$("list").onclick=e=>{
+ if(supp){supp=false;return}
+ const T=e.target,Q=q=>T.closest(q),s=Q(".sh"),d=Q(".del"),c=Q("[data-ct]"),r=Q(".row"),st=Q(".star"),sw=Q("[data-sw]"),tl=Q("[data-tl]"),vm=Q("[data-vm]"),en=Q("[data-en]"),pa=Q("[data-padd]"),rm=Q("[data-rm]"),sd=Q("[data-side]"),hb=Q("[data-hist]"),hd=Q("[data-hdel]"),hs=Q("[data-hs]"),cl=Q("[data-close]"),sc=Q("[data-slc]"),gp=Q("[data-grp]"),af=Q("[data-af]"),al=Q("[data-al]"),rf=Q("[data-rf]");
+ if(s){frozen=null;const k=s.dataset.s,f=k==="pair"?1:-1;sort=sort.k!==k?{k,d:f}:sort.d===f?{k,d:-f}:{k:null,d:0}}
+ else if(sw){flip(sw.dataset.sw)}
+ else if(Q("[data-bell]")){const k=Q("[data-bell]").dataset.bell;bellOpen=bellOpen&&bellOpen.k===k?null:{k,t:ctf[k]||tf}}
+ else if(Q("[data-bt]")){const[k,t]=Q("[data-bt]").dataset.bt.split("|");bellOpen={k,t}}
+ else if(Q("[data-ba]")){const[k,t,l]=Q("[data-ba]").dataset.ba.split("|");toggleBa(k,t,l)}
+ else if(Q(".bpop"))return;
+ else if(tl){const k=tl.dataset.tl;cancelDraw();tool=tool===k?null:k;entryMode=null;if(tool)selLine=null}
+ else if(vm){cancelDraw();vmode[vm.dataset.k]=vm.dataset.vm;tool=null;entryMode=null;selLine=null}
+ else if(en){const k=en.dataset.en,kd=en.dataset.kind;
+  if(e.detail>=2){entryMode=null;tool=null;placeNow(k,kd)}
+  else{entryMode=entryMode&&entryMode.k===k&&entryMode.kind===kd?null:{k,kind:kd};tool=null;
+   LST.querySelectorAll("[data-en]").forEach(b=>b.classList.toggle("on",!!entryMode&&entryMode.k===b.dataset.en&&entryMode.kind===b.dataset.kind));
+   LST.querySelectorAll("[data-tl]").forEach(b=>b.classList.remove("on"));return}}
+ else if(pa){const[k,kd]=pa.dataset.padd.split("|");addTyped(k,kd)}
+ else if(rm){const[k,kd,id]=rm.dataset.rm.split("|"),q=pos[k];if(q){const f=kd==="in"?"ins":"outs";q[f]=q[f].filter(x=>x.id!==id);tidy(k);saveP()}}
+ else if(sc){const k=sc.dataset.slc;if(pos[k]){pos[k].sl=null;tidy(k);saveP()}}
+ else if(rf){refreshChart(rf.dataset.rf)}
+ else if(al){
+  const ar=al.dataset.al.split("|"),k=ar[0],kd=ar[1],q=pos[k],cur=curPrice(k);
+  if(q&&cur!=null){
+   if(kd==="sl"){if(q.slAl){q.slAl=false;delete q.slS}else if(q.sl!=null){q.slAl=true;q.slS=cur>q.sl?1:-1}}
+   else{const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===ar[2]);if(it){if(it.al){it.al=false;delete it.alS}else{it.al=true;it.alS=cur>it.p?1:-1}}}
+   saveP();if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+  }else note("Поки немає ціни для цієї пари.");
+ }
+ else if(gp){const k=gp.dataset.grp;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);saveCol()}
+ else if(af){const k=af.dataset.af,v=view[k]||(view[k]={}),g=geo[k];if(v.auto===false){v.auto=true;delete v.lo;delete v.hi}else{v.auto=false;if(g){v.lo=g.lo;v.hi=g.hi}}}
+ else if(sd){const q=posOf(sd.dataset.side);q.side=-sideOf(q);q.sideSet=true;saveP()}
+ else if(hb){const k=hb.dataset.hist;histOpen.has(k)?histOpen.delete(k):histOpen.add(k)}
+ else if(hd){const[k,id]=hd.dataset.hdel.split("|");hist[k]=(hist[k]||[]).filter(x=>x.id!==id);histShow.delete(id);saveH()}
+ else if(hs){const id=hs.dataset.hs.split("|")[1];histShow.has(id)?histShow.delete(id):histShow.add(id)}
+ else if(cl){const k=cl.dataset.close;closeTrade(k,curPrice(k))}
+ else if(st){const k=st.dataset.star;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];saveF()}
+ else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);
+  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
+  if(ba[k]){delete ba[k];saveBa()}
+  pairs=pairs.filter(p=>!(p.a===a&&p.b===b));favs=favs.filter(x=>x!==k);newKeys=newKeys.filter(x=>x!==k);delete pos[k];histOpen.delete(k);open.delete(k);delete ctf[k];delete vmode[k];["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});if(selLine&&selLine.k.split("#")[0]===k)selLine=null;save();saveF();saveN();saveL();saveP();syncWS()}
+ else if(c){const k=c.dataset.k;ctf[k]=c.dataset.ct;["","#a","#b"].forEach(sf=>{delete view[k+sf]});ensureChart(k);syncWS()}
+ else if(r){if(r.dataset.ld)return;toggleRow(r.dataset.k);return}
+ else return;
+ render();
+};
+const has=(a,b)=>pairs.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
+$("addb").onclick=()=>{const a=cA.get(),b=cB.get();if(!a||!b||a===b)return;if(has(a,b)){note(`Пара ${a}/${b} (або ${b}/${a}) уже є у списку.`);return}pairs.push({a,b,m:1});const nk=a+"/"+b;newKeys=[nk,...newKeys.filter(x=>x!==nk)];seen.delete(nk);saveN();saveS();save();syncAll();dirty=true};
+$("scan").onclick=async()=>{
+ const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,20).map(u=>u.sym);
+ note("Сканування "+top.length+" токенів…");await Promise.all(top.map(s=>ensure(s,tf)));
+  const cmv=parseFloat($("cmin").value),cm=isNaN(cmv)?0.8:cmv,out=[];
+ for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const p={a:top[i],b:top[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
+ out.sort((x,y)=>Math.abs(y.d.z)-Math.abs(x.d.z));
+ const added=[];out.slice(0,8).forEach(o=>{if(!has(o.p.a,o.p.b)){pairs.push(o.p);added.push(o.p.a+"/"+o.p.b)}});const n=added.length;if(n){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
+ save();syncAll();dirty=true;note(n?`Додано ${n} пар з кореляцією ≥ ${cm} та найбільшим відхиленням.`:`Нових пар із кореляцією ≥ ${cm} не знайдено.`);
+};
+$("swp").onclick=()=>{const a=cA.get(),b=cB.get();cA.set(b);cB.set(a)};
+const LST=$("list"),ptrs=new Map(),TB=$("tb");
+const editing=()=>{const a=document.activeElement;return !!(a&&(a.tagName==="INPUT"||a.tagName==="SELECT")&&a.closest&&a.closest("#list"))};let drag=null,rd=null,rdOn=false,supp=false,sc=false,tbDrag=null;
+const sched=()=>{if(sc)return;sc=true;raf(()=>{sc=false;drawOpen()})};
+const chartOf=t=>t&&t.closest?t.closest("canvas.cv"):null;
+const chartRect=k=>{const c=LST.querySelector(`canvas.cv[data-k="${k}"]`);return c?c.getBoundingClientRect():null};
+function ptAt(k,x,y,ctrl){
+ const g=geo[k];let f=x/g.bw+g.s-.5,p=g.pv(y);
+ if(ctrl&&g.snap){const r=g.snap(x,y);if(r){f=r.f;p=r.p}}
+ return{t:g.i2t(f),p,f};
+}
+const getLine=(k,id)=>(lines[k]||[]).find(l=>l.id===id);
+const lpx=(g,l)=>({x0:g.Xf(g.t2i(l.t0)),y0:g.Y(l.p0),x1:g.Xf(g.t2i(l.t1)),y1:g.Y(l.p1)});
+function dseg(px,py,a){const dx=a.x1-a.x0,dy=a.y1-a.y0,L=dx*dx+dy*dy;let t=L?((px-a.x0)*dx+(py-a.y0)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(a.x0+t*dx),py-(a.y0+t*dy))}
+function hitLine(k,x,y){
+ const g=geo[k];if(!g||y>g.ph)return null;
+ const sel=selLine&&selLine.k===k?getLine(k,selLine.id):null;
+ if(sel){const a=lpx(g,sel);if(Math.hypot(x-a.x0,y-a.y0)<=9)return{l:sel,end:0};if(Math.hypot(x-a.x1,y-a.y1)<=9)return{l:sel,end:1}}
+ const ls=lines[k]||[];
+ for(let i=ls.length-1;i>=0;i--)if(dseg(x,y,lpx(g,ls[i]))<=6)return{l:ls[i],end:-1};
+ return null;
+}
+function syncTb(){
+ const ln=selLine&&getLine(selLine.k,selLine.id),cv=ln&&LST.querySelector(`canvas.cv[data-k="${selLine.k}"]`);
+ if(!ln||!cv){TB.hidden=true;return}
+ if(TB.hidden){TB.hidden=false;if(!tbPos){const r=cv.getBoundingClientRect();tbPos={x:Math.max(8,r.left+r.width/2-140),y:Math.max(8,Math.min(r.top+50,innerHeight-60))}}}
+ TB.style.left=tbPos.x+"px";TB.style.top=tbPos.y+"px";
+ if($("tbcol").value!==ln.color)$("tbcol").value=ln.color;
+ $("tbw").value=String(ln.w);$("tbs").value=String(ln.dash);$("tbpen").style.borderBottomColor=ln.color;$("tba").classList.toggle("on",!!ln.al);
+}
+function delSel(){if(!selLine)return;const{k,id}=selLine;lines[k]=(lines[k]||[]).filter(l=>l.id!==id);selLine=null;saveL();syncTb();sched()}
+const selL=()=>selLine&&getLine(selLine.k,selLine.id);
+$("tbcol").addEventListener("input",e=>{const l=selL();if(l){l.color=e.target.value;lineColor=l.color;saveL();syncTb();sched()}});
+$("tbw").addEventListener("change",e=>{const l=selL();if(l){l.w=+e.target.value;saveL();sched()}});
+$("tbs").addEventListener("change",e=>{const l=selL();if(l){l.dash=+e.target.value;saveL();sched()}});
+$("tbd").addEventListener("click",delSel);
+$("tba").addEventListener("click",()=>{
+ const l=selL();if(!l)return;const ck=selLine.k;
+ if(l.al){l.al=false;delete l.alS}
+ else{const cur=curPrice(ck);if(cur==null){note("Поки немає ціни для цієї лінії.");return}l.al=true;l.alS=cur>lineLevel(l,Date.now())?1:-1;if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».")}
+ saveL();syncTb();sched();
+});
+$("tbg").addEventListener("pointerdown",e=>{if(!tbPos)return;tbDrag={dx:e.clientX-tbPos.x,dy:e.clientY-tbPos.y};e.preventDefault()});
+LST.addEventListener("wheel",e=>{
+ const cv=chartOf(e.target);if(!cv)return;const k=cv.dataset.k,d=cache[k];if(!d)return;
+ e.preventDefault();
+ const g0=geo[k],r0=cv.getBoundingClientRect(),wx=e.clientX-r0.left,wy=e.clientY-r0.top;
+ if(g0&&wx>=g0.pw&&wy<g0.ph){
+  const f=e.deltaY<0?.87:1/.87,pp=g0.pv(wy),v=view[k]||(view[k]={}),lo0=v.auto===false?v.lo:g0.lo,hi0=v.auto===false?v.hi:g0.hi;
+  v.auto=false;v.lo=pp-(pp-lo0)*f;v.hi=pp+(hi0-pp)*f;sched();return;
+ }
+ const len=d.R.length,pw=cv.clientWidth-VAXW,r=cv.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/pw)),{n,s}=vw(k,len,pw);
+ let n2=Math.round(n*(e.deltaY<0?.85:1/.85));if(n2===n)n2+=e.deltaY<0?-1:1;
+ setView(k,len,s+f*n-f*n2+n2,n2);sched();
+},{passive:false});
+LST.addEventListener("pointerdown",e=>{
+ const cv=chartOf(e.target);
+ if(!cv){
+  if(e.button!==0||!e.target.closest)return;
+  const gp=e.target.closest("[data-cg]");
+  if(gp){const wr=gp.closest(".cw").getBoundingClientRect(),tr=gp.closest(".ctb").getBoundingClientRect();ctbDrag={dx:e.clientX-tr.left,dy:e.clientY-tr.top,wl:wr.left,wt:wr.top,ww:wr.width,wh:wr.height,tw:tr.width,th:tr.height};e.preventDefault();return}
+  if(e.pointerType==="touch")return;
+  const row=e.target.closest(".row");if(!row||e.target.closest("button"))return;
+  const it=row.closest(".item");if(it&&it.dataset.blk!=="s")rd={it,k:it.dataset.k,blk:it.dataset.blk,y0:e.clientY,on:false};
+  return;
+ }
+ const k=cv.dataset.k,d=cache[k],g=geo[k];if(!d||!g)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,len=d.R.length,pw=g.pw,{n,e:e0}=vw(k,len,pw),inP=y<g.ph&&x<pw;
+ const mh=meas&&meas.k===k&&meas.hit,ps=ptAt(k,x,y,e.ctrlKey),yc=Math.max(0,Math.min(g.ph,y));
+ if(drawing&&drawing.k===k){
+  const l=getLine(k,drawing.id);
+  if(l){l.t1=ps.t;l.p1=e.shiftKey?l.p0:ps.p;const a=lpx(g,l);
+   if(Math.hypot(a.x1-a.x0,a.y1-a.y0)<6){lines[k]=lines[k].filter(q=>q!==l);selLine=null}else saveL()}
+  drawing=null;tool=null;dirty=true;syncTb();sched();return;
+ }
+ if(meas&&meas.k===k&&meas.state==="draw"){meas.i1=Math.floor(x/g.bw)+g.s;meas.p1=ptAt(k,x,yc,e.ctrlKey).p;meas.state="fixed";sched();return}
+ if(mh&&x>=mh.x-4&&x<=mh.x+mh.w+4&&y>=mh.y-4&&y<=mh.y+mh.h+4){meas=null;sched();return}
+ if(e.button===0&&!e.shiftKey&&!tool&&!entryMode){
+  const chH=cv.clientHeight;
+  if(x>=pw&&y<g.ph){
+   const v=view[k]||(view[k]={});if(v.auto!==false){v.auto=false;v.lo=g.lo;v.hi=g.hi}
+   ptrs.set(e.pointerId,e.clientX);drag={k,pax:1,y0:y,lo0:v.lo,hi0:v.hi,ph:g.ph};return;
+  }
+  if(x<pw&&y>=g.ph&&y<g.ph+AH){ptrs.set(e.pointerId,e.clientX);drag={k,tax:1,x0:e.clientX,e0,n0:n,pw,len};return}
+ }
+ if(entryMode&&entryMode.k===k&&inP&&e.button===0){
+  const q=posOf(k),kd=entryMode.kind,pr=+ps.p.toPrecision(6),ct=Math.min(Date.now(),g.i2t(Math.round(ps.f)));
+  if(kd==="in")q.ins.push({id:uid(),p:pr,t:ct,w:newW[k+"|in"]||1});
+  else if(kd==="out")q.outs.push({id:uid(),p:pr,t:q.ins.some(z=>z.t>ct)?Date.now():ct,w:newW[k+"|out"]||1});
+  else q.sl=pr;
+  saveP();entryMode=null;dirty=true;sched();return;
+ }
+ if(tool===k&&inP&&e.button===0){
+  const l={id:uid(),t0:ps.t,p0:ps.p,t1:ps.t,p1:ps.p,color:lineColor,w:2,dash:0};
+  (lines[k]=lines[k]||[]).push(l);selLine={k,id:l.id};drawing={k,id:l.id};syncTb();sched();return;
+ }
+ if(e.shiftKey&&e.button===0&&e.pointerType!=="touch"){
+  if(inP){const i=Math.floor(x/g.bw)+g.s;meas={k,i0:i,p0:ps.p,i1:i,p1:ps.p,state:"draw",hit:null};sched()}
+  return;
+ }
+ if(e.button===0||e.pointerType==="touch"){
+  const h=hitLine(k,x,y);
+  if(h){
+   selLine={k,id:h.l.id};
+   drag=h.end>=0?{k,end:h.end,id:h.l.id}:{k,body:1,id:h.l.id,t:g.i2t(x/g.bw+g.s-.5),p:g.pv(y),o:{...h.l}};
+   ptrs.set(e.pointerId,e.clientX);syncTb();sched();return;
+  }
+  if(selLine){selLine=null;syncTb();sched()}
+ }
+ ptrs.set(e.pointerId,e.clientX);
+ if(ptrs.size===1)drag={k,x0:e.clientX,e0,n0:n,pw,len,y0:e.clientY,lo0:g.lo,hi0:g.hi,ph:g.ph,vman:!!(view[k]&&view[k].auto===false)};
+ else if(ptrs.size===2){const[a,b]=[...ptrs.values()];
+  drag={k,pinch:1,d0:Math.abs(a-b)||1,e0,n0:n,pw,len,f:Math.max(0,Math.min(1,((a+b)/2-r.left)/pw))}}
+});
+function startRd(){
+ rd.on=rdOn=true;
+ const items=[...LST.querySelectorAll(".item")].filter(i=>i.dataset.blk===rd.blk);
+ rd.items=items;rd.di=items.indexOf(rd.it);rd.ti=rd.di;
+ rd.tops=items.map(i=>i.offsetTop);rd.hs=items.map(i=>i.offsetHeight);
+ items.forEach(i=>{i.style.transition=i===rd.it?"none":"transform .15s"});
+ rd.it.classList.add("drg");
+}
+function moveRd(cy){
+ const{items,di,tops,hs}=rd,last=items.length-1;
+ const dy=Math.max(tops[0]-tops[di],Math.min(cy-rd.y0,tops[last]+hs[last]-tops[di]-hs[di])),c=tops[di]+dy+hs[di]/2;
+ let ti=di;
+ items.forEach((_,j)=>{const cj=tops[j]+hs[j]/2;if(j<di&&c<cj)ti=Math.min(ti,j);if(j>di&&c>cj)ti=Math.max(ti,j)});
+ rd.ti=ti;
+ items.forEach((it,j)=>{
+  if(j===di){it.style.transform=`translateY(${dy}px)`;return}
+  const t=j>di&&j<=ti?-hs[di]:j<di&&j>=ti?hs[di]:0;it.style.transform=t?`translateY(${t}px)`:"";
+ });
+}
+function applyOrder(blk,keys){
+ frozen=null;
+ if(blk==="e"){const o={};keys.forEach(k=>{if(k in pos)o[k]=pos[k]});Object.keys(pos).forEach(k=>{if(!(k in o))o[k]=pos[k]});pos=o;saveP()}
+ else if(blk==="f"){favs=[...keys,...favs.filter(x=>!keys.includes(x))];saveF()}
+ else if(blk==="n"){newKeys=[...keys,...newKeys.filter(x=>!keys.includes(x))];saveN()}
+ else{
+  const K0=p=>p.a+"/"+p.b,idx=[],m=new Map(pairs.map(p=>[K0(p),p]));
+  pairs.forEach((p,i)=>{if(keys.includes(K0(p)))idx.push(i)});
+  keys.forEach((k,j)=>{pairs[idx[j]]=m.get(k)});
+  sort={k:null,d:0};save();
+ }
+}
+function endRd(){
+ const r=rd;rd=null;if(!r||!r.on)return;
+ rdOn=false;supp=true;setTimeout(()=>{supp=false},80);
+ r.items.forEach(i=>{i.style.transform="";i.style.transition="";i.classList.remove("drg")});
+ if(r.ti!==r.di){const keys=r.items.map(i=>i.dataset.k);keys.splice(r.di,1);keys.splice(r.ti,0,r.k);applyOrder(r.blk,keys)}
+ dirty=true;render();
+}
+addEventListener("pointermove",e=>{
+ if(ctbDrag){
+  const c=ctbDrag,x=Math.max(0,Math.min(c.ww-c.tw,e.clientX-c.dx-c.wl)),y=Math.max(0,Math.min(c.wh-c.th,e.clientY-c.dy-c.wt));
+  ctbPos={x,y};document.querySelectorAll(".ctb").forEach(el=>{el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto"});return;
+ }
+ if(tbDrag){tbPos={x:Math.max(0,Math.min(innerWidth-60,e.clientX-tbDrag.dx)),y:Math.max(0,Math.min(innerHeight-40,e.clientY-tbDrag.dy))};TB.style.left=tbPos.x+"px";TB.style.top=tbPos.y+"px";return}
+ if(rd){if(!rd.on){if(Math.abs(e.clientY-rd.y0)<6)return;startRd()}moveRd(e.clientY);return}
+ const cv=chartOf(e.target);
+ if(cv&&e.pointerType!=="touch"){
+  const r=cv.getBoundingClientRect();hov={k:cv.dataset.k,x:e.clientX-r.left,y:e.clientY-r.top,ctrl:e.ctrlKey};
+  if(!drag&&geo[hov.k]){const g=geo[hov.k];cv.style.cursor=hov.x>=g.pw?(hov.y<g.ph?"ns-resize":"default"):hov.y>=g.ph&&hov.y<g.ph+AH?"ew-resize":(tool===hov.k||(entryMode&&entryMode.k===hov.k)||(meas&&meas.state==="draw"&&meas.k===hov.k))?"crosshair":hitLine(hov.k,hov.x,hov.y)?"pointer":"grab"}
+ }else hov=null;
+ if(drawing){const l=getLine(drawing.k,drawing.id),g=geo[drawing.k],r=chartRect(drawing.k);if(l&&g&&r){const ps=ptAt(drawing.k,e.clientX-r.left,e.clientY-r.top,e.ctrlKey);l.t1=ps.t;l.p1=e.shiftKey?l.p0:ps.p}}
+ if(meas&&meas.state==="draw"){const g=geo[meas.k],r=chartRect(meas.k);if(g&&r){const x=e.clientX-r.left,y=Math.max(0,Math.min(g.ph,e.clientY-r.top));meas.i1=Math.floor(x/g.bw)+g.s;meas.p1=ptAt(meas.k,x,y,e.ctrlKey).p}}
+ if(drag&&ptrs.has(e.pointerId)){
+  ptrs.set(e.pointerId,e.clientX);const d=cache[drag.k],g=geo[drag.k];
+  if(d&&g){
+   const r=chartRect(drag.k),x=r?e.clientX-r.left:0,y=r?e.clientY-r.top:0;
+   if(drag.meas){if(r&&meas){drag.x1=x;drag.y1=y;meas.i1=Math.floor(x/g.bw)+g.s;meas.p1=g.pv(Math.max(0,Math.min(g.ph,y)))}}
+   else if(drag.draw||drag.end!==undefined){
+    const l=getLine(drag.k,drag.id);
+    if(l&&r){const ps=ptAt(drag.k,x,y,e.ctrlKey),t=ps.t,p=ps.p;
+     if(drag.end===0){l.t0=t;l.p0=e.shiftKey?l.p1:p}else{l.t1=t;l.p1=e.shiftKey?l.p0:p}}
+   }
+   else if(drag.body){
+    const l=getLine(drag.k,drag.id);
+    if(l&&r){const dt=g.i2t(x/g.bw+g.s-.5)-drag.t,dp=g.pv(y)-drag.p;l.t0=drag.o.t0+dt;l.t1=drag.o.t1+dt;l.p0=drag.o.p0+dp;l.p1=drag.o.p1+dp}
+   }
+   else if(drag.pinch){if(ptrs.size>=2){const[a,b]=[...ptrs.values()],n2=Math.round(drag.n0*drag.d0/(Math.abs(a-b)||1));
+    setView(drag.k,drag.len,drag.e0-drag.f*drag.n0+drag.f*n2,n2)}}
+   else if(drag.pax){const f=Math.exp((y-drag.y0)/(drag.ph*.5)),mid=(drag.lo0+drag.hi0)/2,half=(drag.hi0-drag.lo0)/2*f,v=view[drag.k]||(view[drag.k]={});v.auto=false;v.lo=mid-half;v.hi=mid+half}
+   else if(drag.tax)setView(drag.k,drag.len,drag.e0,drag.n0*Math.exp(-(e.clientX-drag.x0)/(drag.pw*.6)));
+   else{setView(drag.k,drag.len,drag.e0-Math.round((e.clientX-drag.x0)/(drag.pw/drag.n0)),drag.n0);if(drag.vman){const v=view[drag.k],sh=(e.clientY-drag.y0)/drag.ph*(drag.hi0-drag.lo0);v.lo=drag.lo0+sh;v.hi=drag.hi0+sh}}
+  }
+ }
+ sched();
+});
+const endp=e=>{
+ if(ctbDrag){ctbDrag=null;saveC();return}
+ if(tbDrag){tbDrag=null;return}
+ if(rd){endRd();return}
+ ptrs.delete(e.pointerId);
+ if(drag&&drag.meas){if(Math.abs(drag.x1-drag.x0)<4&&Math.abs(drag.y1-drag.y0)<4)meas=null;drag=null;ptrs.clear();sched();return}
+ if(drag&&(drag.draw||drag.end!==undefined||drag.body)){
+  if(drag.draw){
+   const l=getLine(drag.k,drag.id),g=geo[drag.k];
+   if(l&&g){const a=lpx(g,l);if(Math.hypot(a.x1-a.x0,a.y1-a.y0)<6){lines[drag.k]=lines[drag.k].filter(q=>q!==l);selLine=null}else tool=null}
+   dirty=true;
+  }
+  saveL();drag=null;ptrs.clear();syncTb();sched();return;
+ }
+ if(!ptrs.size||(drag&&drag.pinch&&ptrs.size<2))drag=null;
+};
+addEventListener("pointerup",endp);addEventListener("pointercancel",endp);
+LST.addEventListener("pointerleave",()=>{hov=null;sched()});
+LST.addEventListener("mouseover",e=>{
+ ctlHover=!!(e.target.closest&&e.target.closest(".tabs,.chips,.hist,.ctb,.afb"));
+ const it=e.target.closest&&e.target.closest(".item");if(!it)return;const k=it.dataset.k;hoverKey=k;
+ if(newKeys.includes(k)&&!seen.has(k)){seen.add(k);saveS();const b=it.querySelector(".nw");if(b)b.remove()}
+});
+LST.addEventListener("mouseleave",()=>{hoverKey=null;ctlHover=false});
+LST.addEventListener("dblclick",e=>{
+ const b=e.target.closest&&e.target.closest("[data-en]");
+ if(b){if(Date.now()-lastPlace>700){entryMode=null;tool=null;placeNow(b.dataset.en,b.dataset.kind);render()}return}
+ const cv=chartOf(e.target);if(!cv)return;
+ const k=cv.dataset.k,g=geo[k],r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(g&&x>=g.pw&&y<g.ph){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
+ else if(g&&x<g.pw&&y>=g.ph&&y<g.ph+AH){const o=view[k]||{},n={};if(o.auto===false){n.auto=false;n.lo=o.lo;n.hi=o.hi}view[k]=n}
+ else delete view[k];
+ sched();
+});
+LST.addEventListener("keydown",e=>{
+ const t=e.target;
+ if((e.key==="Enter"||e.key===" ")&&t.classList&&t.classList.contains("row")&&t.dataset.k&&!t.dataset.ld){e.preventDefault();toggleRow(t.dataset.k)}
+ else if((e.key==="Enter"||e.key===" ")&&t.classList&&t.classList.contains("grp")){e.preventDefault();t.click()}
+});
+addEventListener("keydown",e=>{
+ if(e.key==="Control"&&hov){hov.ctrl=true;sched()}
+ const tg=(document.activeElement&&document.activeElement.tagName)||"";
+ if((e.key==="Delete"||e.key==="Backspace")&&selLine&&!/INPUT|SELECT|TEXTAREA/.test(tg)){e.preventDefault();delSel()}
+ else if(e.key==="Escape"){cancelDraw();if(tool||entryMode){tool=null;entryMode=null;dirty=true}if(selLine){selLine=null;syncTb();sched()}if(meas){meas=null;sched()}}
+});
+LST.addEventListener("change",e=>{
+ const t=e.target.closest&&e.target.closest("[data-wsel],[data-wchip]");if(!t)return;
+ if(t.dataset.wsel)newW[t.dataset.k+"|"+t.dataset.wsel]=+t.value;
+ else{const[k,kd,id]=t.dataset.wchip.split("|"),q=pos[k];if(q){const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===id);if(it){it.w=+t.value;saveP()}}}
+ if(t.blur)t.blur();dirty=true;sched();
+});
+addEventListener("keyup",e=>{if(e.key==="Control"&&hov){hov.ctrl=false;sched()}});
+const pop=$("pop"),ddb=$("ddb");
+// ---------- Telegram alerts ----------
+let tg={token:"",chat:"",sig:true,api:"",s1d:true,s1w:true},sigSt={},tgWait=1500;
+try{const f=JSON.parse(localStorage.getItem("pd3tg")||"null");if(f&&typeof f==="object"){tg={...tg,...f};if(f.s1d===undefined&&f.sig===false){tg.s1d=false;tg.s1w=false}}}catch(e){}
+try{const f=JSON.parse(localStorage.getItem("pd3sig")||"{}");if(f&&typeof f==="object")sigSt=f}catch(e){}
+const saveTg=()=>{try{lsSet("pd3tg",JSON.stringify(tg))}catch(e){}};
+const saveSig=()=>{try{lsSet("pd3sig",JSON.stringify(sigSt))}catch(e){}};
+const tgReady=()=>!!(tg.token&&tg.chat);
+function tgStatus(t,bad){const el=$("tgst");el.textContent=t;el.style.color=bad?"var(--short)":"var(--muted)"}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const tgBase=()=>(tg.api||"https://api.telegram.org").replace(/\/+$/,"");
+function tgHint(code,desc){
+ if(code===401||code===404)return"невірний токен бота ("+desc+")";
+ if(code===400&&/chat not found/i.test(desc))return"чат не знайдено: перевірте Chat ID і натисніть Start у своєму боті";
+ if(code===403)return"бот не має доступу до чату ("+desc+"): натисніть Start або розблокуйте бота";
+ if(code>=500)return desc+" — тимчасова помилка Telegram або мережі (спробуйте VPN чи поле «Адреса API»)";
+ return desc;
+}
+async function tgCall(method,params,tries=3){
+ let last={ok:false,code:0,err:"невідома помилка"};
+ for(let i=0;i<tries;i++){
+  try{
+   const qs=Object.keys(params||{}).map(k=>k+"="+encodeURIComponent(params[k])).join("&");
+   const r=await fetch(`${tgBase()}/bot${tg.token}/${method}${qs?"?"+qs:""}`);
+   let j=null;try{j=await r.json()}catch(e){}
+   if(j&&j.ok)return{ok:true,res:j.result};
+   const code=(j&&j.error_code)||r.status||0,desc=(j&&j.description)||("HTTP "+r.status);
+   last={ok:false,code,err:tgHint(code,desc)};
+   if(code===429&&j&&j.parameters&&j.parameters.retry_after&&i<tries-1){await wait(Math.min(j.parameters.retry_after,10)*1000);continue}
+   if(code>=500&&i<tries-1){await wait(tgWait*(i+1));continue}
+   return last;
+  }catch(e){
+   last={ok:false,code:0,err:"немає зв’язку з Telegram (мережа, VPN або блокування)"};
+   if(i<tries-1){await wait(tgWait*(i+1));continue}
+  }
+ }
+ return last;
+}
+async function tgSend(text){
+ if(!tgReady())return{ok:false,err:"не задано токен або Chat ID"};
+ return tgCall("sendMessage",{chat_id:tg.chat,text});
+}
+async function notify(text){
+ const r=await tgSend(text);
+ if(r.ok)tgStatus("Останнє сповіщення надіслано о "+new Date().toLocaleTimeString("uk-UA"));
+ else{tgStatus("Помилка Telegram: "+r.err,true);note("Сповіщення не надіслано: "+r.err)}
+ return r;
+}
+const lastC=sym=>{const a=K[sym+"|1d"];return a&&a.length?a[a.length-1].c:null};
+function curPrice(ck){const[b,sf]=ck.split("#"),[x,y]=b.split("/"),A=lastC(x),B=lastC(y);return sf==="a"?A:sf==="b"?B:(A!=null&&B!=null&&B!==0?A/B:null)}
+const lineLevel=(l,t)=>{const dt=l.t1-l.t0;return dt?l.p0+(l.p1-l.p0)*((t-l.t0)/dt):l.p1};
+function crossed(it,lvl,pr){const sg=pr>lvl?1:pr<lvl?-1:0;if(!it.alS){it.alS=sg||1;return 0}return sg&&sg!==it.alS?sg:0}
+const dayStr=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+let sentDay={};try{const f=JSON.parse(localStorage.getItem("pd3day")||"{}");if(f&&typeof f==="object")sentDay=f}catch(e){}
+const saveDay=()=>{try{const t=dayStr();Object.keys(sentDay).forEach(k=>{if(sentDay[k]!==t)delete sentDay[k]});lsSet("pd3day",JSON.stringify(sentDay))}catch(e){}};
+// Черга невдалих сповіщень: повтор через 30 с, 1, 2, 4, далі щоразу через 5 хв, до 1 години
+let alertQ=[],qBusy=false;try{const f=JSON.parse(localStorage.getItem("pd3q")||"[]");if(Array.isArray(f))alertQ=f.filter(x=>x.key!=="bb")}catch(e){}
+const saveQ=()=>{try{lsSet("pd3q",JSON.stringify(alertQ))}catch(e){}};
+async function flushQ(){
+ if(qBusy||passive||!tgReady())return;const it=alertQ.find(x=>x.next<=Date.now());if(!it)return;
+ qBusy=true;
+ try{
+  const r=await notify(it.text+"\n(із запізненням, подія о "+new Date(it.at).toLocaleTimeString("uk-UA")+")");
+  if(r.ok)alertQ=alertQ.filter(x=>x!==it);
+  else{it.n++;it.next=Date.now()+Math.min(300000,30000*2**it.n);if(Date.now()-it.at>36e5){alertQ=alertQ.filter(x=>x!==it);note("Сповіщення не вдалося надіслати за годину: "+it.label)}}
+ }finally{qBusy=false;saveQ()}
+}
+async function sendOnce(key,text,label){
+ const t=dayStr();
+ if(sentDay[key]===t){note("Ліміт — 1 сповіщення на добу: «"+label+"» сьогодні вже надсилалось.");return{ok:false,limited:true}}
+ sentDay[key]=t;saveDay();
+ const r=await notify(text);
+ if(!r.ok){
+  if(tgReady()){alertQ.push({key,text,label,at:Date.now(),n:0,next:Date.now()+30000});saveQ()}
+  else{delete sentDay[key];saveDay()}
+ }
+ return r;
+}
+function checkLineAlerts(){
+ const now=Date.now();let changed=false;
+ const ttl=ck=>{const[b,sf]=ck.split("#"),[x,y]=b.split("/");return sf==="a"?x+"/USDT":sf==="b"?y+"/USDT":b};
+ const fire=(key,ck,lab,lvl,pr,dir)=>sendOnce(key,`🔔 ${ttl(ck)}\n${lab} ${fmt(lvl)}: ціна ${fmt(pr)} ${dir>0?"піднялась вище":"опустилась нижче"} лінії`,ttl(ck)+" · "+lab);
+ Object.keys(pos).forEach(k=>{
+  const q=pos[k],pr=curPrice(k);if(pr==null)return;
+  q.ins.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.alS=d;changed=true;fire(`ln|${k}|in|${z.id}`,k,"Вхід "+(i+1),z.p,pr,d)}});
+  q.outs.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.alS=d;changed=true;fire(`ln|${k}|out|${z.id}`,k,"Вихід "+(i+1),z.p,pr,d)}});
+  if(q.slAl&&q.sl!=null){const o={alS:q.slS},d=crossed(o,q.sl,pr);q.slS=d||o.alS;if(d){changed=true;fire(`ln|${k}|sl`,k,"Стоп",q.sl,pr,d)}}
+ });
+ Object.keys(lines).forEach(ck=>{
+  const pr=curPrice(ck);if(pr==null)return;
+  (lines[ck]||[]).forEach(l=>{if(!l.al)return;const lv=lineLevel(l,now),d=crossed(l,lv,pr);if(d){l.alS=d;changed=true;fire(`ln|${ck}|L|${l.id}`,ck,"Трендова лінія",lv,pr,d)}});
+ });
+ if(changed){saveP();saveL()}
+}
+function checkSignals(){
+ const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;let ch=false;
+ pairs.forEach(p=>{
+  const k=p.a+"/"+p.b;
+  ["1d","1w"].forEach(t=>{
+   const d=calcP(p,t);if(!d||d.rsi==null)return;
+   const lg=d.z<=-hz&&d.rsi<=rl,sh=d.z>=hz&&d.rsi>=rh,on=lg||sh,key=k+"|"+t;
+   if(sigSt[key]===undefined){sigSt[key]=on;ch=true;return}
+   if(on&&!sigSt[key]){
+    sigSt[key]=true;ch=true;
+    if(t==="1d"?tg.s1d!==false:tg.s1w!==false){
+     const lab=t==="1d"?"1д":"1т";
+     sendOnce("sig|"+k+"|"+t,`🔔 ${k} · ${lab}\nСигнал ${lg?"Long A / Short B":"Short A / Long B"}: Z-score ${d.z.toFixed(2)}, RSI ${d.rsi.toFixed(0)}, кореляція ${d.corr.toFixed(2)}, ціна ${fmt(d.price)}`,k+" · дзвіночок "+lab);
+    }
+   }else if(!on&&sigSt[key]){sigSt[key]=false;ch=true}
+  });
+ });
+ if(ch)saveSig();
+}
+function loadTgUI(){$("tgt").value=tg.token;$("tgc").value=tg.chat;$("tga").value=tg.api||"";$("tgs1d").checked=tg.s1d!==false;$("tgs1w").checked=tg.s1w!==false;tgStatus(tgReady()?"Telegram налаштовано":"Telegram не налаштовано")}
+["tgt","tgc","tga"].forEach(id=>$(id).addEventListener("input",()=>{tg.token=$("tgt").value.trim();tg.chat=$("tgc").value.trim();tg.api=$("tga").value.trim();saveTg()}));
+$("tgs1d").addEventListener("change",()=>{tg.s1d=$("tgs1d").checked;saveTg()});
+$("tgs1w").addEventListener("change",()=>{tg.s1w=$("tgs1w").checked;saveTg()});
+$("tgtest").onclick=async()=>{
+ if(!tgReady()){tgStatus("Спочатку введіть токен бота й Chat ID",true);return}
+ tgStatus("Перевіряю токен…");
+ const me=await tgCall("getMe");
+ if(!me.ok){tgStatus("Токен або мережа: "+me.err,true);return}
+ tgStatus("Бот @"+me.res.username+" знайдений. Надсилаю тест…");
+ const r=await notify("✅ Pairs Desk: тестове сповіщення");
+ if(r.ok)tgStatus("Тест надіслано о "+new Date().toLocaleTimeString("uk-UA")+" (бот @"+me.res.username+")");
+};
+loadTgUI();
+let excl=new Set();
+try{const f=JSON.parse(localStorage.getItem("pd3excl")||"[]");if(Array.isArray(f))f.forEach(x=>excl.add(x))}catch(e){}
+const saveExcl=()=>{try{lsSet("pd3excl",JSON.stringify([...excl]))}catch(e){}};
+function renderExcl(){
+ $("exn").textContent=String(excl.size);
+ $("exl").innerHTML=[...excl].map(x=>`<span class="chip">${x}<button data-ex="${x}" type="button" aria-label="Повернути ${x}">✕</button></span>`).join("")||'<span class="hint">Список порожній</span>';
+}
+function addExcl(){
+ const v=($("exi").value||"").toUpperCase().split(/[\s,;]+/).map(x=>x.replace(/[^A-Z0-9]/g,"")).filter(Boolean);
+ if(!v.length)return;v.forEach(x=>excl.add(x));$("exi").value="";saveExcl();renderExcl();
+ note("Виключено з автопідбору: "+v.join(", ")+".");
+}
+$("exa").onclick=addExcl;
+$("exi").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addExcl()}});
+$("exl").onclick=e=>{const b=e.target.closest&&e.target.closest("[data-ex]");if(!b)return;excl.delete(b.dataset.ex);saveExcl();renderExcl()};
+renderExcl();
+let secOpen=null;try{secOpen=JSON.parse(localStorage.getItem("pd3sec")||"null")}catch(e){}
+if(!Array.isArray(secOpen))secOpen=["ind"];
+document.querySelectorAll("details.acc").forEach(d=>{
+ d.open=secOpen.includes(d.dataset.sec);
+ d.addEventListener("toggle",()=>{secOpen=secOpen.filter(x=>x!==d.dataset.sec);if(d.open)secOpen.push(d.dataset.sec);try{lsSet("pd3sec",JSON.stringify(secOpen))}catch(e){}});
+});
+let clrArmed=false,clrT=null,clrSet=new Set();
+$("clr").onclick=()=>{
+ const b=$("clr"),hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65,keep=[],drop=[];
+ pairs.forEach(p=>{
+  const k=p.a+"/"+p.b,q=pos[k],d=calcP(p),sg=!!d&&d.rsi!=null&&((d.z<=-hz&&d.rsi<=rl)||(d.z>=hz&&d.rsi>=rh));
+  // Поки дані не завантажились, сигнал невідомий, тому пару лишаємо (крім тікерів, яких на Binance немає)
+  const gone=ALLS.length&&(!ALLS.includes(p.a)||!ALLS.includes(p.b)),al=["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al));
+  (favs.includes(k)||q||al||ba[k]||sg||(!d&&!gone)||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
+ });
+ const reset=()=>{clearTimeout(clrT);clrArmed=false;b.classList.toggle("arm",false);b.textContent="Очистити пари"};
+ if(!drop.length){reset();note("Нічого очищати: усі пари мають позицію, обрані, зі сигналом, зі сповіщенням на лінії або ще завантажуються.");return}
+ if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
+ reset();
+ drop.forEach(p=>{
+  const k=p.a+"/"+p.b;delete pos[k];open.delete(k);delete ctf[k];delete vmode[k];histOpen.delete(k);forceShow.delete(k);
+  ["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});
+  if(selLine&&selLine.k.split("#")[0]===k)selLine=null;if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
+ });
+ const gone=new Set(drop.map(p=>p.a+"/"+p.b));
+ pairs=keep;newKeys=newKeys.filter(x=>!gone.has(x));frozen=null;
+ save();saveN();saveL();saveP();syncWS();dirty=true;
+ const pw2=n=>n%10===1&&n%100!==11?"пару":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"пари":"пар";
+ note(`Видалено ${drop.length} ${pw2(drop.length)}. Залишено ${keep.length}: відкриті, обрані та зі сигналом.`);
+};
+const hpop=$("hpop"),hbtn=$("hbtn");
+const apop=$("apop"),abtn=$("abtn");
+const closeDD=()=>{pop.hidden=true;hpop.hidden=true;apop.hidden=true;[ddb,hbtn,abtn].forEach(b=>b.setAttribute("aria-expanded","false"))};
+const toggleDD=(pp,b,cb)=>{const opening=pp.hidden;closeDD();pp.hidden=!opening;b.setAttribute("aria-expanded",String(opening));if(opening&&cb)cb()};
+function placeHist(){if(innerWidth<=820){hpop.style.left="";return}const r=hbtn.getBoundingClientRect(),w=Math.min(700,innerWidth-40);hpop.style.left=Math.max(-r.left+20,Math.min(0,innerWidth-20-w-r.left))+"px"}
+ddb.onclick=()=>toggleDD(pop,ddb,loadTgUI);
+hbtn.onclick=()=>toggleDD(hpop,hbtn,()=>{renderHist();placeHist()});
+document.addEventListener("click",e=>{if(!e.target.closest(".dd"))closeDD()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
+$("hlist").onclick=e=>{const r=e.target.closest&&e.target.closest("[data-ho]");if(!r)return;const[k,id]=r.dataset.ho.split("|");openTrade(k,id)};
+$("hlist").addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.dataset&&t.dataset.ho){e.preventDefault();const[k,id]=t.dataset.ho.split("|");openTrade(k,id)}});
+["bb","k","cw","hz","rl","rh"].forEach(id=>$(id).addEventListener("input",()=>{dirty=true;if(id==="bb"||id==="k"){Object.values(ba).forEach(a=>a.forEach(x=>{delete x.s}));saveBa()}}));
+["fdv","mc"].forEach(id=>$(id).addEventListener("input",()=>{cA.fix();cB.fix();dirty=true}));
+addEventListener("resize",()=>{dirty=true});
+// Числові налаштування: зберігаються в браузері, щоб потрапляти в експорт
+const CFG_IDS=["bb","k","cw","fdv","mc","cmin","hz","rl","rh"];
+try{const f=JSON.parse(localStorage.getItem("pd3cfg")||"{}");if(f&&typeof f==="object")CFG_IDS.forEach(id=>{if(f[id]!=null&&f[id]!=="")$(id).value=f[id]})}catch(e){}
+const saveCfg=()=>{try{const o={};CFG_IDS.forEach(id=>o[id]=$(id).value);lsSet("pd3cfg",JSON.stringify(o))}catch(e){}};
+CFG_IDS.forEach(id=>$(id).addEventListener("input",saveCfg));
+// Експорт / імпорт усіх даних сторінки
+const dSt=t=>{$("dst").textContent=t};
+$("dexp").onclick=()=>{
+ try{
+  saveCfg();const data={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("pd3"))data[k]=localStorage.getItem(k)}
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  const blob=new Blob([JSON.stringify({app:"pairs-desk",v:1,date:d.toISOString(),data},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=`pairs-desk-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  dSt("Файл збережено: "+a.download);
+ }catch(e){dSt("Не вдалося експортувати: "+e.message)}
+};
+$("dimp").onclick=()=>{$("dfile").value="";$("dfile").click()};
+$("dfile").onchange=async()=>{
+ const f=$("dfile").files[0];if(!f)return;
+ try{
+  const j=JSON.parse(await f.text());
+  if(!j||j.app!=="pairs-desk"||!j.data||typeof j.data!=="object")throw new Error("це не файл експорту Pairs Desk");
+  const keys=Object.keys(j.data).filter(k=>k.startsWith("pd3")&&typeof j.data[k]==="string");
+  if(!keys.length)throw new Error("у файлі немає даних");
+  keys.forEach(k=>{if(k!=="pd3tf"){try{JSON.parse(j.data[k])}catch(e){throw new Error("файл пошкоджено ("+k+")")}}});
+  if(!confirm(`Імпортувати дані з файлу ${f.name}${j.date?" (від "+new Date(j.date).toLocaleString("uk-UA")+")":""}?\n\nУсі поточні пари, лінії, позиції, історія і налаштування буде замінено даними з файлу.`))return;
+  const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("pd3"))old.push(k)}
+  const was={};old.forEach(k=>{was[k]=localStorage.getItem(k)});
+  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
+  try{old.forEach(k=>localStorage.removeItem(k));keys.forEach(k=>localStorage.setItem(k,j.data[k]))}
+  catch(e){keys.forEach(k=>localStorage.removeItem(k));Object.keys(was).forEach(k=>localStorage.setItem(k,was[k]));frozenStore=false;throw e}
+  dSt("Дані імпортовано, сторінка перезавантажується…");setTimeout(()=>location.reload(),600);
+ }catch(e){dSt("Не вдалося імпортувати: "+e.message)}
+};
+// Спільний експорт / імпорт: Pairs Desk (pd3*) і журнал (tj-v2, tj-hide) в одному файлі
+const aSt=t=>{$("ast").textContent=t},isAll=k=>!!k&&(k.startsWith("pd3")||k==="tj-v2"||k==="tj-hide");
+function placeAll(){apop.style.left="";const r=abtn.getBoundingClientRect(),W=document.documentElement.clientWidth,w=Math.min(300,W-40);apop.style.left=Math.max(-r.left+16,Math.min(0,W-16-w-r.left))+"px"}
+abtn.onclick=()=>toggleDD(apop,abtn,()=>{aSt("");placeAll()});
+// Клік у журналі (iframe) сюди не доходить, тому меню закриваємо за втратою фокуса
+addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===$("jframe"))closeDD()},0));
+function allData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isAll(k))o[k]=localStorage.getItem(k)}return o}
+function saveAllFile(pre){
+ saveCfg();const data=allData(),d=new Date();
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({app:"treiding-all",v:1,date:d.toISOString(),data},null,1)],{type:"application/json"}));
+ a.href=url;a.download=`${pre}-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}-${p2(d.getMinutes())}-${p2(d.getSeconds())}.json`;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ return{name:a.download,data};
+}
+$("aexp").onclick=()=>{
+ try{const r=saveAllFile("proekt-backup");aSt("Завантаження файлу: "+r.name+(r.data["tj-v2"]?"":". Увага: журналу у файлі немає, бо в цьому браузері його ще не зберігали."))}
+ catch(e){aSt("Не вдалося експортувати: "+e.message)}
+};
+// Перевіряє файл повністю ще до заміни даних; повертає {data, cnt}
+function checkAll(j){
+ if(j&&j.app==="pairs-desk")throw new Error("це файл лише Pairs Desk, його імпортують у «Налаштування → Дані»");
+ if(j&&Array.isArray(j.months))throw new Error("це файл лише журналу, його імпортують кнопкою «Імпорт» у журналі");
+ const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),bad=k=>{throw new Error("файл пошкоджено ("+k+")")};
+ if(!obj(j)||j.app!=="treiding-all"||!obj(j.data))throw new Error("це не файл спільного експорту");
+ if(j.v!==1)throw new Error("невідома версія файлу");
+ const data={},V={};
+ Object.keys(j.data).filter(isAll).forEach(k=>{const v=j.data[k];if(typeof v!=="string")bad(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){bad(k)}}});
+ if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних Pairs Desk");
+ ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))bad(k)});
+ ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3cfg"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
+ (V.pd3||[]).forEach(p=>{if(!obj(p)||typeof p.a!=="string"||typeof p.b!=="string")bad("pd3")});
+ Object.values(V.pd3pos||{}).forEach(q=>{if(!obj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))bad("pd3pos")});
+ Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))bad("pd3lines")});
+ const S=V["tj-v2"];let rows=0;
+ if("tj-v2" in V){
+  if(!obj(S)||!Array.isArray(S.months)||!S.months.length)bad("журнал");
+  S.months.forEach(m=>{if(!obj(m)||typeof m.id!=="string"||typeof m.name!=="string"||![m.pairs,m.specs].every(a=>Array.isArray(a)&&a.every(obj)))bad("журнал");rows+=m.pairs.length+m.specs.length});
+ }
+ return{data,np:(V.pd3||[]).length,nq:Object.values(V.pd3pos||{}).filter(q=>q.ins.length).length,rows:"tj-v2" in V?rows:null};
+}
+$("aimp").onclick=()=>{$("afile").value="";$("afile").click()};
+$("afile").onchange=async()=>{
+ const f=$("afile").files[0];if(!f)return;
+ try{
+  let j;try{j=JSON.parse(await f.text())}catch(e){throw new Error("файл не читається або це не JSON")}
+  const c=checkAll(j);
+  if(frozenStore)throw new Error("ця вкладка зараз не може записувати дані");
+  const dt=new Date(j.date),when=j.date&&!isNaN(dt)?` (від ${dt.toLocaleString("uk-UA")})`:"";
+  if(!confirm(`Імпортувати все з файлу ${f.name}${when}?\n\nУ файлі: пар ${c.np}, відкритих позицій ${c.nq}, ${c.rows==null?"журналу немає (поточний журнал залишиться)":"записів у журналі "+c.rows}.\n\nПоточні дані буде замінено. Їх копія спершу збережеться файлом у завантаження.`))return;
+  const was=saveAllFile("proekt-pered-importom").data,next={...c.data};
+  // Черга Telegram і позначки «сьогодні надіслано» лишаються поточні: старі сповіщення не мають піти повторно
+  delete next.pd3q;if(was.pd3q!=null)next.pd3q=was.pd3q;if(was.pd3day!=null)next.pd3day=was.pd3day;
+  if(c.rows==null){delete next["tj-hide"];["tj-v2","tj-hide"].forEach(k=>{if(was[k]!=null)next[k]=was[k]})}
+  const put=o=>{Object.keys(allData()).forEach(k=>localStorage.removeItem(k));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))};
+  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
+  try{put(next);if(Object.keys(next).some(k=>localStorage.getItem(k)!==next[k]))throw new Error("браузер не зберіг дані")}
+  catch(e){put(was);frozenStore=false;throw new Error(e.message+" (поточні дані повернуто)")}
+  // Журнал прибираємо з екрана, щоб відкрита стара копія не перезаписала імпортоване
+  $("jframe").remove();$("vdesk").inert=true;$("vtabs").inert=true;
+  aSt("Дані імпортовано, сторінка перезавантажується…");setTimeout(()=>location.reload(),1500);
+ }catch(e){aSt("Не вдалося імпортувати: "+e.message)}
+};
+// Сповіщення перевіряються за реальним часом: лінії — щосекунди, дзвіночок — раз на 10 с
+let lastLineChk=0,lastSigChk=0;
+function runAlerts(){
+ if(passive||frozenStore)return;
+ const n=Date.now();flushQ();
+ try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}checkLineAlerts()}}catch(e){}
+ try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
+}
+setInterval(()=>{
+ if(dirty&&curView==="desk"&&!rdOn&&!ctlHover&&!editing()){dirty=false;render()}
+ if(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS)$("stt").textContent="Live · "+new Date(lastMsg).toLocaleTimeString("uk-UA");
+ runAlerts();watchdog();beat();flushJ();
+},1000);
+setInterval(retryBad,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){watchdog();runAlerts()}});
+$("vtabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b&&b.dataset.v!==curView)showView(b.dataset.v)};
+// Журнал змінили в іншій вкладці браузера: оновлюємо, щоб стара копія не перезаписала нові записи
+addEventListener("storage",e=>{
+ if(e.key!=="tj-v2"||!jLoaded)return;
+ if(curView!=="journal")jStale=true;
+ else if(document.hidden||!document.hasFocus())loadJ();
+});
+// Одна активна вкладка: друга не пише дані й не надсилає сповіщень. Позначка стара, якщо їй понад 90 с (фонові вкладки гальмуються)
+const tabId=uid();
+const tabRead=()=>{try{return JSON.parse(localStorage.getItem("pdtab")||"null")}catch(e){return null}};
+const tabWrite=()=>{try{localStorage.setItem("pdtab",JSON.stringify({id:tabId,t:Date.now()}))}catch(e){}};
+function goPassive(){
+ if(passive)return;passive=frozenStore=true;clearTimeout(wt);if(ws){ws.onclose=null;ws.onmessage=null;ws.close()}
+ const o=document.createElement("div");o.id="tabov";o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center";
+ o.innerHTML='<b>Pairs Desk уже відкрито в іншій вкладці</b><span>Щоб дані не перезаписувались, а сповіщення не дублювались, працює лише одна вкладка.</span><button class="go" type="button" style="max-width:260px">Працювати тут</button>';
+ o.querySelector("button").onclick=()=>{try{sessionStorage.setItem("pdtake","1")}catch(e){}location.reload()};
+ document.body.appendChild(o);
+}
+let beatT=0;
+function beat(){
+ if(passive||Date.now()-beatT<5000)return;beatT=Date.now();
+ const o=tabRead();if(o&&o.id!==tabId&&Date.now()-o.t<90000){goPassive();return}
+ tabWrite();
+}
+addEventListener("storage",e=>{if(e.key==="pdtab"&&e.newValue){try{if(JSON.parse(e.newValue).id!==tabId)goPassive()}catch(x){}}});
+addEventListener("pagehide",()=>{const o=tabRead();if(!passive&&o&&o.id===tabId)try{localStorage.removeItem("pdtab")}catch(e){}});
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+let take=false;try{take=sessionStorage.getItem("pdtake")==="1";sessionStorage.removeItem("pdtake")}catch(e){}
+if(take)tabWrite();else beat();
+if(!passive){try{if(JSON.parse(localStorage.getItem("pd3view")||'""')==="journal")showView("journal")}catch(e){}loadU().then(()=>{cA.fix();cB.fix()});setInterval(()=>{if(!passive)loadU()},300000);syncAll()}
+</script>
+</body>
+</html>
