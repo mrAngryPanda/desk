@@ -3505,7 +3505,7 @@ if(!passive){try{const sv=JSON.parse(localStorage.getItem("pd3view")||'""');if(s
 // Синхронізуються pd3*, tj-v2, tj-hide, крім SKIP (токен Telegram pd3tg — НІКОЛИ; черги й стан перевірок сповіщень; вигляд екрана).
 // Firestore: users/{uid}/kv/{ключ} = {v: рядок, del, t: час збереження, dev}; users/{uid}/meta/guard = «я живий» сторожа.
 // Конфлікт: перемагає пізніше збереження (t). Без входу чи без мережі сторінка працює з localStorage, як раніше.
-// Свої службові ключі (не синхронізуються й не експортуються): pdsync (стан), pddev (id пристрою), pdmute, pdsyncbak, pdalive, pdgwarn.
+// Свої службові ключі (не синхронізуються й не експортуються): pdsync (стан), pddev (id пристрою), pdmute, pdsyncbak, pdalive2, pdgwarn.
 const FB="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 const CFG={apiKey:"AIzaSyDTCmWri8brj3wl1Q-kLO815da8DD7qlhM",authDomain:"desk-db0db.firebaseapp.com",projectId:"desk-db0db",appId:"1:775029903439:web:40f154d47f0c80693bda3a"};
 const SKIP=new Set(["pd3tg","pd3q","pd3jq","pd3sig","pd3day","pd3view","pd3ctb","pd3sec","pd3col","pd3tf"]);
@@ -3545,7 +3545,9 @@ function showGuard(){
  const age=Math.round((Date.now()-guard.t)/60000),me=guard.dev===dev;
  if(me&&!tgMuted){g.textContent="Цей пристрій — сторож: надсилає сповіщення.";g.style.color="";return}
  g.textContent=age<=5?`Сторож працює (${guard.name}, ${age<1?"щойно":age+" хв тому"}${guard.px>120?", але ціни не оновлюються "+Math.round(guard.px/60)+" хв":""}).`:`Увага: сторож мовчить ${age} хв (востаннє ${tm(guard.t)}, ${guard.name}).`;
- g.style.color=age<=5&&!(guard.px>120)?"":"var(--short)";
+ const tgBad=age<=5&&guard.tg&&guard.tg!=="ok";
+ if(tgBad)g.textContent+=" Але Telegram у сторожа не працює: "+guard.tg;
+ g.style.color=age<=5&&!(guard.px>120)&&!tgBad?"":"var(--short)";
 }
 // --- запис локальних змін у хмару ---
 function scan(){
@@ -3635,12 +3637,17 @@ async function startUser(u){
 function stopUser(){if(unsubKV)unsubKV();if(unsubG)unsubG();unsubKV=unsubG=null;user=null;guard=null;ready=false;inbox={};show()}
 // --- «я живий»: пристрій, що надсилає сповіщення (є токен, не вимкнено), щохвилини пише час у хмару і раз на добу пише в Telegram ---
 const dayS=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let aliveTry=0,tgLast="";
 setInterval(async()=>{
  if(!user||!DB||passive)return;
  const px=lastMsg?Math.round((Date.now()-lastMsg)/1000):9999;
  if(!tgMuted&&tgReady()){
-  try{await F.setDoc(F.doc(DB,"users",user.uid,"meta","guard"),{t:Date.now(),dev,name:devName,px})}catch(e){}
-  if(new Date().getHours()>=9&&lsG("pdalive")!==dayS()){lsS("pdalive",dayS());tgSend("✅ Сторож працює ("+devName+"). Ціни "+(px<120?"оновлюються":"НЕ оновлюються "+Math.round(px/60)+" хв")+".")}
+  // «✅» раз на добу після 9:00; якщо Telegram не прийняв — повтор щогодини, а помилка видна на інших пристроях (поле tg)
+  if(new Date().getHours()>=9&&lsG("pdalive2")!==dayS()&&Date.now()-aliveTry>=3600000){
+   aliveTry=Date.now();const r=await tgSend("✅ Сторож працює ("+devName+"). Ціни "+(px<120?"оновлюються":"НЕ оновлюються "+Math.round(px/60)+" хв")+".");
+   tgLast=r.ok?"ok":String(r.err||"помилка");if(r.ok)lsS("pdalive2",dayS());
+  }
+  try{await F.setDoc(F.doc(DB,"users",user.uid,"meta","guard"),{t:Date.now(),dev,name:devName,px,tg:tgLast})}catch(e){}
  }else if(tgMuted&&tgReady()&&guard&&guard.dev!==dev&&Date.now()-guard.t>15*60000&&lsG("pdgwarn")!==String(guard.t)){
   lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")
  }
