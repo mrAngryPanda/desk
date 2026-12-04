@@ -57,7 +57,146 @@ h1::before{
   display:block;width:100%;height:calc(100vh - 125px);min-height:520px;
   border:1px solid var(--line);border-radius:10px;background:var(--card);
 }
-#vdesk[hidden],#vjournal[hidden]{display:none}
+#vdesk[hidden],#vjournal[hidden],#vterm[hidden]{display:none}
+/* Термінал: свій графік (крипта, DVOL) або віджет TradingView (індекси, акції) + свій список символів */
+.tm{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:10px;height:calc(100vh - 125px);min-height:520px}
+.tmbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;height:70px;min-width:0}
+.tmbar>*{flex:none}
+.tmq,.tmsrc{white-space:nowrap}
+#vterm.wide .tm{height:calc(100vh - 110px)}
+.wrap:has(#vterm.wide:not([hidden])){max-width:none;padding-left:12px;padding-right:12px}
+.wrap:has(#vterm.wide:not([hidden])) .tm{grid-template-columns:minmax(0,1fr) 300px}
+.tmtools .tmsp{flex:none;height:36px}
+.tmsym{font:700 16px var(--mono);color:#fff}
+.tmq{font:600 13px var(--mono)}
+.tmsrc{font:500 11.5px var(--mono);color:var(--muted)}
+.tmhint{flex:1 1 100%!important;order:9;min-width:0;height:17px;line-height:17px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--muted)}
+.tmabf{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:rgba(0,229,168,.18);color:var(--long);font:700 11px var(--mono)}
+.tmai2{display:grid;grid-template-columns:16px minmax(0,1fr) auto 22px;gap:6px;align-items:center;font:500 12px var(--sans);padding:5px 6px;border-radius:6px;background:var(--bg);cursor:pointer}
+.tmai2:hover{background:var(--surf)}
+.tmai2 b{font:700 12.5px var(--mono);color:var(--text)}
+.tmai2 small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmai2 .tmaic{color:#8b96a8}.tmai2.f .tmaic{color:var(--long)}.tmai2.f small{color:var(--long)}
+.tmai2 select{width:58px}
+.tmn svg.f{color:var(--long)}
+.tmhint.tmwarn{color:var(--warn)}
+.tmdd{position:relative}
+.tmip{width:250px;right:auto;left:0;gap:4px}
+.tmip label.chk{margin:0;padding:3px 0}
+.tmmain{display:grid;grid-template-columns:42px minmax(0,1fr);min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.tmmain.tv{grid-template-columns:minmax(0,1fr)}
+.tmmain.tv .tmtools,.tmmain.tv .tmcw,.tmmain:not(.tv) .tmchart{display:none}
+.tmtools{display:flex;flex-direction:column;gap:2px;padding:6px 3px;border-right:1px solid var(--line);background:var(--card);overflow-y:auto}
+.tmtools button{width:35px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;padding:0}
+.tmtools button:hover{background:var(--surf);color:var(--text)}
+.tmtools button.on{background:rgba(79,125,243,.2);color:#fff}
+.tmtools hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
+.tmcw{position:relative;min-width:0;min-height:0}
+#tmcv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.tmmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;font-size:13px;text-align:center;padding:20px}
+.tmmsg:empty{display:none}
+.tmlt{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(17,22,31,.96);border:1px solid var(--line-hi);border-radius:8px;padding:4px 6px;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tmlt[hidden],.tmlt [hidden]{display:none}
+.tmlt input[type=color]{width:28px;height:26px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
+.tmlt select{font:500 12px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 4px}
+.tmlb{display:grid;place-items:center;width:28px;height:26px;border:1px solid var(--line);border-radius:5px;background:none;color:var(--muted);cursor:pointer;padding:0}
+.tmlb:hover{color:#fff;background:var(--surf)}
+.tmlb.on{color:var(--warn);border-color:var(--warn)}
+.tmpab{display:flex;gap:4px}
+.tmlb2{height:26px;border:1px solid var(--line);border-radius:5px;background:none;color:var(--muted);font:600 11.5px var(--sans);padding:0 7px;cursor:pointer;white-space:nowrap}
+.tmlb2:hover{color:#fff;background:var(--surf)}
+.tmlb2.on{color:#c9d2df;border-color:#8b96a8;background:rgba(139,150,168,.15)}
+.tmlb2.f{color:var(--long);border-color:var(--long);background:rgba(0,229,168,.12)}
+.tmchart{min-width:0;min-height:0;overflow:hidden}
+.tmside{min-height:0;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 0 6px}
+.tmhd,.tmr{display:grid;grid-template-columns:minmax(0,1fr) 86px 64px 18px;gap:6px;align-items:center}
+.tmhd{padding:7px 10px;font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);position:sticky;top:0;background:var(--card);z-index:1;border-bottom:1px solid var(--line)}
+.tmhd span:nth-child(2),.tmhd span:nth-child(3),.tmp,.tmc{text-align:right}
+.tmgh{display:flex;align-items:center;gap:2px;padding:8px 6px 3px 4px;font:700 11px var(--sans);letter-spacing:.06em;color:var(--muted);border-top:2px solid transparent}
+.tmadd,.tmx{border:0;background:none;color:var(--muted);cursor:pointer;font:600 15px/1 var(--sans);padding:2px 4px;border-radius:4px}
+.tmadd:hover,.tmx:hover{color:#fff;background:var(--line-hi)}
+.tmr{padding:5px 10px;cursor:pointer;font:500 12.5px var(--mono);border-left:2px solid transparent}
+.tmr:hover{background:var(--surf)}
+.tmr.on{background:var(--surf);border-left-color:var(--acc)}
+.tmn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmn svg{vertical-align:-2px;margin-left:4px;color:#8b96a8}
+.tmc{color:var(--muted)}.tmup{color:var(--long)}.tmdn{color:var(--short)}
+.tmx{visibility:hidden;font-size:13px}.tmr:hover .tmx,.tmr:focus-within .tmx{visibility:visible}
+.tmsym{cursor:pointer}.tmsym:hover{text-decoration:underline dotted}
+.tmgt{flex:1;min-width:0;display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:3px 4px;border-radius:4px;text-align:left}
+.tmgt:hover{color:var(--text);background:var(--surf)}
+.tmch{display:inline-block;transition:transform .15s;font-size:10px}
+.tmgh.col .tmch{transform:rotate(-90deg)}
+.tmgn{font:600 10.5px var(--mono);color:var(--muted);background:var(--surf);border-radius:8px;padding:0 6px;letter-spacing:0}
+.tmgx{display:flex;visibility:hidden}.tmgh:hover .tmgx,.tmgh:focus-within .tmgx{visibility:visible}
+.tmgx .tmadd{font-size:12px}
+.tmgh.tmdg{background:rgba(79,125,243,.15);border-top-color:var(--acc)}
+.tmr.tmdo{box-shadow:inset 0 2px 0 var(--acc)}
+.tmr.tmdr{opacity:.4}
+.tmnew{display:block;width:calc(100% - 20px);margin:12px 10px 4px;padding:6px;border:1px dashed var(--line-hi);border-radius:6px;background:none;color:var(--muted);font:600 12px var(--sans);cursor:pointer}
+.tmnew:hover{color:var(--text);border-color:var(--muted)}
+.tmgb{position:relative;flex:none}
+.tmgb .tmga2{position:absolute;right:-3px;bottom:1px;width:11px;height:14px;font:700 11px/1 var(--sans);color:var(--muted);border-radius:3px;display:grid;place-items:center;padding:0}
+.tmgb .tmga2:hover{color:#fff;background:var(--line-hi)}
+.tmfly{position:fixed;z-index:40;min-width:230px;background:rgba(17,22,31,.98);border:1px solid var(--line-hi);border-radius:8px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.6);display:grid;gap:1px}
+.tmfly[hidden]{display:none}
+.tmfh{font:700 10.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 8px 6px}
+.tmfly button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--text);font:500 13px var(--sans);padding:7px 8px;border-radius:5px;cursor:pointer;text-align:left}
+.tmfly button:hover{background:var(--surf)}.tmfly button.on{background:rgba(79,125,243,.2)}
+.tmfly svg{color:var(--muted);flex:none}
+.tmig{border:1px solid var(--line);border-radius:6px;padding:0 8px}
+.tmig summary{cursor:pointer;padding:6px 0;font:600 12.5px var(--sans);color:var(--text);display:flex;align-items:center;gap:6px}
+.tmig[open] summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+.tmig label.chk{padding:3px 0}
+.tmsw{display:inline-block;width:12px;height:3px;border-radius:2px}
+.tms{position:fixed;inset:0;z-index:60;background:rgba(5,8,12,.55);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 16px}
+.tms[hidden]{display:none}
+.tmsb{width:min(720px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line-hi);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
+.tmsh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tmsh input{flex:1;min-width:0;font:600 16px var(--mono);color:var(--text);background:none;border:0;outline:none;text-transform:uppercase}
+.tmsh select{font:500 12px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 4px;max-width:150px}
+.tmsfl{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tmsfl button{font:600 12px var(--sans);color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px 10px;cursor:pointer}
+.tmsfl button.on{color:#0b0e14;background:var(--text);border-color:var(--text)}
+.tmsl{overflow:auto;min-height:120px}
+.tmsr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) 90px 70px 24px;gap:8px;align-items:center;padding:7px 12px;cursor:pointer;font:500 12.5px var(--mono)}
+.tmsr:hover,.tmsr.on{background:var(--surf)}
+.tmsn{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmsm{font:500 11.5px var(--sans);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmse{padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:600px){.tmsr{grid-template-columns:minmax(0,1fr) 80px 60px 24px}.tmsm{display:none}}
+.tmap{width:320px}
+.tmaf{display:grid;grid-template-columns:1fr 70px auto;gap:6px;align-items:center}
+.tmap select{font:500 12.5px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-width:0}
+.tmap .go{width:auto;padding:6px 10px}
+.tmal{display:grid;gap:4px;max-height:260px;overflow:auto}
+.tmai{display:grid;grid-template-columns:minmax(0,1fr) 64px 22px;gap:6px;align-items:center;font:500 12.5px var(--mono);padding:4px 6px;border-radius:6px;background:var(--bg)}
+.tmai span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmah{font:700 10.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.tmplus{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line-hi);border-radius:6px;background:var(--surf);color:var(--text);font:700 15px/1 var(--sans);cursor:pointer;padding:0;margin-right:-6px}
+.tmplus:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.tmfly .tmok{margin-left:auto;color:var(--long)}
+.tmln{font:600 12px var(--sans);color:var(--text);padding:0 4px}
+.tmpd{position:fixed;z-index:55;top:90px;right:24px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line-hi);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.tmpd[hidden]{display:none}
+.tmpdh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px;font-size:15px;cursor:move;user-select:none}
+.tmgrip{cursor:grab;color:var(--muted);padding:0 3px 0 1px;user-select:none;font:700 12px/1 var(--sans);letter-spacing:-3px;touch-action:none}
+.tmgrip:hover{color:var(--text)}
+.tmpdtabs{display:flex;gap:16px;padding:0 14px;border-bottom:1px solid var(--line)}
+.tmpdtabs button{border:0;background:none;color:var(--muted);font:600 13px var(--sans);padding:8px 0;cursor:pointer;border-bottom:2px solid transparent}
+.tmpdtabs button.on{color:var(--text);border-bottom-color:var(--text)}
+.tmpdb{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;align-items:center;padding:12px 14px;overflow:auto}
+.tmpdb[hidden]{display:none}
+.tmpdb>label{margin:0;text-transform:none;letter-spacing:0;font:500 12.5px var(--sans);color:var(--text)}
+.tmpdb select{font:500 13px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.tmpdb input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
+.tmpd2{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center}
+.tmpds{grid-column:1/-1;font:700 10.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:6px}
+.tmpdv{display:flex;flex-wrap:wrap;gap:6px 12px}
+.tmpdf{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.tmpdf .go{width:auto;padding:7px 12px}
+@media (hover:none){.tmx{visibility:visible}}
+@media (max-width:900px){.tm{grid-template-columns:1fr;grid-template-rows:auto 70vh auto;height:auto}.tmbar{height:auto;padding:7px 12px}.tmhint:not(.tmwarn){display:none}.tmhint{height:auto;white-space:normal}}
 .hr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 .st{
@@ -183,7 +322,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px soli
 .item.drg{z-index:5;box-shadow:0 12px 36px rgba(0,0,0,.7);cursor:grabbing;background:var(--surf)}
 
 .sw{
-  margin-left:8px;width:20px;height:20px;border-radius:4px;
+  margin-right:10px;flex:none;width:20px;height:20px;border-radius:4px;
   border:1px solid var(--line);background:var(--surf);color:var(--muted);
   font-size:11px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;
 }
@@ -194,7 +333,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px soli
   border-radius:4px;padding:1px 6px;display:inline-block;
 }
 .pcell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.bellw{display:inline-flex;color:var(--warn);flex:none;margin-left:6px}
+.pnm{flex:none;min-width:var(--nw,7ch);white-space:nowrap}
+.bellw{display:inline-flex;width:16px;height:16px;color:var(--warn);flex:none;margin-left:8px}
+.bellw.arm{color:var(--muted)}.bellw.hit{color:var(--long)}
 
 .rz{
   font:600 12px var(--sans);background:var(--card);border:1px solid var(--line);
@@ -329,6 +470,16 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
 .foot{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.55;max-width:105ch}
 
 .apop{left:0;right:auto;width:min(300px,calc(100vw - 40px))}
+.csec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.csec>b{font-size:12.5px}
+.cgrid{display:grid;gap:8px}.cgrid[hidden],.csec [hidden]{display:none}
+.pop input[type=email]{width:100%;font:500 13.5px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.pop .cgrid input[type=password]{font-family:var(--sans)}
+.clink{background:none;border:0;color:var(--muted);font:500 11.5px var(--sans);cursor:pointer;text-decoration:underline;padding:0;justify-self:start}
+.cchk{display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:var(--text);margin:0;cursor:pointer}
+.cchk input{margin-top:2px}
+.sdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:1px;background:transparent}
+.sdot.ok{background:var(--long)}.sdot.wait{background:#d6a73a}.sdot.err{background:var(--short)}
 #ast:empty{display:none}#ast{color:var(--text)}
 .bwrap{position:relative;display:inline-flex}
 .bbtn{display:inline-flex;align-items:center;gap:5px}
@@ -359,15 +510,30 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
   <h1>Pairs Desk Live</h1>
   <div class="seg vtabs" id="vtabs" role="tablist" aria-label="Розділи">
    <button type="button" role="tab" data-v="desk" class="on" aria-selected="true">Pairs Desk</button>
+   <button type="button" role="tab" data-v="terminal" aria-selected="false">Термінал</button>
    <button type="button" role="tab" data-v="journal" aria-selected="false">Журнал угод</button>
   </div>
   <div class="dd">
-   <button class="ddb" id="abtn" type="button" aria-expanded="false" aria-controls="apop" title="Експорт та імпорт усіх даних">Дані ▾</button>
+   <button class="ddb" id="abtn" type="button" aria-expanded="false" aria-controls="apop" title="Експорт та імпорт усіх даних, хмара">Дані ▾<span class="sdot" id="sdot"></span></button>
    <div class="pop apop" id="apop" hidden>
     <button class="go alt" id="aexp" type="button">Експортувати все</button>
     <button class="go alt" id="aimp" type="button">Імпортувати все</button><input type="file" id="afile" accept=".json,application/json" hidden>
     <p id="ast" role="status"></p>
     <p>Один файл .json із даними Pairs Desk і журналу. У ньому є токен бота Telegram, тож файл нікому не передавайте. Імпорт замінює всі поточні дані; перед заміною їх копія автоматично зберігається файлом.</p>
+    <div class="csec">
+     <b>Хмара (однакові дані на всіх пристроях)</b>
+     <p id="cst" role="status">Підключення…</p>
+     <div id="cin" class="cgrid" hidden>
+      <input type="email" id="cem" placeholder="Пошта" autocomplete="username">
+      <input type="password" id="cpw" placeholder="Пароль (від 6 символів)" autocomplete="current-password">
+      <button class="go" id="clog" type="button">Увійти</button>
+      <button class="go alt" id="creg" type="button">Створити акаунт</button>
+      <button class="clink" id="crst" type="button">Забули пароль?</button>
+     </div>
+     <button class="go alt" id="cout" type="button" hidden>Вийти з акаунта</button>
+     <label class="cchk"><input type="checkbox" id="cmute"> Не надсилати сповіщення з цього пристрою (їх надсилає сторож)</label>
+     <p id="cgd"></p>
+    </div>
    </div>
   </div>
  </div>
@@ -427,9 +593,9 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
      <label class="chk"><input type="checkbox" id="tgs1w" checked> Надсилати сигнали на 1т</label>
      <p>Одне сповіщення на пару на добу для 1т, ліміт окремий від 1д.</p>
      <div class="sh2">Що надсилати: лінії BB</div>
-     <p>Вмикаються дзвіночком на самій парі (праворуч від «Історія»): оберіть таймфрейм і лінію. Одне сповіщення на добу для кожної обраної лінії.</p>
+     <p>Вмикаються дзвіночком на самій парі (праворуч від «Історія»): оберіть таймфрейм і лінію. Сповіщення одноразове: спрацювало — вимкнулось. Щоб отримати ще раз, увімкніть знову.</p>
      <div class="sh2">Що надсилати: лінії</div>
-     <p>Сповіщення для входу, виходу, стопу й трендових ліній вмикаються дзвіночком біля лінії. Кожна лінія надсилає не більше одного сповіщення на добу й лишається активною, поки ви не вимкнете дзвіночок.</p>
+     <p>Сповіщення для входу, виходу, стопу й трендових ліній вмикаються дзвіночком біля лінії. Вхід, вихід, стоп і середня ціна — ще й подвійним кліком по їхній ціні на шкалі праворуч (так само вимикаються). Сповіщення на середню ціну входів чи виходів (коли їх два й більше) є також у кнопці-дзвіночку пари, розділ «Середня ціна позиції». Сповіщення одноразове: після спрацювання дзвіночок вимикається сам. Щоб отримати ще раз, увімкніть його знову.</p>
     </div></details>
     <details class="acc" data-sec="data"><summary>Дані</summary><div class="accb">
      <div><button class="go alt" id="dexp" type="button">Експортувати дані</button></div>
@@ -449,6 +615,69 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
 <section class="list" id="list"></section>
 <p class="foot">Ціна пари — співвідношення A/B за цінами безстрокових ф'ючерсів Binance USDⓈ-M (свічки: open/open, high/high, low/low, close/close). Bollinger Bands — SMA і σ за закриттям, Z-score = (ціна − SMA) / σ, тож Z = ±σ-множник означає дотик до смуги. RSI 14 — Wilder, жовта лінія — його SMA 14. ADX 14 — Wilder, рахується по свічках співвідношення: значення вище 25 означає, що співвідношення в тренді, і повернення до середнього менш імовірне. Кореляція — по змінах цін між свічками. Це інструмент аналізу, а не фінансова порада.</p>
 </div>
+<div id="vterm" hidden><div class="tm">
+ <div class="tmbar">
+  <button type="button" class="tmplus" id="tmplus" title="Додати цей символ у список" aria-label="Додати цей символ у список" aria-expanded="false">+</button><span class="tmsym" id="tmsym">—</span><span class="tmq" id="tmq"></span><span class="tmsrc" id="tmsrc"></span>
+  <div class="seg sm" id="tmiv" role="group" aria-label="Таймфрейм терміналу"></div>
+  <div class="tmdd"><button class="ddb" id="tmib" type="button" aria-expanded="false" aria-controls="tmip">Індикатори ▾</button><div class="pop tmip" id="tmip" hidden></div></div>
+  <div class="tmdd"><button class="ddb" id="tmab" type="button" aria-expanded="false" aria-controls="tmap" title="Сповіщення в Telegram, коли ціна перетне EMA або SMA">Сповіщення ▾</button><div class="pop tmip tmap" id="tmap" hidden></div></div>
+  <span class="tmhint" id="tmhint"></span>
+ </div>
+ <div class="tmmain" id="tmmain">
+  <div class="tmtools" id="tmtools" role="toolbar" aria-label="Інструменти малювання"></div>
+  <div class="tmcw" id="tmcw"><canvas id="tmcv" aria-label="Свічковий графік"></canvas><div class="tmmsg" id="tmmsg"></div>
+   <div class="tmlt" id="tmlt" hidden role="toolbar" aria-label="Налаштування малюнка">
+    <span class="tmgrip" id="tmltg" title="Перетягнути панель">⋮⋮</span>
+    <input type="color" id="tmlc" value="#2962ff" title="Колір" aria-label="Колір">
+    <select id="tmlw" title="Товщина" aria-label="Товщина"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select>
+    <select id="tmls" title="Стиль" aria-label="Стиль"><option value="0">суцільна</option><option value="1">штрих</option><option value="2">точки</option></select>
+    <span class="tmln" id="tmln" hidden></span>
+    <button type="button" class="tmlb" id="tmlg" title="Налаштування позиції (або подвійний клік по ній)" aria-label="Налаштування позиції"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <span class="tmpab" id="tmpab"><button type="button" class="tmlb2" data-pk="tp" title="Сповіщення в Telegram, коли ціна дійде до цілі">🔔 Ціль</button><button type="button" class="tmlb2" data-pk="p0" title="Сповіщення, коли ціна дійде до лінії входу">🔔 Вхід</button><button type="button" class="tmlb2" data-pk="sl" title="Сповіщення, коли ціна дійде до стопу">🔔 Стоп</button></span>
+    <button type="button" class="tmlb" id="tmlx" title="Змінити текст" aria-label="Змінити текст">✎</button>
+    <button type="button" class="tmlb" id="tmla" title="Сповіщення в Telegram, коли ціна перетне лінію (одноразове)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button>
+    <button type="button" class="tmlb" id="tmld" title="Видалити (Del)" aria-label="Видалити"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+   </div>
+  </div>
+  <div class="tmchart" id="tmchart"></div>
+ </div>
+ <aside class="tmside" aria-label="Список символів"><div class="tmhd"><span>Символ</span><span>Ціна</span><span title="Зміна від відкриття денної свічки (00:00 UTC: за Києвом 02:00 взимку, 03:00 влітку)">1Д</span><span></span></div><div id="tmlist"></div></aside>
+ <div class="tmfly" id="tmfly" hidden role="menu" aria-label="Інструменти"></div>
+ <div class="tmfly" id="tmam" hidden role="menu" aria-label="Додати в список"></div>
+ <div class="tmpd" id="tmpd" hidden role="dialog" aria-label="Налаштування позиції">
+  <div class="tmpdh"><b id="tmpdt">Довга позиція</b><button type="button" class="tmadd" id="tmpdx" aria-label="Закрити">×</button></div>
+  <div class="tmpdtabs" role="tablist"><button type="button" data-pt="a" class="on">Аргументи</button><button type="button" data-pt="s">Стиль</button><button type="button" data-pt="v">Видимість</button></div>
+  <div class="tmpdb" data-pp="a">
+   <label>Розмір рахунку</label><input type="number" id="pdacc" min="0" step="any">
+   <label>Розмір лота</label><input type="number" id="pdlot" min="0" step="any">
+   <label>Ризик</label><div class="tmpd2"><input type="number" id="pdrisk" min="0" step="any"><select id="pdrt"><option value="%">%</option><option value="$">USDT</option></select></div>
+   <label>Ціна відкриття</label><input type="number" id="pdp0" step="any">
+   <label>Кредитне плече</label><input type="number" id="pdlev" min="0" step="any">
+   <div class="tmpds">Рівень прибутку</div>
+   <label>У тиках</label><input type="number" id="pdtpt" min="0" step="1">
+   <label>Ціна</label><input type="number" id="pdtp" step="any">
+   <div class="tmpds">Стоп-рівень</div>
+   <label>У тиках</label><input type="number" id="pdslt" min="0" step="1">
+   <label>Ціна</label><input type="number" id="pdsl" step="any">
+   <label>Точність кількості</label><select id="pdqp"><option value="auto">Типова</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+  </div>
+  <div class="tmpdb" data-pp="s" hidden>
+   <label>Колір цілі</label><input type="color" id="pdtc">
+   <label>Колір стопу</label><input type="color" id="pdsc">
+   <label>Прозорість зон</label><div class="tmpd2"><input type="range" id="pdop" min="5" max="60" step="1"><span id="pdopv"></span></div>
+   <label>Підписи</label><label class="chk"><input type="checkbox" id="pdlb"> показувати</label>
+  </div>
+  <div class="tmpdb" data-pp="v" hidden>
+   <label>Таймфрейми</label><div id="pdvis" class="tmpdv"></div>
+  </div>
+  <div class="tmpdf"><button type="button" class="go alt" id="pddef" title="Нові позиції створюватимуться з цими налаштуваннями">Зробити типовими</button><span></span><button type="button" class="go alt" id="pdcan">Скасувати</button><button type="button" class="go" id="pdok">Ок</button></div>
+ </div>
+ <div class="tms" id="tms" hidden role="dialog" aria-label="Пошук символу"><div class="tmsb">
+  <div class="tmsh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tmsi" type="text" autocomplete="off" spellcheck="false" placeholder="Пошук символу" aria-label="Пошук символу"><label for="tmsg" style="margin:0;white-space:nowrap">+ в</label><select id="tmsg" title="У який список додавати кнопкою +"></select><button type="button" class="tmadd" id="tmsx" aria-label="Закрити">×</button></div>
+  <div class="tmsfl" id="tmsfl"></div>
+  <div class="tmsl" id="tmsl" role="listbox"></div>
+ </div></div>
+</div></div>
 <div id="vjournal" hidden><iframe id="jframe" title="Журнал угод"></iframe></div>
 </div>
 
@@ -457,7 +686,7 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
  <label class="tbc" title="Колір лінії"><span id="tbpen">✎</span><input type="color" id="tbcol" value="#2962ff"></label>
  <select id="tbw" title="Товщина"><option value="1">1px</option><option value="2">2px</option><option value="3">3px</option><option value="4">4px</option></select>
  <select id="tbs" title="Стиль"><option value="0">Суцільна</option><option value="1">Пунктир</option><option value="2">Крапки</option></select>
- <button id="tba" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення при перетині лінії"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button>
+ <button id="tba" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення при перетині лінії"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button>
  <button id="tbd" type="button" title="Видалити (Del)" aria-label="Видалити лінію">🗑</button>
 </div>
 <!-- ЖУРНАЛ УГОД: окрема сторінка всередині цього файлу (власні стилі та код), показується у вкладці через iframe srcdoc.
@@ -528,7 +757,7 @@ td.x{width:70px;white-space:nowrap;text-align:right}
 .scr{max-height:520px;overflow-y:auto}
 .tot td{border-top:2px solid var(--line-hi);padding-top:9px;padding-bottom:6px}
 .cols table{table-layout:fixed}
-.tab.cur{background:rgba(245,166,35,.16);color:#f5a623;border:1px solid rgba(245,166,35,.35)}.tab.cur[aria-selected=true]{background:#f5a623;color:#0b0e14}
+.tab.cur{box-shadow:inset 0 0 0 1px var(--mute)}
 .hd{display:flex;gap:6px}
 .hrow{display:block}
 .eye{position:absolute;top:12px;left:12px;padding:5px 7px;border-radius:6px;line-height:0;color:var(--mute)}.eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -791,16 +1020,16 @@ function flushJ(){
 // Розділи сторінки: "desk" або "journal". Журнал вбудовано в цей файл (id="jsrc")
 let curView="desk",jLoaded=false,jStale=false;
 function showView(v){
- if(v!=="journal")v="desk";
+ if(v!=="journal"&&v!=="terminal")v="desk";
  if(v==="journal"){
-  const f=$("jframe");
   if(!jLoaded){jLoaded=true;loadJ()}
   else if(jStale)loadJ();
   jStale=false;
-  // Щоб клавіші (Del, Esc) не діяли на сховані графіки
-  cancelDraw();selLine=null;tool=null;entryMode=null;meas=null;syncTb();closeDD();
  }
- curView=v;$("vdesk").hidden=v!=="desk";$("vjournal").hidden=v!=="journal";
+ // Щоб клавіші (Del, Esc) не діяли на сховані графіки
+ if(v!=="desk"){cancelDraw();selLine=null;tool=null;entryMode=null;meas=null;syncTb();closeDD()}
+ curView=v;$("vdesk").hidden=v!=="desk";$("vjournal").hidden=v!=="journal";$("vterm").hidden=v!=="terminal";
+ tmOn=v==="terminal";if(tmOn)tmShow();
  [...$("vtabs").children].forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
  try{lsSet("pd3view",JSON.stringify(v))}catch(e){}
  if(v==="desk"){ctlHover=false;render()}
@@ -828,7 +1057,7 @@ function ensure(sym,t,force){
 // Зведення свічок із запиту з тими, що прийшли наживо (w — час приходу): свіжіші живі не затираємо
 function mergeK(key,t,rows,t0,full){
  const m=new Map();(K[key]||[]).forEach(x=>{if(!full||x.w>=t0)m.set(x.t,x)});
- rows.forEach(x=>{const o=m.get(x[0]);if(!(o&&o.w>=t0))m.set(x[0],{t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})});
+ rows.forEach(x=>{const o=m.get(x[0]);if(!(o&&o.w>=t0))m.set(x[0],{t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],f:t0})});
  K[key]=[...m.values()].sort((a,b)=>a.t-b.t).slice(-((KLIM[t]||300)+50));dirty=true;
 }
 function tail(sym,t){
@@ -858,21 +1087,22 @@ function bbLast(p,t,n,k){
 }
 function checkBa(){
  if(!fresh())return;
- const P=params(),n=Math.round(P.bb);let ch=false;
+ const P=params(),n=Math.round(P.bb);let ch=false,hit=false;
  pairs.forEach(p=>{const k=p.a+"/"+p.b;(ba[k]||[]).forEach(x=>{
-  const d=bbLast(p,x.t,n,P.k);if(!d)return;
+  if(!legOk(p.a,x.t)||!legOk(p.b,x.t))return;const d=bbLast(p,x.t,n,P.k);if(!d)return;
   const sg=d.pr>d[x.ln]?1:d.pr<d[x.ln]?-1:-(x.s||1);
   if(!x.s){x.s=d.pr>=d[x.ln]?1:-1;ch=true;return}
   if(sg===x.s)return;
-  x.s=sg;ch=true;
-  const key=`ba|${k}|${x.t}|${x.ln}`;if(sentDay[key]===dayStr())return;
+  // Одноразове: спрацювало — прибираємо
+  ch=hit=true;ba[k]=ba[k].filter(y=>y!==x);if(!ba[k].length)delete ba[k];
+  const key=`ba|${k}|${x.t}|${x.ln}`;
   sendOnce(key,`🔔 ${k} · ${TFS[x.t]}\n${BLN[x.ln]} лінія BB ${fmt(d[x.ln])}: ціна ${fmt(d.pr)} дійшла до лінії ${sg>0?"знизу":"згори"}`,`${k} · ${TFS[x.t]} · ${BLN[x.ln]} лінія BB`);
  })});
- if(ch)saveBa();
+ if(ch)saveBa();if(hit)hitRender();
 }
 function toggleBa(k,t,ln){
  const a=ba[k]||[],on=a.some(x=>x.t===t&&x.ln===ln);
- if(on){ba[k]=a.filter(x=>!(x.t===t&&x.ln===ln));if(!ba[k].length)delete ba[k];delete sentDay[`ba|${k}|${t}|${ln}`];saveDay()}
+ if(on){ba[k]=a.filter(x=>!(x.t===t&&x.ln===ln));if(!ba[k].length)delete ba[k]}
  else{
   const [pa,pb]=k.split("/"),x={t,ln},P=params(),d=fresh()?bbLast({a:pa,b:pb},t,Math.round(P.bb),P.k):null;
   if(d)x.s=d.pr>=d[ln]?1:-1;
@@ -882,11 +1112,28 @@ function toggleBa(k,t,ln){
  }
  saveBa();syncWS();
 }
+// Дзвіночок у списку: сірий — є сповіщення, що ще не спрацювали; зелений (fired) — спрацювало, а пару ще не відкривали
+let fired={};try{const f=JSON.parse(localStorage.getItem("pd3fired")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))fired=f}catch(e){}
+const saveFired=()=>{try{lsSet("pd3fired",JSON.stringify(fired))}catch(e){}};
+const ackFired=k=>{if(fired[k]){delete fired[k];saveFired();dirty=true}};
+// Сповіщення щойно вимкнулось: показуємо це одразу, щоб клік по старому дзвіночку не ввімкнув його знову
+const hitRender=()=>{dirty=true;syncTb();if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing())render()};
+function armedN(k){
+ const q=pos[k];let n=(ba[k]||[]).length;
+ if(q){n+=q.ins.filter(z=>z.al).length+q.outs.filter(z=>z.al).length;if(q.slAl&&q.sl!=null)n++;if(q.aiAl)n++;if(q.aoAl)n++}
+ ["","#a","#b"].forEach(s=>{n+=(lines[k+s]||[]).filter(l=>l.al).length});
+ return n;
+}
+const bellSp=(cls,tt)=>tt?`<span class="bellw${cls}" role="img" aria-label="${tt}" title="${tt}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></span>`:'<span class="bellw"></span>';
 function bellHTML(k,ct){
  const a=ba[k]||[],op=bellOpen&&bellOpen.k===k,t=op?bellOpen.t:ct;
+ // Середня ціна входів/виходів — лише коли їх два й більше
+ const q=pos[k],avs=q?[["in",q.ins,"ai","Сер. вхід"],["out",q.outs,"ao","Сер. вихід"]].filter(v=>v[1].length>1):[],avOn=q?(q.aiAl?1:0)+(q.aoAl?1:0):0;
+ const avBlk=avs.length?`<span class="bh">Середня ціна позиції</span><div class="bl">${avs.map(([w,arr,f,lab])=>`<button type="button" class="rz${q[f+"Al"]?" on":""}" data-avg="${k}|${w}" aria-pressed="${!!q[f+"Al"]}" title="Сповіщення, коли ціна перетне середню (${arr.length} шт.)">${lab} ${fmt(avgQ(q,arr))}</button>`).join("")}</div>`:"";
  const ic='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg>';
- const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l)}">${BLN[l]}</button>`).join("")}</div>${a.length?`<span class="bh">Увімкнено на цій парі</span><div class="bl">${a.map(x=>`<span class="chip">${TFS[x.t]} · ${BLN[x.ln]}<button data-ba="${k}|${x.t}|${x.ln}" type="button" aria-label="Прибрати">✕</button></span>`).join("")}</div>`:""}<span class="hint">Сповіщення в Telegram, коли ціна дійде до лінії. Не частіше 1 разу на добу для кожного.</span></div>`:"";
- return `<span class="bwrap"><button class="rz bbtn${a.length?" on":""}" data-bell="${k}" type="button" title="Сповіщення на лінії BB" aria-label="Сповіщення на лінії BB" aria-expanded="${!!op}">${ic}${a.length||""}</button>${pop}</span>`;
+ const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l)}">${BLN[l]}</button>`).join("")}</div>${a.length?`<span class="bh">Увімкнено на цій парі</span><div class="bl">${a.map(x=>`<span class="chip">${TFS[x.t]} · ${BLN[x.ln]}<button data-ba="${k}|${x.t}|${x.ln}" type="button" aria-label="Прибрати">✕</button></span>`).join("")}</div>`:""}${avBlk}<span class="hint">Сповіщення в Telegram, коли ціна дійде до лінії. Одноразове: після спрацювання вимикається.</span></div>`:"";
+ const nOn=a.length+avOn;
+ return `<span class="bwrap"><button class="rz bbtn${nOn?" on":""}" data-bell="${k}" type="button" title="Сповіщення на лінії BB і середню ціну позиції" aria-label="Сповіщення на лінії BB і середню ціну позиції" aria-expanded="${!!op}">${ic}${nOn||""}</button>${pop}</span>`;
 }
 // Клік поза меню закриває його без перемальовування, щоб не збити сам клік
 document.addEventListener("pointerdown",e=>{if(bellOpen&&!(e.target.closest&&e.target.closest(".bwrap"))){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
@@ -912,13 +1159,18 @@ function connect(){
  setSt("warn","Підключення…");
  ws=new WebSocket(HOSTS[hi][1]+"/stream?streams="+st.map(s=>{const[y,t]=s.split("|");return y.toLowerCase()+"usdt@kline_"+t}).join("/"));
  wsOpenAt=0;
- ws.onopen=()=>{setSt("long","Live");rcN=0;wsOpenAt=Date.now();const d=wasDown;wasDown=false;catchUp(!d)};
+ ws.onopen=()=>{setSt("long","Live");rcN=0;wsOpenAt=Date.now();const d=wasDown;wasDown=false;if(d)gapAt=Date.now();catchUp(!d)};
  // Кожне оновлення ціни також запускає перевірку сповіщень: браузер не гальмує WebSocket у фоновій вкладці
- ws.onmessage=e=>{try{const m=JSON.parse(e.data),k=m.data.k;upd(m.data.s.slice(0,-4),k.i,{t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c});lastMsg=Date.now()}catch(x){}runAlerts()};
+ ws.onmessage=e=>{
+  // Довга тиша (сон комп'ютера): ціни всіх токенів вважаємо старими, поки кожен не оновиться
+  if(lastMsg&&Date.now()-Math.max(lastMsg,wsOpenAt)>STALE_MS){gapAt=Date.now();catchUp(false)}
+  try{const m=JSON.parse(e.data),k=m.data.k;upd(m.data.s.slice(0,-4),k.i,{t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c});lastMsg=Date.now()}catch(x){}runAlerts()};
  // Обрив: пауза росте 3 → 6 → 12 … до 60 с; свічки довантажуються лише після успішного підключення
  ws.onclose=()=>{wasDown=true;const ms=Math.min(60000,3000*2**rcN);rcN++;setSt("short",`Повтор через ${Math.round(ms/1000)} с…`);wt=setTimeout(connect,ms)};
 }
-let rcN=0,wasDown=false,wsOpenAt=0;
+let rcN=0,wasDown=false,wsOpenAt=0,gapAt=0;
+// Ціна токена отримана вже після останнього обриву (w — наживо, f — запитом), інакше пара може показати хибний перетин
+const legOk=(sym,t)=>{const a=K[sym+"|"+t],c=a&&a[a.length-1];return !!c&&Math.max(c.w||0,c.f||0)>=gapAt};
 // Якщо з'єднання відкрите, але дані не приходять понад 60 с (сон ноутбука, зміна мережі) — перепідключаємося
 const STALE_MS=60000;
 function watchdog(){
@@ -1135,17 +1387,19 @@ function drawChart(cv,d,k){
  const q0=k.indexOf("#")<0?pos[k]:null,pdr=[];
  if(q0){
   const sg2=v=>(v>=0?"+":"")+v.toFixed(2)+"%";
-  q0.ins.forEach(z=>pdr.push({pr:z.p,col:"#f5a623",dash:[6,4],a:1,lw:1.2,al:z.al}));
-  if(q0.ins.length>1)pdr.push({pr:avgQ(q0,q0.ins),col:"#f5a623",dash:[],a:0.45,lw:2});
-  q0.outs.forEach(z=>pdr.push({pr:z.p,col:"#00e5a8",dash:[6,4],a:1,lw:1.2,al:z.al}));
-  if(q0.outs.length>1)pdr.push({pr:avgQ(q0,q0.outs),col:"#00e5a8",dash:[],a:0.45,lw:2});
-  if(q0.sl!=null)pdr.push({pr:q0.sl,col:"#ff4d6d",dash:[],a:1,lw:1.2,al:q0.slAl,txt:`Стоп  ${sg2((q0.sl/Lr.c-1)*100)}`});
+  // ref — для подвійного кліку по ціні на шкалі (увімкнути/вимкнути сповіщення)
+  q0.ins.forEach(z=>pdr.push({pr:z.p,col:"#f5a623",dash:[6,4],a:1,lw:1.2,al:z.al,ref:"in|"+z.id}));
+  if(q0.ins.length>1)pdr.push({pr:avgQ(q0,q0.ins),col:"#f5a623",dash:[],a:0.45,lw:2,al:q0.aiAl,ref:"avg|in"});
+  q0.outs.forEach(z=>pdr.push({pr:z.p,col:"#00e5a8",dash:[6,4],a:1,lw:1.2,al:z.al,ref:"out|"+z.id}));
+  if(q0.outs.length>1)pdr.push({pr:avgQ(q0,q0.outs),col:"#00e5a8",dash:[],a:0.45,lw:2,al:q0.aoAl,ref:"avg|out"});
+  if(q0.sl!=null)pdr.push({pr:q0.sl,col:"#ff4d6d",dash:[],a:1,lw:1.2,al:q0.slAl,txt:`Стоп  ${sg2((q0.sl/Lr.c-1)*100)}`,ref:"sl"});
  }
  const hsx=k.indexOf("#")<0?(hist[k]||[]).filter(h=>histShow.has(h.id)):[];
  const items=pdr.map(o=>({o,y:Y(o.pr)})).filter(t=>t.y>=0&&t.y<=ph);
  if(ly>=0&&ly<=ph)items.push({o:{pr:Lr.c,col:lc,a:1,last:1},y:ly});
  items.sort((a,b)=>a.y-b.y);items.forEach(t=>{t.ty=t.y});
  for(let i=1;i<items.length;i++)if(items[i].ty-items[i-1].ty<17)items[i].ty=items[i-1].ty+17;
+ geo[k].tags=items.filter(t=>t.o.ref).map(t=>({ty:t.ty,ref:t.o.ref}));
  let pf=null;
  if(hvA&&hvA.y<=ph+9){let bd=9;items.forEach(t=>{const dd=Math.abs(hvA.y-t.ty);if(dd<=bd){bd=dd;pf=t}})}
  else if(hv&&hv.y<=ph){let bd=6;items.forEach(t=>{if(t.o.last)return;const dd=Math.abs(hv.y-t.y);if(dd<=bd){bd=dd;pf=t}})}
@@ -1266,7 +1520,7 @@ function openTrade(k,id){
  forceShow.add(k);
  if(pos[k]&&pos[k].ins.length)collapsed.delete("e");else if(favs.includes(k))collapsed.delete("f");
  saveCol();
- open.add(k);vmode[k]="p";histOpen.add(k);histShow.add(id);tool=null;entryMode=null;
+ ackFired(k);open.add(k);vmode[k]="p";histOpen.add(k);histShow.add(id);tool=null;entryMode=null;
  ensureChart(k);syncWS();pendingFit={k,id};
  $("hpop").hidden=true;$("hbtn").setAttribute("aria-expanded","false");
  render();
@@ -1300,13 +1554,13 @@ function detail(p,D,k){
  const ct=ctf[k]||tf,vm=vmode[k]||"p",q=pos[k],ins=q?q.ins:[],outs=q?q.outs:[],hl=hist[k]||[];
  const tfseg=`<div class="seg sm" role="group" aria-label="Таймфрейм графіка">${Object.keys(TFS).map(t=>`<button type="button" class="${t===ct?"on":""}" data-k="${k}" data-ct="${t}">${TFS[t]}</button>`).join("")}</div>`;
  const vseg=`<div class="seg sm" role="group" aria-label="Що показувати">${[["p",`${p.a}/${p.b}`],["a",p.a],["b",p.b],["ab",`${p.a} + ${p.b}`]].map(([m,l])=>`<button type="button" class="${m===vm?"on":""}" data-k="${k}" data-vm="${m}" title="${m==="p"?"Графік пари":m==="ab"?"Обидва токени поруч":"Графік токена "+l}">${l}</button>`).join("")}</div>`;
- const ctl=`<div class="tabs"><span class="hint">Колесо — масштаб · Перетягування — зсув (з вимкненим «A» — у всі боки) · Шкали — розтягування · Ctrl — магніт · Shift+клік — лінійка · Подвійний клік — скинути масштаб</span><button class="del" data-k="${k}" type="button">Видалити пару</button></div>`;
+ const ctl=`<div class="tabs"><span class="hint">Колесо — масштаб · Перетягування — зсув (з вимкненим «A» — у всі боки) · Шкали — розтягування · Ctrl — магніт · Shift+клік — лінійка · Подвійний клік — скинути масштаб · Подвійний клік по ціні входу/виходу/стопу/середньої на шкалі — сповіщення</span><button class="del" data-k="${k}" type="button">Видалити пару</button></div>`;
  const on=kd=>entryMode&&entryMode.k===k&&entryMode.kind===kd?" on":"";
  const WO=[[.25,"1/4"],[1/3,"1/3"],[.5,"1/2"],[1,"1"]];
  const wsel=(attr,cur)=>`<select class="wsel" ${attr} title="Розмір відносно першого (перший = 1)">${WO.map(([v,l])=>`<option value="${v}"${Math.abs(v-cur)<1e-3?" selected":""}>×${l}</option>`).join("")}</select>`;
  const grp=(kd,lab,tt)=>`<span class="pg"><button class="rz${on(kd)}" data-en="${k}" data-kind="${kd}" type="button" title="${tt}">${lab}</button>${wsel(`data-wsel="${kd}" data-k="${k}"`,newW[k+"|"+kd]||1)}</span>`;
- const chip=(cls,lab,z,i,kd)=>`<span class="chip ${cls}">${lab} ${i+1}: ${fmt(z.p)}${wsel(`data-wchip="${k}|${kd}|${z.id}"`,z.w||1)}<button class="albt${z.al?" on":""}" data-al="${k}|${kd}|${z.id}" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-rm="${k}|${kd}|${z.id}" type="button" aria-label="Прибрати">✕</button></span>`;
- const chips=vm==="p"&&(ins.length||outs.length||(q&&q.sl!=null))?`<div class="chips">${ins.map((z,i)=>chip("in","Вх",z,i,"in")).join("")}${outs.map((z,i)=>chip("out","Вих",z,i,"out")).join("")}${q&&q.sl!=null?`<span class="chip sl">Стоп: ${fmt(q.sl)}<button class="albt${q.slAl?" on":""}" data-al="${k}|sl" type="button" title="Сповіщення в Telegram при перетині лінії (не частіше 1 разу на добу)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-slc="${k}" type="button" aria-label="Прибрати стоп">✕</button></span>`:""}</div>`:"";
+ const chip=(cls,lab,z,i,kd)=>`<span class="chip ${cls}">${lab} ${i+1}: ${fmt(z.p)}${wsel(`data-wchip="${k}|${kd}|${z.id}"`,z.w||1)}<button class="albt${z.al?" on":""}" data-al="${k}|${kd}|${z.id}" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-rm="${k}|${kd}|${z.id}" type="button" aria-label="Прибрати">✕</button></span>`;
+ const chips=vm==="p"&&(ins.length||outs.length||(q&&q.sl!=null))?`<div class="chips">${ins.map((z,i)=>chip("in","Вх",z,i,"in")).join("")}${outs.map((z,i)=>chip("out","Вих",z,i,"out")).join("")}${q&&q.sl!=null?`<span class="chip sl">Стоп: ${fmt(q.sl)}<button class="albt${q.slAl?" on":""}" data-al="${k}|sl" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-slc="${k}" type="button" aria-label="Прибрати стоп">✕</button></span>`:""}</div>`:"";
  const flipBtn=`<button class="rz" data-sw="${k}" type="button" title="Поміняти місцями">⇄ ${p.b}/${p.a}</button>`;
  const rb=`<div class="rblk">${tfseg}${flipBtn}${vseg}${chips}</div>`;
  const pb=vm==="p"?`<div class="tabs pb">${grp("in","Вхід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого входу")}${grp("out","Вихід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого виходу")}<span class="pg"><button class="rz${on("sl")}" data-en="${k}" data-kind="sl" type="button" title="Клацніть по графіку; подвійний клік по кнопці — за поточною ціною">Стоп</button></span><button class="rz${histOpen.has(k)?" on":""}" data-hist="${k}" type="button">Історія (${hl.length})</button>${bellHTML(k,ct)}${q?`<button class="rz" data-side="${k}" type="button" title="Напрям угоди. Визначається за першим стопом, натисніть, щоб змінити">Напрям: ${sideOf(q)>0?"Long":"Short"}</button>`:""}${ins.length?`<button class="rz" data-close="${k}" type="button" title="Перенести угоду в історію">Закрити угоду</button>`:""}${rb}</div>`:`<div class="tabs pb">${rb}</div>`;
@@ -1359,8 +1613,11 @@ function render(){
  const head=`<div class="cols">${H.map(([k,l])=>`<button class="sh ${sort.k===k?"on":""}" data-s="${k}" type="button" ${k==="z"?'title="Сортування за модулем"':k==="chg"?'title="Зміна співвідношення від відкриття поточної денної свічки"':k==="ent"?'title="Зміна ціни пари від середньої точки входу (з урахуванням напрямку)"':""}>${l}${sort.k===k?(sort.d>0?" ▲":" ▼"):""}</button>`).join("")}<span></span></div>`;
  const rowHTML=(r,cl)=>{
   const {p,k,d,chg,f,ent}=r,isFav=favs.includes(k);
+  // Назва рядка: ⇄, пара і два місця для дзвіночків (сигнал; сповіщення), щоб вони стояли рівно один під одним
+  const hit=!!fired[k],arm=armedN(k),sl=r.sg?bellSp("",r.sg==="l"?`Сигнал long: Z ≤ −${hz} і RSI ≤ ${rl}`:`Сигнал short: Z ≥ ${hz} і RSI ≥ ${rh}`):bellSp("",""),al=hit?bellSp(" hit","Сповіщення спрацювало"+(arm?`, ще очікують: ${arm}`:"")+". Відкрийте пару, щоб прибрати позначку"):arm?bellSp(" arm","Увімкнено сповіщень, що очікують: "+arm):bellSp("","");
+  const nm=`<button class="sw" data-sw="${k}" type="button" aria-label="Поміняти місцями: ${p.b}/${p.a}" title="${p.b}/${p.a}">⇄</button><span class="pnm">${k}</span>${sl}${al}`;
   const star=`<button class="star ${isFav?"on":""}" data-star="${k}" type="button" aria-pressed="${isFav}" aria-label="${isFav?"Прибрати з обраного":"Додати в обране"}">${isFav?"★":"☆"}</button>`;
-  if(!d)return `<div class="item${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" data-k="${k}" data-ld="1"><span class="pn">${k}</span><span class="v" style="grid-column:2/9;color:var(--muted);font-family:var(--sans);font-weight:400">${bad.has(p.a+"|"+tf)||bad.has(p.b+"|"+tf)?"немає даних на ф'ючерсах Binance":K[p.a+"|"+tf]&&K[p.b+"|"+tf]?"замало спільних свічок (треба щонайменше 40)":"завантаження…"} <button class="del" data-k="${k}" type="button">Видалити пару</button></span></div></div></div>`;
+  if(!d)return `<div class="item${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" data-k="${k}" data-ld="1"><span class="pn">${nm}</span><span class="v" style="grid-column:2/9;color:var(--muted);font-family:var(--sans);font-weight:400">${bad.has(p.a+"|"+tf)||bad.has(p.b+"|"+tf)?"немає даних на ф'ючерсах Binance":K[p.a+"|"+tf]&&K[p.b+"|"+tf]?"замало спільних свічок (треба щонайменше 40)":"завантаження…"} <button class="del" data-k="${k}" type="button">Видалити пару</button></span></div></div></div>`;
   const rc=d.rsi>70?"var(--short)":d.rsi<30?"var(--long)":"inherit",zc=d.z>=d.P.k?"var(--short)":d.z<=-d.P.k?"var(--long)":"inherit",o=open.has(k);
   const cc=chg==null?"inherit":chg>=0?"var(--long)":"var(--short)",ec=ent==null?"inherit":ent>=0?"var(--long)":"var(--short)",isNew=newKeys.includes(k)&&!seen.has(k);
   let dc=null;
@@ -1371,7 +1628,7 @@ function render(){
    if(vm==="b"||vm==="ab"){dc.b=calcP(p,ct,"b");cache[k+"#b"]=dc.b}
   }
   return `<div class="item ${o?"open":""}${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" role="button" tabindex="0" data-k="${k}" aria-expanded="${o}">
-   <span class="pcell"><span><span class="pn">${k}<button class="sw" data-sw="${k}" type="button" aria-label="Поміняти місцями: ${p.b}/${p.a}" title="${p.b}/${p.a}">⇄</button>${r.sg?`<span class="bellw" title="${r.sg==="l"?`Сигнал long: Z ≤ −${hz} і RSI ≤ ${rl}`:`Сигнал short: Z ≥ ${hz} і RSI ≥ ${rh}`}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></span>`:""}${isNew?'<span class="nw">Нове</span>':""}</span></span></span>
+   <span class="pcell"><span><span class="pn">${nm}${isNew?'<span class="nw">Нове</span>':""}</span></span></span>
    <span class="v${ent==null?" emp":""}" data-l="Від входу" style="color:${ec}">${ent==null?"":(ent>=0?"+":"")+ent.toFixed(2)+"%"}</span>
    <span class="v" data-l="Ціна">${fmt(d.price)}</span>
    <span class="v" data-l="1д" style="color:${cc}">${chg==null?"—":(chg>=0?"+":"")+chg.toFixed(2)+"%"}</span>
@@ -1387,7 +1644,7 @@ function render(){
   if(col)return hd;
   return hd+arr.map((r,i)=>rowHTML(r,i===arr.length-1&&later&&sc?" "+sc:"")).join("");
  }).join("");
- $("list").innerHTML=total?head+body:'<div class="empty">Немає пар, що відповідають фільтру. Змініть FDV/MCap або додайте пару.</div>';
+ $("list").style.setProperty("--nw",Math.max(7,...[...er,...fr,...sg,...nw,...rows].map(r=>r.k.length))+"ch");$("list").innerHTML=total?head+body:'<div class="empty">Немає пар, що відповідають фільтру. Змініть FDV/MCap або додайте пару.</div>';
  if(hasCG&&Date.now()-msgT>6000)$("note").textContent=hidden?`Приховано фільтром FDV/MCap: ${hidden} пар (обрані ★ і пари з входом показуються завжди).`:"";
  drawOpen();syncTb();
 }
@@ -1406,21 +1663,21 @@ function flip(k){
  if(lines[k]){lines[nk]=lines[k].map(l=>({...l,p0:1/l.p0,p1:1/l.p1,alS:undefined}));delete lines[k]}
  ["1d","1w"].forEach(t=>{if(k+"|"+t in sigSt){sigSt[nk+"|"+t]=sigSt[k+"|"+t];delete sigSt[k+"|"+t]}});saveSig();
  if(ba[k]){ba[nk]=ba[k].map(x=>({t:x.t,ln:x.ln==="u"?"l":x.ln==="l"?"u":"m"}));delete ba[k];saveBa()}
- bellOpen=null;
+ bellOpen=null;if(fired[k]){fired[nk]=fired[k];delete fired[k];saveFired()}
  if(jMap[k]){jMap[nk]=jMap[k];delete jMap[k];saveJ()}
  if(forceShow.has(k)){forceShow.delete(k);forceShow.add(nk)}
  ["#a","#b"].forEach(sf=>{if(lines[k+sf]){lines[nk+sw2[sf]]=lines[k+sf];delete lines[k+sf]}});
  ["","#a","#b"].forEach(sf=>{const v0=view[k+sf];if(v0){const v1={...v0};if(sf===""){v1.auto=true;delete v1.lo;delete v1.hi}view[nk+sw2[sf]]=v1;delete view[k+sf]}});
  if(vmode[k]){vmode[nk]=vmode[k]==="a"?"b":vmode[k]==="b"?"a":vmode[k];delete vmode[k]}
  const inv=a=>a.map(z=>({...z,p:1/z.p,alS:z.alS?-z.alS:z.alS}));
- if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv}}else o[x]=pos[x]});pos=o;saveP()}
+ if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,aiAl:q.aiAl,aoAl:q.aoAl,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv}}else o[x]=pos[x]});pos=o;saveP()}
  if(hist[k]){hist[nk]=hist[k].map(h=>({...h,ins:inv(h.ins),outs:inv(h.outs),sl:h.sl?1/h.sl:null,side:-h.side,inv:!h.inv}));delete hist[k];saveH()}
  if(histOpen.has(k)){histOpen.delete(k);histOpen.add(nk)}
  if(selLine&&selLine.k.split("#")[0]===k)selLine=null;
  if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
  delete cache[k];save();saveF();saveN();saveL();
 }
-function toggleRow(k){open.has(k)?open.delete(k):(open.add(k),ensureChart(k));syncWS();render()}
+function toggleRow(k){ackFired(k);open.has(k)?open.delete(k):(open.add(k),ensureChart(k));syncWS();render()}
 function refreshChart(ck){
  const k=ck.split("#")[0],[a,b]=k.split("/"),ct=ctf[k]||tf;
  refreshing.add(ck);dirty=true;
@@ -1433,10 +1690,29 @@ function placeNow(k,kd){
  const pr=+cp.toPrecision(6),q=posOf(k);
  if(kd==="in")q.ins.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|in"]||1});
  else if(kd==="out")q.outs.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|out"]||1});
- else q.sl=pr;
+ else{q.sl=pr;delete q.slS}
  saveP();lastPlace=Date.now();
 }
+// Увімкнути/вимкнути сповіщення на вході, виході чи стопі (дзвіночок на чипі або подвійний клік по ціні на шкалі)
+function togAl(k,kd,id){
+ const q=pos[k],cur=curPrice(k);
+ if(!q||cur==null){note("Поки немає ціни для цієї пари.");return}
+ if(kd==="sl"){if(q.slAl){q.slAl=false;delete q.slS}else if(q.sl!=null){q.slAl=true;q.slS=cur>q.sl?1:-1}}
+ else{const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===id);if(it){if(it.al){it.al=false;delete it.alS}else{it.al=true;it.alS=cur>it.p?1:-1}}}
+ saveP();if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+}
+// Сповіщення на середню ціну входів (w="in") або виходів ("out"), коли їх два й більше. Рівень — поточна середня: додали вхід — бік ціни визначається заново, без спрацювання
+function togAvg(k,w){
+ const q=pos[k],f=w==="in"?"ai":"ao";if(!q)return;
+ if(q[f+"Al"]){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];saveP();return}
+ const arr=w==="in"?q.ins:q.outs,cur=curPrice(k);if(arr.length<2)return;
+ if(cur==null){note("Поки немає ціни для цієї пари.");return}
+ const lv=avgQ(q,arr);q[f+"Al"]=true;q[f+"L"]=lv;q[f+"S"]=cur>lv?1:-1;
+ saveP();if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+}
 $("list").onclick=e=>{
+ // Пара вже була відкрита, коли спрацювало: будь-який клік у ній знімає зелену позначку
+ {const it=e.target.closest&&e.target.closest(".item");if(it&&open.has(it.dataset.k))ackFired(it.dataset.k)}
  if(supp){supp=false;return}
  const T=e.target,Q=q=>T.closest(q),s=Q(".sh"),d=Q(".del"),c=Q("[data-ct]"),r=Q(".row"),st=Q(".star"),sw=Q("[data-sw]"),tl=Q("[data-tl]"),vm=Q("[data-vm]"),en=Q("[data-en]"),pa=Q("[data-padd]"),rm=Q("[data-rm]"),sd=Q("[data-side]"),hb=Q("[data-hist]"),hd=Q("[data-hdel]"),hs=Q("[data-hs]"),cl=Q("[data-close]"),sc=Q("[data-slc]"),gp=Q("[data-grp]"),af=Q("[data-af]"),al=Q("[data-al]"),rf=Q("[data-rf]");
  if(s){frozen=null;const k=s.dataset.s,f=k==="pair"?1:-1;sort=sort.k!==k?{k,d:f}:sort.d===f?{k,d:-f}:{k:null,d:0}}
@@ -1444,6 +1720,7 @@ $("list").onclick=e=>{
  else if(Q("[data-bell]")){const k=Q("[data-bell]").dataset.bell;bellOpen=bellOpen&&bellOpen.k===k?null:{k,t:ctf[k]||tf}}
  else if(Q("[data-bt]")){const[k,t]=Q("[data-bt]").dataset.bt.split("|");bellOpen={k,t}}
  else if(Q("[data-ba]")){const[k,t,l]=Q("[data-ba]").dataset.ba.split("|");toggleBa(k,t,l)}
+ else if(Q("[data-avg]")){const[k,w]=Q("[data-avg]").dataset.avg.split("|");togAvg(k,w)}
  else if(Q(".bpop"))return;
  else if(tl){const k=tl.dataset.tl;cancelDraw();tool=tool===k?null:k;entryMode=null;if(tool)selLine=null}
  else if(vm){cancelDraw();vmode[vm.dataset.k]=vm.dataset.vm;tool=null;entryMode=null;selLine=null}
@@ -1456,14 +1733,7 @@ $("list").onclick=e=>{
  else if(rm){const[k,kd,id]=rm.dataset.rm.split("|"),q=pos[k];if(q){const f=kd==="in"?"ins":"outs";q[f]=q[f].filter(x=>x.id!==id);tidy(k);saveP()}}
  else if(sc){const k=sc.dataset.slc;if(pos[k]){pos[k].sl=null;tidy(k);saveP()}}
  else if(rf){refreshChart(rf.dataset.rf)}
- else if(al){
-  const ar=al.dataset.al.split("|"),k=ar[0],kd=ar[1],q=pos[k],cur=curPrice(k);
-  if(q&&cur!=null){
-   if(kd==="sl"){if(q.slAl){q.slAl=false;delete q.slS}else if(q.sl!=null){q.slAl=true;q.slS=cur>q.sl?1:-1}}
-   else{const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===ar[2]);if(it){if(it.al){it.al=false;delete it.alS}else{it.al=true;it.alS=cur>it.p?1:-1}}}
-   saveP();if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
-  }else note("Поки немає ціни для цієї пари.");
- }
+ else if(al){const ar=al.dataset.al.split("|");togAl(ar[0],ar[1],ar[2])}
  else if(gp){const k=gp.dataset.grp;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);saveCol()}
  else if(af){const k=af.dataset.af,v=view[k]||(view[k]={}),g=geo[k];if(v.auto===false){v.auto=true;delete v.lo;delete v.hi}else{v.auto=false;if(g){v.lo=g.lo;v.hi=g.hi}}}
  else if(sd){const q=posOf(sd.dataset.side);q.side=-sideOf(q);q.sideSet=true;saveP()}
@@ -1474,7 +1744,7 @@ $("list").onclick=e=>{
  else if(st){const k=st.dataset.star;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];saveF()}
  else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);
   if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
-  if(ba[k]){delete ba[k];saveBa()}
+  ackFired(k);if(ba[k]){delete ba[k];saveBa()}
   pairs=pairs.filter(p=>!(p.a===a&&p.b===b));favs=favs.filter(x=>x!==k);newKeys=newKeys.filter(x=>x!==k);delete pos[k];histOpen.delete(k);open.delete(k);delete ctf[k];delete vmode[k];["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});if(selLine&&selLine.k.split("#")[0]===k)selLine=null;save();saveF();saveN();saveL();saveP();syncWS()}
  else if(c){const k=c.dataset.k;ctf[k]=c.dataset.ct;["","#a","#b"].forEach(sf=>{delete view[k+sf]});ensureChart(k);syncWS()}
  else if(r){if(r.dataset.ld)return;toggleRow(r.dataset.k);return}
@@ -1572,7 +1842,7 @@ LST.addEventListener("pointerdown",e=>{
  if(e.button===0&&!e.shiftKey&&!tool&&!entryMode){
   const chH=cv.clientHeight;
   if(x>=pw&&y<g.ph){
-   const v=view[k]||(view[k]={});if(v.auto!==false){v.auto=false;v.lo=g.lo;v.hi=g.hi}
+   const v=view[k]||(view[k]={});if(v.auto!==false){v.auto=false;v.lo=g.lo;v.hi=g.hi;paxAuto={k,t:Date.now(),y}}
    ptrs.set(e.pointerId,e.clientX);drag={k,pax:1,y0:y,lo0:v.lo,hi0:v.hi,ph:g.ph};return;
   }
   if(x<pw&&y>=g.ph&&y<g.ph+AH){ptrs.set(e.pointerId,e.clientX);drag={k,tax:1,x0:e.clientX,e0,n0:n,pw,len};return}
@@ -1581,7 +1851,7 @@ LST.addEventListener("pointerdown",e=>{
   const q=posOf(k),kd=entryMode.kind,pr=+ps.p.toPrecision(6),ct=Math.min(Date.now(),g.i2t(Math.round(ps.f)));
   if(kd==="in")q.ins.push({id:uid(),p:pr,t:ct,w:newW[k+"|in"]||1});
   else if(kd==="out")q.outs.push({id:uid(),p:pr,t:q.ins.some(z=>z.t>ct)?Date.now():ct,w:newW[k+"|out"]||1});
-  else q.sl=pr;
+  else{q.sl=pr;delete q.slS}
   saveP();entryMode=null;dirty=true;sched();return;
  }
  if(tool===k&&inP&&e.button===0){
@@ -1693,6 +1963,7 @@ const endp=e=>{
    if(l&&g){const a=lpx(g,l);if(Math.hypot(a.x1-a.x0,a.y1-a.y0)<6){lines[drag.k]=lines[drag.k].filter(q=>q!==l);selLine=null}else tool=null}
    dirty=true;
   }
+  {const l=getLine(drag.k,drag.id);if(l)delete l.alS} // лінію пересунули: бік ціни визначаємо заново
   saveL();drag=null;ptrs.clear();syncTb();sched();return;
  }
  if(!ptrs.size||(drag&&drag.pinch&&ptrs.size<2))drag=null;
@@ -1705,11 +1976,22 @@ LST.addEventListener("mouseover",e=>{
  if(newKeys.includes(k)&&!seen.has(k)){seen.add(k);saveS();const b=it.querySelector(".nw");if(b)b.remove()}
 });
 LST.addEventListener("mouseleave",()=>{hoverKey=null;ctlHover=false});
+// Клік по шкалі вимикає автофокус (щоб тягнути шкалу); якщо це був лише клік без перетягування перед подвійним кліком по ціні — повертаємо автофокус
+let paxAuto=null;
 LST.addEventListener("dblclick",e=>{
  const b=e.target.closest&&e.target.closest("[data-en]");
  if(b){if(Date.now()-lastPlace>700){entryMode=null;tool=null;placeNow(b.dataset.en,b.dataset.kind);render()}return}
  const cv=chartOf(e.target);if(!cv)return;
  const k=cv.dataset.k,g=geo[k],r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ // Подвійний клік по ціні входу, виходу, стопу чи середньої на шкалі — увімкнути/вимкнути сповіщення
+ if(g&&x>=g.pw&&y<g.ph&&g.tags&&g.tags.length){
+  let th=null,bd=9;g.tags.forEach(t=>{const dd=Math.abs(t.ty-y);if(dd<=bd){bd=dd;th=t}});
+  if(th){
+   const pa=paxAuto;paxAuto=null;
+   if(pa&&pa.k===k&&Date.now()-pa.t<1500&&Math.abs(pa.y-y)<4){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
+   const[kd,id]=th.ref.split("|");if(kd==="avg")togAvg(k,id);else togAl(k,kd,id);dirty=true;render();return;
+  }
+ }
  if(g&&x>=g.pw&&y<g.ph){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
  else if(g&&x<g.pw&&y>=g.ph&&y<g.ph+AH){const o=view[k]||{},n={};if(o.auto===false){n.auto=false;n.lo=o.lo;n.hi=o.hi}view[k]=n}
  else delete view[k];
@@ -1801,6 +2083,15 @@ async function flushQ(){
  }finally{qBusy=false;saveQ()}
 }
 async function sendOnce(key,text,label){
+ // Лінії BB, входи, виходи, стоп, трендові — одноразові. Одразу кладемо в чергу, щоб не загубити, якщо сторінку закриють під час надсилання
+ if(/^(ba|ln)\|/.test(key)){
+  fired[key.split("|")[1].split("#")[0]]=1;saveFired();dirty=true;
+  const it={key,text,label,at:Date.now(),n:0,next:Date.now()+180000};
+  if(tgReady()){alertQ.push(it);saveQ()}
+  const r=await notify(text);
+  if(r.ok)alertQ=alertQ.filter(x=>x!==it);else it.next=Date.now()+30000;
+  saveQ();return r;
+ }
  const t=dayStr();
  if(sentDay[key]===t){note("Ліміт — 1 сповіщення на добу: «"+label+"» сьогодні вже надсилалось.");return{ok:false,limited:true}}
  sentDay[key]=t;saveDay();
@@ -1812,20 +2103,31 @@ async function sendOnce(key,text,label){
  return r;
 }
 function checkLineAlerts(){
+ if(!fresh())return;
  const now=Date.now();let changed=false;
+ const okP=ck=>{const[b,sf]=ck.split("#"),[x,y]=b.split("/");return(sf==="b"||legOk(x,"1d"))&&(sf==="a"||legOk(y,"1d"))};
  const ttl=ck=>{const[b,sf]=ck.split("#"),[x,y]=b.split("/");return sf==="a"?x+"/USDT":sf==="b"?y+"/USDT":b};
  const fire=(key,ck,lab,lvl,pr,dir)=>sendOnce(key,`🔔 ${ttl(ck)}\n${lab} ${fmt(lvl)}: ціна ${fmt(pr)} ${dir>0?"піднялась вище":"опустилась нижче"} лінії`,ttl(ck)+" · "+lab);
  Object.keys(pos).forEach(k=>{
-  const q=pos[k],pr=curPrice(k);if(pr==null)return;
-  q.ins.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.alS=d;changed=true;fire(`ln|${k}|in|${z.id}`,k,"Вхід "+(i+1),z.p,pr,d)}});
-  q.outs.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.alS=d;changed=true;fire(`ln|${k}|out|${z.id}`,k,"Вихід "+(i+1),z.p,pr,d)}});
-  if(q.slAl&&q.sl!=null){const o={alS:q.slS},d=crossed(o,q.sl,pr);q.slS=d||o.alS;if(d){changed=true;fire(`ln|${k}|sl`,k,"Стоп",q.sl,pr,d)}}
+  const q=pos[k],pr=curPrice(k);if(pr==null||!okP(k))return;
+  q.ins.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;changed=true;fire(`ln|${k}|in|${z.id}`,k,"Вхід "+(i+1),z.p,pr,d)}});
+  q.outs.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;changed=true;fire(`ln|${k}|out|${z.id}`,k,"Вихід "+(i+1),z.p,pr,d)}});
+  if(q.slAl&&q.sl!=null){const o={alS:q.slS},d=crossed(o,q.sl,pr);q.slS=d||o.alS;if(d){q.slAl=false;delete q.slS;changed=true;fire(`ln|${k}|sl`,k,"Стоп",q.sl,pr,d)}}
+  // Середня ціна входів/виходів: рівень змінився (додали/прибрали вхід) — лише запам'ятовуємо бік ціни, без спрацювання
+  [["ai",q.ins,"Середній вхід"],["ao",q.outs,"Середній вихід"]].forEach(([f,arr,lab])=>{
+   if(!q[f+"Al"])return;
+   if(arr.length<2){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];changed=true;return}
+   const lv=avgQ(q,arr);
+   if(q[f+"L"]==null||Math.abs(q[f+"L"]-lv)>Math.abs(lv)*1e-9){q[f+"L"]=lv;q[f+"S"]=pr>lv?1:pr<lv?-1:(q[f+"S"]||1);changed=true;return}
+   const o={alS:q[f+"S"]},d=crossed(o,lv,pr);q[f+"S"]=d||o.alS;
+   if(d){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];changed=true;fire(`ln|${k}|${f}`,k,lab,lv,pr,d)}
+  });
  });
  Object.keys(lines).forEach(ck=>{
-  const pr=curPrice(ck);if(pr==null)return;
-  (lines[ck]||[]).forEach(l=>{if(!l.al)return;const lv=lineLevel(l,now),d=crossed(l,lv,pr);if(d){l.alS=d;changed=true;fire(`ln|${ck}|L|${l.id}`,ck,"Трендова лінія",lv,pr,d)}});
+  const pr=curPrice(ck);if(pr==null||!okP(ck))return;
+  (lines[ck]||[]).forEach(l=>{if(!l.al||(drag&&drag.id===l.id))return;const lv=lineLevel(l,now),d=crossed(l,lv,pr);if(d){l.al=false;delete l.alS;changed=true;fire(`ln|${ck}|L|${l.id}`,ck,"Трендова лінія",lv,pr,d)}});
  });
- if(changed){saveP();saveL()}
+ if(changed){saveP();saveL();hitRender()}
 }
 function checkSignals(){
  const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;let ch=false;
@@ -1896,7 +2198,7 @@ $("clr").onclick=()=>{
  if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
  reset();
  drop.forEach(p=>{
-  const k=p.a+"/"+p.b;delete pos[k];open.delete(k);delete ctf[k];delete vmode[k];histOpen.delete(k);forceShow.delete(k);
+  const k=p.a+"/"+p.b;ackFired(k);delete pos[k];open.delete(k);delete ctf[k];delete vmode[k];histOpen.delete(k);forceShow.delete(k);
   ["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});
   if(selLine&&selLine.k.split("#")[0]===k)selLine=null;if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
  });
@@ -1962,7 +2264,7 @@ const aSt=t=>{$("ast").textContent=t},isAll=k=>!!k&&(k.startsWith("pd3")||k==="t
 function placeAll(){apop.style.left="";const r=abtn.getBoundingClientRect(),W=document.documentElement.clientWidth,w=Math.min(300,W-40);apop.style.left=Math.max(-r.left+16,Math.min(0,W-16-w-r.left))+"px"}
 abtn.onclick=()=>toggleDD(apop,abtn,()=>{aSt("");placeAll()});
 // Клік у журналі (iframe) сюди не доходить, тому меню закриваємо за втратою фокуса
-addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement===$("jframe"))closeDD()},0));
+addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==="IFRAME")closeDD()},0));
 function allData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isAll(k))o[k]=localStorage.getItem(k)}return o}
 function saveAllFile(pre){
  saveCfg();const data=allData(),d=new Date();
@@ -1986,7 +2288,7 @@ function checkAll(j){
  Object.keys(j.data).filter(isAll).forEach(k=>{const v=j.data[k];if(typeof v!=="string")bad(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){bad(k)}}});
  if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних Pairs Desk");
  ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))bad(k)});
- ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3cfg"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
+ ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
  (V.pd3||[]).forEach(p=>{if(!obj(p)||typeof p.a!=="string"||typeof p.b!=="string")bad("pd3")});
  Object.values(V.pd3pos||{}).forEach(q=>{if(!obj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))bad("pd3pos")});
  Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))bad("pd3lines")});
@@ -2021,8 +2323,10 @@ $("afile").onchange=async()=>{
 };
 // Сповіщення перевіряються за реальним часом: лінії — щосекунди, дзвіночок — раз на 10 с
 let lastLineChk=0,lastSigChk=0;
+// tgMuted: на цьому пристрої сповіщення не перевіряються й не надсилаються — їх надсилає сторож (ключ pdmute лише в цьому браузері)
+let tgMuted=false;try{tgMuted=localStorage.getItem("pdmute")==="1"}catch(e){}
 function runAlerts(){
- if(passive||frozenStore)return;
+ if(passive||frozenStore||tgMuted)return;
  const n=Date.now();flushQ();
  try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}checkLineAlerts()}}catch(e){}
  try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
@@ -2034,6 +2338,1137 @@ setInterval(()=>{
 },1000);
 setInterval(retryBad,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){watchdog();runAlerts()}});
+// ---------- Термінал: свій графік (Binance ф'ючерси/спот, Bybit, DVOL з Deribit) і віджет TradingView для індексів ----------
+// pd3term: {v:1,sym,iv,g:[{n,s:[…],c}],ind:{e20…e200,s20…s200,bb,vol,rsi},col,gl:{lines,pos}}
+//  символ: "BTC"/"BTCUSDT" — спершу ф'ючерс Binance; "BINANCE:XUSDT.P" — ф'ючерс, "BINANCE:XUSDT" — спот, "BYBIT:XUSDT.P" — Bybit; інше "БІРЖА:СИМВОЛ" — віджет TradingView
+// pd3tl: малюнки {"bf:BTCUSDT":[{id,ty,t0,p0,t1,p1,tp,sl,pts,color,w,dash,txt,al,alS}]}
+//  ty: tl трендова, ray промінь, info інфо-лінія, ext продовжена, hl горизонтальна, hray горизонтальний промінь, vl вертикальна, rect, text, brush кисть, long/short позиція
+const TM_DEF={v:1,sym:"BTCUSDT",iv:"60",g:[
+ {n:"BASE",s:["DVOL","NASDAQ","QQQ","SP500","BTCUSDT","ETHUSDT","HYPEUSDT","SOLUSDT","BNBUSDT"]},
+ {n:"OPEN",s:["LIT","NEAR","UNI","VVV","PUMP"]},
+ {n:"ACTIVE WATCH",s:["ZRO","ONDO","CASHCAT","MNT","AERO","ENA"]},
+ {n:"WATCHLIST",s:["DOGE","USELESS","LINK","SUI","APT","AAVE"]}]};
+// Справжні індекси (SP:SPX, NASDAQ:IXIC) віджет не показує, тому S&P 500 і Nasdaq 100 — CFD від FOREXCOM
+const TM_IDX={NASDAQ:"FOREXCOM:NSXUSD",QQQ:"NASDAQ:QQQ",SP500:"FOREXCOM:SPXUSD"};
+const TM_DVS={DVOL:"BTC",BTCDVOL:"BTC",ETHDVOL:"ETH"};
+// Ціни індексів у списку (графік лишається віджетом TradingView): безстрокові контракти, що торгуються цілодобово, тож можуть трохи відрізнятися від самого індексу
+const TM_IXP={NASDAQ:["hl:xyz:XYZ100","Hyperliquid XYZ100 (Nasdaq 100)"],SP500:["hl:xyz:SP500","Hyperliquid SP500 (S&P 500)"],QQQ:["bf:QQQUSDT","Binance QQQUSDT ф'ючерс"]};
+let tmIx={};
+const tmEsc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TM_IV=[["15","15м"],["60","1г"],["240","4г"],["D","Д"],["W","Т"]];
+// b — інтервал Binance, y — Bybit, ms — тривалість свічки, n — скільки свічок вантажити
+const TM_TF={"15":{b:"15m",y:"15",ms:9e5,n:1500},"60":{b:"1h",y:"60",ms:36e5,n:1500},"240":{b:"4h",y:"240",ms:144e5,n:1000},"D":{b:"1d",y:"D",ms:864e5,n:4000},"W":{b:"1w",y:"W",ms:6048e5,n:800}}; // Д і Т — уся історія ринку (з 2017, якщо вона там є)
+// DVOL (Deribit): [роздільність запиту, її мс, тривалість свічки, скільки запитів]
+const TM_DV={"15":["60",6e4,9e5,3],"60":["3600",36e5,36e5,2],"240":["3600",36e5,144e5,4],"D":["1D",864e5,864e5,3],"W":["1D",864e5,6048e5,3]};
+// SMA: ті самі періоди, що й EMA, свої кольори
+const SMAS=EMAS.map(([n,c,lw])=>[n,c,lw]); // ті самі кольори, що й EMA; на графіку SMA пунктиром, щоб розрізняти
+const TM_IND0={e20:1,e35:1,e50:1,e100:1,e200:1,s20:0,s35:0,s50:0,s100:0,s200:0,bb:0,vol:1,rsi:1};
+const TM_HINT="Друкуйте — пошук символу · Колесо — масштаб · Shift — лінійка · Ctrl — магніт · Del — видалити малюнок";
+const TM_ALT={tl:"Трендова лінія",ray:"Промінь",info:"Інфо-лінія",ext:"Продовжена лінія",hl:"Горизонтальна лінія",hray:"Горизонтальний промінь"};
+function tmLoad(){
+ const d=JSON.parse(JSON.stringify(TM_DEF));d.ind={...TM_IND0};d.col="#2962ff";d.gl={lines:"tl",pos:"long"};
+ try{const o=JSON.parse(localStorage.getItem("pd3term")||"null");
+  if(o&&Array.isArray(o.g)&&o.g.every(x=>x&&typeof x.n==="string"&&Array.isArray(x.s)&&x.s.every(s=>typeof s==="string"))){
+   d.g=o.g.map(x=>({n:x.n,s:x.s,c:!!x.c}));if(typeof o.sym==="string"&&o.sym)d.sym=o.sym;if(TM_IV.some(x=>x[0]===o.iv))d.iv=o.iv;
+   if(o.ind&&typeof o.ind==="object")Object.keys(TM_IND0).forEach(k=>{if(k in o.ind)d.ind[k]=o.ind[k]?1:0});
+   if(typeof o.col==="string"&&/^#[0-9a-f]{6}$/i.test(o.col))d.col=o.col;
+   d.wide=o.wide?1:0;
+   ["ltp","pdp"].forEach(k=>{const p=o[k];if(p&&isFinite(p.x)&&isFinite(p.y))d[k]={x:+p.x,y:+p.y}});
+   ["pa","ps"].forEach(k=>{if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))d[k]=o[k]});
+   if(Array.isArray(o.ia))d.ia=o.ia.filter(a=>a&&typeof a.mid==="string"&&/^[es]\d+$/.test(a.ind)&&TM_IV.some(q=>q[0]===a.tf));
+   if(o.gl&&typeof o.gl==="object"){if(TM_GR.lines.t.some(t=>t[0]===o.gl.lines))d.gl.lines=o.gl.lines;if(TM_GR.pos.t.some(t=>t[0]===o.gl.pos))d.gl.pos=o.gl.pos}
+  }}catch(e){}
+ return d;
+}
+function tmLoadL(){try{const o=JSON.parse(localStorage.getItem("pd3tl")||"{}");if(o&&typeof o==="object"&&!Array.isArray(o)){Object.keys(o).forEach(k=>{if(!Array.isArray(o[k]))delete o[k]});return o}}catch(e){}return{}}
+// ---- Інструменти: групи (випадне меню праворуч) і окремі кнопки ----
+const TM_IC={
+ cur:'<path d="M12 3v18M3 12h18"/>',
+ tl:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
+ ray:'<path d="M5 19L21 3"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="12" r="2"/>',
+ info:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><rect x="12" y="14" width="8" height="5" rx="1"/>',
+ ext:'<path d="M2 22L22 2"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="8" r="2"/>',
+ hl:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
+ hray:'<path d="M8 12h14"/><circle cx="6" cy="12" r="2"/>',
+ vl:'<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',
+ long:'<rect x="3.5" y="3.5" width="17" height="10" rx="1.5" fill="#00e5a8" fill-opacity=".28" stroke="#00e5a8"/><rect x="3.5" y="13.5" width="17" height="7" rx="1.5" fill="#ff4d6d" fill-opacity=".28" stroke="#ff4d6d"/><path d="M12 11V6M9.5 8.5L12 6l2.5 2.5" stroke="currentColor"/>',
+ short:'<rect x="3.5" y="3.5" width="17" height="7" rx="1.5" fill="#ff4d6d" fill-opacity=".28" stroke="#ff4d6d"/><rect x="3.5" y="10.5" width="17" height="10" rx="1.5" fill="#00e5a8" fill-opacity=".28" stroke="#00e5a8"/><path d="M12 13v5M9.5 15.5L12 18l2.5-2.5" stroke="currentColor"/>',
+ rect:'<rect x="4" y="7" width="16" height="10" rx="1"/>',
+ brush:'<path d="M20.5 3.5a2.1 2.1 0 0 0-3 0L9.8 11.2l3 3 7.7-7.7a2.1 2.1 0 0 0 0-3z"/><path d="M8.3 12.8c-2 0-3.6 1.5-3.6 3.5 0 1.6-.9 2.6-2.2 3 1 1.1 2.4 1.7 3.9 1.7 2.7 0 4.9-2.1 4.9-4.7"/>',
+ af:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 15l3-7 3 7M10.2 12.5h3.6"/>',
+ wide:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+ text:'<path d="M5 6h14M12 6v13"/>',
+ ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
+ mag:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const TM_GR={
+ lines:{n:"Лінії",t:[["tl","Трендова лінія"],["hl","Горизонтальна лінія"],["hray","Горизонтальний промінь"],["vl","Вертикальна лінія"]]},
+ pos:{n:"Прогноз",t:[["long","Довга позиція"],["short","Коротка позиція"]]}};
+const TM_BAR=["cur","@lines","@pos","rect","brush","text","ruler",0,"mag","af","eye","del","~","wide"];
+const TM_TT={wide:"Широкий режим: термінал на всю ширину вікна",af:"Автофокус: ціна підлаштовується під видимі свічки (вимкніть, щоб вільно тягнути й розтягувати графік)",cur:"Курсор (Esc)",rect:"Прямокутник",brush:"Кисть",text:"Текст",ruler:"Лінійка (або Shift + клік)",mag:"Магніт: прилипати до O/H/L/C (або тримати Ctrl)",eye:"Сховати / показати малюнки",del:"Видалити всі малюнки на цьому символі"};
+const tmSvg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||18}" height="${s||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_IC[k]}</svg>`;
+let tm=tmLoad(),tmL=tmLoadL(),tmOn=false,tmFut={},tmSpot={},tmBy={},tmDv={},tmNo={},tmNoBy={},tmAt=0,tmBusy=false,tmCur="",tmShown="",tmUi=false;
+let tmK={},tmLD={},tmView={},tmG=null,tmHov=null,tmTool="cur",tmSel=null,tmDrag=null,tmDrw=null,tmMeas=null,tmMag=false,tmHide=false,tmLast={},tmTailB=false,tmAlB=false,tmScF=false,tmMsgT=0,tmFly=null,tmDnd=null,tmListPend=false,tmSD=null,tmSDat=0,tmSF="all",tmSI=0;
+const tmSave=()=>{try{lsSet("pd3term",JSON.stringify(tm))}catch(e){}};
+const tmSaveL=()=>{try{Object.keys(tmL).forEach(k=>{if(!tmL[k].length)delete tmL[k]});lsSet("pd3tl",JSON.stringify(tmL))}catch(e){}};
+const tmBase=s=>s.replace(/USDT$/,"")+"USDT";
+// Символ → ринок: ex "bf" ф'ючерс Binance, "bs" спот Binance, "by" ф'ючерс Bybit, "dv" DVOL Deribit, "tv" — лише віджет TradingView
+// ---- Hyperliquid: символ "HL:BTC", "HL:kPEPE", "HL:xyz:SP500" (xyz та інші — окремі біржі всередині Hyperliquid) ----
+let tmHl={},tmHlU={};
+const tmHlCanon=c=>{const i=c.indexOf(":");if(i>0)c=c.slice(0,i).toLowerCase()+":"+c.slice(i+1);return tmHlU[c.toUpperCase()]||c};
+const tmHlDex=c=>c.includes(":")?c.slice(0,c.indexOf(":")).toLowerCase():"";
+async function tmHlPost(b){const r=await fetch("https://api.hyperliquid.xyz/info",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+// Ціни, зміна за добу й обсяг усіх контрактів однієї біржі Hyperliquid
+async function tmHlCtx(dex){
+ const j=await tmHlPost(dex?{type:"metaAndAssetCtxs",dex}:{type:"metaAndAssetCtxs"}),out=[];
+ j[0].universe.forEach((u,i)=>{if(u.isDelisted)return;const c=j[1][i]||{},p=+(c.midPx||c.markPx);if(!p)return;tmHlU[u.name.toUpperCase()]=u.name;const v={p,c:+c.prevDayPx?(p/+c.prevDayPx-1)*100:NaN,v:+c.dayNtlVlm||0};tmHl[u.name]=v;out.push([u.name,v])});
+ return out;
+}
+function tmRes(s){
+ {const h=s.match(/^HL:(.+)$/i);if(h){const c=tmHlCanon(h[1]);return{ex:"hl",sym:c,tv:"BINANCE:"+tmBase(c.replace(/^.*:/,"").replace(/^k(?=[A-Z])/,""))+".P",t:tmHl[c],src:"Hyperliquid "+c}}}
+ if(TM_DVS[s]){const c=TM_DVS[s];return{ex:"dv",sym:c,tv:c==="BTC"?"DERIBIT:DVOL":"DERIBIT:ETHDVOL",t:tmDv[c],src:"Deribit DVOL "+c}}
+ let q=s.match(/^BINANCE:([A-Z0-9]+)(\.P)?$/);
+ if(q)return q[2]?{ex:"bf",sym:q[1],tv:s,t:tmFut[q[1]],src:"Binance "+q[1]+" ф'ючерс"}:{ex:"bs",sym:q[1],tv:s,t:tmSpot[q[1]],src:"Binance "+q[1]+" спот"};
+ q=s.match(/^BYBIT:([A-Z0-9]+)\.P$/);
+ if(q)return{ex:"by",sym:q[1],tv:s,t:tmBy[q[1]],src:"Bybit "+q[1]+" ф'ючерс"};
+ if(s.includes(":"))return{ex:"tv",tv:s};
+ if(TM_IDX[s])return{ex:"tv",tv:TM_IDX[s],t:tmIx[s],src:tmIx[s]?"ціна в списку: "+TM_IXP[s][1]:""};
+ const b=tmBase(s);
+ for(const f of[b,"1000"+b])if(tmFut[f])return{ex:"bf",sym:f,tv:"BINANCE:"+f+".P",t:tmFut[f],src:"Binance "+f+" ф'ючерс"};
+ if(tmSpot[b])return{ex:"bs",sym:b,tv:"BINANCE:"+b,t:tmSpot[b],src:"Binance "+b+" спот"};
+ if(tmBy[b])return{ex:"by",sym:b,tv:"BYBIT:"+b+".P",t:tmBy[b],src:"Bybit "+b+" ф'ючерс"};
+ if(tmAt&&tmNo[b]&&tmNoBy[b])return{ex:"tv",tv:"BINANCE:"+b+".P",src:"не знайдено на Binance і Bybit"};
+ return{ex:"bf",sym:b,tv:"BINANCE:"+b+".P",pend:!tmAt};
+}
+// Як показувати символ у списку: BINANCE:XUSDT.P → XUSDT, BINANCE:XUSDT → XUSDT спот, BYBIT:XUSDT.P → XUSDT Bybit
+const tmDisp=s=>{let q=s.match(/^HL:(.+)$/i);if(q)return q[1]+" HL";q=s.match(/^BINANCE:([A-Z0-9]+)(\.P)?$/);if(q)return q[1]+(q[2]?"":" спот");q=s.match(/^BYBIT:([A-Z0-9]+)\.P$/);return q?q[1]+" Bybit":s};
+const tmIdOf=m=>m.ex==="tv"?"tv:"+m.tv:m.ex+":"+m.sym;
+const tmMid=()=>tmIdOf(tmRes(tm.sym));
+const tmName=id=>{const i=id.indexOf(":"),ex=id.slice(0,i),s=id.slice(i+1);return ex==="dv"?(s==="BTC"?"DVOL":s+" DVOL"):s+(ex==="bf"?" (Binance ф'ючерс)":ex==="bs"?" (Binance спот)":ex==="by"?" (Bybit)":ex==="hl"?" (Hyperliquid)":"")};
+const tmFmt=p=>!isFinite(p)?"—":p>=1000?p.toLocaleString("en-US",{maximumFractionDigits:2}):p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toPrecision(4);
+const tmPf=v=>{if(v==null||!isFinite(v))return"—";const a=Math.abs(v);return a>=1000?v.toFixed(1):a>=100?v.toFixed(2):a>=1?v.toFixed(4):a>=.01?v.toFixed(5):v.toPrecision(4)};
+const tmPct=c=>isFinite(c)?`<span class="${c>0?"tmup":c<0?"tmdn":""}">${c>0?"+":""}${c.toFixed(2)}%</span>`:"";
+const TM_BELL='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg>';
+function tmMsg(t,warn){const h=$("tmhint");h.textContent=t;h.classList.toggle("tmwarn",!!warn);tmMsgT=Date.now()}
+async function tmJ(u){const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+// ---- Свічки ----
+async function tmDvol(cur,tf,since){
+ const[res,rms,bms,reqs]=TM_DV[tf];let end=Date.now(),pts=[];
+ // Хвіст беремо від початку свічки, інакше неповна свічка (4г, Т) затре повну
+ if(since){const of=tf==="W"?4*864e5:0;since=Math.floor((since-of)/bms)*bms+of}
+ for(let i=0;i<(since?1:reqs);i++){
+  const start=since||end-rms*1000;
+  const j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${cur}&start_timestamp=${Math.floor(start)}&end_timestamp=${Math.floor(end)}&resolution=${res}`);
+  const d=j&&j.result&&j.result.data;if(!Array.isArray(d)||!d.length)break;
+  pts=d.concat(pts);if(since||d.length<2)break;end=Math.min(j.result.continuation||Infinity,+d[0][0]-1);
+ }
+ const seen=new Map();pts.forEach(p=>seen.set(+p[0],p));pts=[...seen.values()].sort((a,b)=>a[0]-b[0]);
+ const off=tf==="W"?4*864e5:0,m=new Map(); // тижні з понеділка, як на Binance
+ pts.forEach(([t,o,h,l,c])=>{const b=Math.floor((t-off)/bms)*bms+off,x=m.get(b);if(!x)m.set(b,{t:b,o:+o,h:+h,l:+l,c:+c,v:0});else{x.h=Math.max(x.h,+h);x.l=Math.min(x.l,+l);x.c=+c}});
+ return[...m.values()];
+}
+async function tmFetch(m,tf,tail){
+ const T=TM_TF[tf];
+ // tail: true — 3 останні свічки; число — стільки останніх (догрузка після сну / прихованої вкладки)
+ const tn=tail?(typeof tail==="number"?Math.max(3,Math.min(T.n,Math.ceil(tail))):3):0;
+ if(m.ex==="dv")return tmDvol(m.sym,tf,tail?Date.now()-TM_DV[tf][2]*Math.max(2,tn-1):0);
+ if(m.ex==="hl"){ // до 5000 свічок одним запитом; обсяг переводимо в USD
+  const n=tail?tn:T.n,now=Date.now(),r=await tmHlPost({type:"candleSnapshot",req:{coin:m.sym,interval:{"15":"15m","60":"1h","240":"4h","D":"1d","W":"1w"}[tf],startTime:now-T.ms*(n+1),endTime:now}});
+  return(Array.isArray(r)?r:[]).map(x=>({t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:(+x.v||0)*(+x.c||0)}));
+ }
+ const need=tail?tn:T.n,cap=m.ex==="bf"?1500:1000;let out=[],end=null;
+ while(out.length<need){
+  const lim=Math.min(cap,need-out.length);let rows;
+  if(m.ex==="by"){const j=await tmJ(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${m.sym}&interval=${T.y}&limit=${lim}${end!=null?"&end="+end:""}`);rows=((j&&j.result&&j.result.list)||[]).slice().reverse()}
+  else rows=await tmJ(`${m.ex==="bf"?"https://fapi.binance.com/fapi/v1":"https://api.binance.com/api/v3"}/klines?symbol=${m.sym}&interval=${T.b}&limit=${lim}${end!=null?"&endTime="+end:""}`);
+  if(!Array.isArray(rows)||!rows.length)break;
+  out=rows.concat(out);end=+rows[0][0]-1;if(rows.length<lim)break;
+ }
+ return out.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0}));
+}
+function tmMerge(key,rows,tf){
+ const D=tmK[key];if(!D)return;const mp=new Map(D.R.map(x=>[x.t,x]));rows.forEach(x=>{if(isFinite(x.c))mp.set(x.t,x)});
+ D.R=[...mp.values()].sort((a,b)=>a.t-b.t).slice(-(Math.max(TM_TF[tf].n,D.R.length)+100)); // догружену стару історію не обрізаємо
+}
+// Кеш свічок не росте без меж: лишаємо поточний графік, графіки зі сповіщеннями й 24 останні відкриті
+function tmPrune(){
+ const keep=new Set([tmVk(),...tmIA().map(a=>a.mid+"|"+a.tf)]),ks=Object.keys(tmK).filter(k=>!keep.has(k)&&!tmLD[k]);
+ if(ks.length<=24)return;ks.sort((a,b)=>(tmK[a].u||tmK[a].at||0)-(tmK[b].u||tmK[b].at||0)).slice(0,ks.length-24).forEach(k=>delete tmK[k]);
+}
+function tmLoadK(m,tf,force){
+ const key=tmIdOf(m)+"|"+tf;if(tmLD[key]||(!force&&tmK[key]&&tmK[key].R.length))return;
+ tmLD[key]=tmFetch(m,tf).then(r=>{tmK[key]={R:r.filter(x=>isFinite(x.c)).sort((a,b)=>a.t-b.t),at:Date.now()};if(r.length)tmLast[tmIdOf(m)]=r[r.length-1].c})
+  .catch(()=>{if(!tmK[key]||!tmK[key].R.length)tmK[key]={R:[],err:1,at:Date.now()}}).finally(()=>{delete tmLD[key];tmSched()});
+}
+// Скільки свічок догрузити від останньої відомої до зараз (+2 із запасом)
+const tmMiss=(D,tf)=>Math.ceil((Date.now()-D.R[D.R.length-1].t)/TM_TF[tf].ms)+2;
+async function tmTail(){
+ if(tmTailB||!tmOn||passive||document.hidden)return;
+ const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend)return;
+ const key=tmIdOf(m)+"|"+tm.iv,D=tmK[key];if(!D)return;
+ // Не вдалося завантажити — пробуємо знову раз на 30 с
+ if(!D.R.length){if(D.err&&Date.now()-(D.at||0)>30000){delete tmK[key];tmLoadK(m,tm.iv,true)}return}
+ if(m.ex==="dv"&&Date.now()-(D.tt||0)<15000)return;
+ const miss=tmMiss(D,tm.iv);if(miss>TM_TF[tm.iv].n){tmLoadK(m,tm.iv,true);return} // пропущено забагато — перевантажуємо все
+ tmTailB=true;D.tt=Date.now();
+ try{const r=await tmFetch(m,tm.iv,miss);tmMerge(key,r,tm.iv);if(D.R.length)tmLast[tmIdOf(m)]=D.R[D.R.length-1].c;tmSched()}catch(e){}
+ finally{tmTailB=false}
+}
+// ---- Догрузка старих свічок, коли гортаєш графік уліво ----
+// Одна порція за раз, не частіше разу на секунду; «забагато запитів» (429/418/403) — пауза на хвилину, щоб не зачепити Pairs Desk і сповіщення
+let tmOldB=false,tmOldAt=0,tmOldPause=0;
+async function tmFetchOld(m,tf,before){
+ const T=TM_TF[tf],end=before-1;
+ if(m.ex==="dv"){
+  const[res,rms,bms]=TM_DV[tf],j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${m.sym}&start_timestamp=${Math.floor(end-rms*1000)}&end_timestamp=${Math.floor(end)}&resolution=${res}`);
+  const d=(j&&j.result&&j.result.data)||[],off=tf==="W"?4*864e5:0,mp=new Map();
+  d.forEach(([t,o,h,l,c])=>{if(t>end)return;const b=Math.floor((t-off)/bms)*bms+off,x=mp.get(b);if(!x)mp.set(b,{t:b,o:+o,h:+h,l:+l,c:+c,v:0});else{x.h=Math.max(x.h,+h);x.l=Math.min(x.l,+l);x.c=+c}});
+  let r=[...mp.values()].sort((a,b)=>a.t-b.t);
+  if(bms>rms&&d.length>=900)r=r.slice(1); // найстаріша склеєна свічка може бути неповною — вона прийде повною з наступною порцією
+  return{rows:r.filter(x=>x.t<before),end:d.length<2};
+ }
+ if(m.ex==="hl"){ // Hyperliquid віддає лише ~5000 останніх свічок, далі — кінець історії
+  const r=await tmHlPost({type:"candleSnapshot",req:{coin:m.sym,interval:{"15":"15m","60":"1h","240":"4h","D":"1d","W":"1w"}[tf],startTime:end-T.ms*1500,endTime:end}});
+  const rows=(Array.isArray(r)?r:[]).map(x=>({t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:(+x.v||0)*(+x.c||0)})).filter(x=>x.t<before&&isFinite(x.c));
+  return{rows,end:!rows.length};
+ }
+ const lim=m.ex==="bf"?1500:1000;let rows;
+ if(m.ex==="by"){const j=await tmJ(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${m.sym}&interval=${T.y}&limit=${lim}&end=${end}`);rows=((j&&j.result&&j.result.list)||[]).slice().reverse()}
+ else rows=await tmJ(`${m.ex==="bf"?"https://fapi.binance.com/fapi/v1":"https://api.binance.com/api/v3"}/klines?symbol=${m.sym}&interval=${T.b}&limit=${lim}&endTime=${end}`);
+ rows=(Array.isArray(rows)?rows:[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.t<before&&isFinite(x.c));
+ return{rows,end:rows.length<lim};
+}
+function tmOldChk(m,key,tf,D){
+ if(D.end||D.ol||tmOldB||passive||document.hidden||!D.R.length)return;
+ const now=Date.now();if(now<tmOldPause)return;
+ if(now-tmOldAt<1000){setTimeout(tmSched,1000-(now-tmOldAt)+30);return}
+ tmOldB=true;tmOldAt=now;D.ol=1;
+ tmFetchOld(m,tf,D.R[0].t).then(({rows,end})=>{
+  if(tmK[key]!==D)return; // графік тим часом перезавантажили
+  const add=rows.filter(x=>x.t<D.R[0].t);
+  if(add.length){
+   D.R=add.concat(D.R);
+   // Ті самі свічки лишаються на екрані: зсуваємо кінець видимого діапазону на кількість доданих
+   const v=tmView[key];if(v&&v.follow===false&&v.e!=null)v.e+=add.length;
+   if(tmDrag&&tmVk()===key&&(tmDrag.pan||tmDrag.tax))tmDrag.e0+=add.length;
+  }
+  if(end||!add.length)D.end=1;
+ }).catch(e=>{tmOldPause=Date.now()+(/HTTP (429|418|403)/.test(e&&e.message)?60000:5000)})
+ .finally(()=>{tmOldB=false;delete D.ol;tmSched()});
+}
+// ---- Видимий діапазон (як у Pairs Desk: n свічок, e — кінець, follow — за останньою свічкою) ----
+const tmVk=()=>tmMid()+"|"+tm.iv;
+const tmVobj=()=>{const k=tmVk();return tmView[k]||(tmView[k]={})};
+const TM_MAXN=5000; // найбільше видимих свічок (історія може бути 50 тис., щоб графік не гальмував)
+function tmVw(len,pw){const v=tmView[tmVk()]||{},n=Math.max(Math.min(8,len),Math.min(Math.round(v.n||pw/7),len*2,TM_MAXN)),e=clampE(v.follow===false?v.e:len+(v.pad??4),n,len);return{n,s:e-n,e}}
+function tmSetV(len,e,n){n=Math.max(Math.min(8,len),Math.min(Math.round(n),len*2,TM_MAXN));e=Math.round(clampE(e,n,len));const k=tmVk(),o=tmView[k]||{},t=e>=len?{n,follow:true,pad:e-len}:{n,follow:false,e};if(o.auto===false){t.auto=false;t.lo=o.lo;t.hi=o.hi}tmView[k]=t}
+function tmCalcA(c){const Rs=rsiS(c,14);return{E:EMAS.map(([n,col,lw])=>({n,col,lw,v:emaS(c,n)})),S:SMAS.map(([n,col,lw])=>({n,col,lw,d:1,v:smaS(c,n)})),BB:bbS(c,20,2),Rs,Rm:smaS(Rs,14)}}
+function tmCalc(D){
+ const R=D.R,len=R.length,key=len+"|"+R[len-1].c+"|"+R[0].t;if(D._k===key)return D._c;
+ const c=R.map(x=>x.c),W=1500;
+ // Змінився лише хвіст (нова ціна / 1–5 нових свічок): перераховуємо останні 1500 свічок і переписуємо кінець.
+ // Довга історія (до 50 тис. свічок) інакше перераховувалася б щоразу повністю (сотні мс кожні 2 с). Розбіжність EMA 200 від прогріву на 1500 свічках — менше 0.0001%.
+ if(D._c&&D._f===R[0].t&&len>=D._n&&len-D._n<=5&&len>W*2){
+  const st=len-W,N=tmCalcA(c.slice(st)),from=Math.max(0,D._n-2),put=(a,b)=>{for(let i=from;i<len;i++)a[i]=b[i-st]},C=D._c;
+  C.E.forEach((q,j)=>put(q.v,N.E[j].v));C.S.forEach((q,j)=>put(q.v,N.S[j].v));["u","m","l"].forEach(k=>put(C.BB[k],N.BB[k]));put(C.Rs,N.Rs);put(C.Rm,N.Rm);
+ }else D._c=tmCalcA(c);
+ D._k=key;D._f=R[0].t;D._n=len;return D._c;
+}
+const tmSched=()=>{if(tmScF)return;tmScF=true;raf(()=>{tmScF=false;tmDrawC()})};
+const tmLs=()=>tmL[tmMid()]||[];
+const tmGetL=id=>tmLs().find(l=>l.id===id);
+function tmLp(l){const g=tmG;return{x0:g.Xf(g.t2i(l.t0)),y0:g.Y(l.p0),x1:l.t1!=null?g.Xf(g.t2i(l.t1)):0,y1:l.p1!=null?g.Y(l.p1):0}}
+// Кінці променя (both=false) або продовженої лінії (both=true) на краях графіка
+function tmEdge(a,both){
+ const g=tmG,dx=a.x1-a.x0,dy=a.y1-a.y0;
+ if(Math.abs(dx)<1e-6)return{x0:a.x0,y0:both?-1e5:a.y0,x1:a.x0,y1:dy>0||both?1e5:-1e5};
+ const yAt=X=>a.y0+dy/dx*(X-a.x0);
+ if(both)return{x0:0,y0:yAt(0),x1:g.pw,y1:yAt(g.pw)};
+ const X=dx>0?g.pw:0;return{x0:a.x0,y0:a.y0,x1:X,y1:yAt(X)};
+}
+function tmPosG(l){const g=tmG;return{x0:g.Xf(g.t2i(l.t0)),x1:g.Xf(g.t2i(l.t1)),yE:g.Y(l.p0),yT:g.Y(l.tp),yS:g.Y(l.sl)}}
+const tmLvl=(l,t)=>l.ty==="hl"||l.ty==="hray"?l.p0:lineLevel(l,t);
+// Видимість малюнка на таймфреймах (l.vis — масив; немає — на всіх)
+const tmVis=l=>!l.vis||l.vis.includes(tm.iv);
+// Позиція: аргументи (рахунок, лот, ризик, плече, точність) і стиль; типові можна змінити кнопкою «Зробити типовими»
+const TM_PA={acc:1000,lot:1,risk:1,rt:"%",lev:10000,qp:"auto"},TM_PS={tc:"#00e5a8",sc:"#ff4d6d",op:18,lb:1};
+let tmTick={},tmTickBF=null;
+const tmTickGuess=p=>10**(Math.floor(Math.log10(Math.abs(p)||1))-4);
+function tmPosC(l){
+ const a={...TM_PA,...(tm.pa||{}),...(l.a||{})},lot=a.lot>0?a.lot:1,dist=Math.abs(l.p0-l.sl),rAmt=a.rt==="%"?a.acc*a.risk/100:a.risk;
+ let qty=dist>0?rAmt/(dist*lot):0;
+ if(a.lev>0&&l.p0>0)qty=Math.min(qty,a.acc*a.lev/(l.p0*lot));
+ const dec=a.qp==="auto"?(qty>=100?0:qty>=1?2:qty>=.01?4:6):Math.max(0,Math.min(8,+a.qp||0));qty=Math.floor(qty*10**dec+1e-9)/10**dec;
+ const id=tmMid(),tick=tmTick[id]||tmTickGuess(l.p0),side=l.ty==="long"?1:-1,cur=tmLast[id];
+ return{a,qty,dec,tick,profit:qty*lot*Math.abs(l.tp-l.p0),loss:qty*lot*dist,pnl:cur!=null?qty*lot*(cur-l.p0)*side:null,rr:dist?Math.abs(l.tp-l.p0)/dist:0,tpT:Math.round(Math.abs(l.tp-l.p0)/tick),slT:Math.round(dist/tick)};
+}
+async function tmTickLoad(m){
+ const id=tmIdOf(m);if(tmTick[id]||m.ex==="tv")return;
+ try{
+  if(m.ex==="dv"){tmTick[id]=.01;return}
+  if(m.ex==="bf"){if(!tmTickBF){const j=await tmJ("https://fapi.binance.com/fapi/v1/exchangeInfo");tmTickBF={};j.symbols.forEach(s=>{const f=(s.filters||[]).find(z=>z.filterType==="PRICE_FILTER");if(f)tmTickBF[s.symbol]=+f.tickSize})}tmTick[id]=tmTickBF[m.sym]}
+  else if(m.ex==="bs"){const j=await tmJ("https://api.binance.com/api/v3/exchangeInfo?symbol="+m.sym),f=j.symbols[0].filters.find(z=>z.filterType==="PRICE_FILTER");tmTick[id]=+f.tickSize}
+  else if(m.ex==="by"){const j=await tmJ("https://api.bybit.com/v5/market/instruments-info?category=linear&symbol="+m.sym);tmTick[id]=+j.result.list[0].priceFilter.tickSize}
+ }catch(e){}
+ if(!(tmTick[id]>0))delete tmTick[id];else tmSched();
+}
+const tmHex=h=>{const n=parseInt((h||"#888888").slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const tmRgba=(h,op)=>{const[r,g,b]=tmHex(h);return `rgba(${r},${g},${b},${Math.max(0,Math.min(100,op))/100})`};
+const tmDark=h=>{const[r,g,b]=tmHex(h);return `rgb(${Math.round(r*.72)},${Math.round(g*.72)},${Math.round(b*.72)})`};
+// ---- Пересувні панелі: панель малюнка (tm.ltp, у межах графіка) і вікно позиції (tm.pdp, у межах вікна) ----
+function tmPlace(el,x,y,fixed){el.style.left=x+"px";el.style.top=y+"px";el.style.transform="none";if(fixed)el.style.right="auto"}
+function tmBounds(el,fixed){if(fixed)return{w:innerWidth,h:innerHeight,l:0,t:0};const q=el.offsetParent?el.offsetParent.getBoundingClientRect():{width:innerWidth,height:innerHeight,left:0,top:0};return{w:q.width,h:q.height,l:q.left,t:q.top}}
+function tmRestore(el,key,fixed){const p=tm[key];if(!p||el.hidden)return;const B=tmBounds(el,fixed);tmPlace(el,Math.max(0,Math.min(B.w-el.offsetWidth,p.x)),Math.max(0,Math.min(B.h-el.offsetHeight,p.y)),fixed)}
+function tmDragEl(el,handle,key,fixed){
+ handle.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target.closest("button,select,input"))return;e.preventDefault();e.stopPropagation();
+  const r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+  const mv=ev=>{const B=tmBounds(el,fixed),nx=Math.max(0,Math.min(B.w-el.offsetWidth,ev.clientX-dx-B.l)),ny=Math.max(0,Math.min(B.h-el.offsetHeight,ev.clientY-dy-B.t));tmPlace(el,nx,ny,fixed);tm[key]={x:Math.round(nx),y:Math.round(ny)}};
+  const upf=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",upf);tmSave()};
+  addEventListener("pointermove",mv);addEventListener("pointerup",upf);
+ });
+}
+// Підпис позиції (стиль TradingView): mode "up" — над краєм, "down" — під краєм, "mid" — по центру лінії входу
+function tmPBox(x,lines,cx,y,mode,bg,border,pw,ph,W){
+ x.font="600 10.5px Inter,system-ui,sans-serif";
+ const lh=13,tw=Math.max(...lines.map(t=>x.measureText(t).width))+12,hh=lines.length*lh+6;
+ let by=mode==="up"?y-7-hh:mode==="down"?y+7:y-hh/2;
+ if(mode==="mid"&&W!=null&&W<tw+28)by=y-hh-9; // вузька позиція: підпис над лінією, щоб не закривав маркери
+ const bx=Math.max(2,Math.min(pw-tw-2,cx-tw/2));by=Math.max(2,Math.min(ph-hh-2,by));
+ x.beginPath();if(x.roundRect)x.roundRect(bx,by,tw,hh,3);else x.rect(bx,by,tw,hh);x.fillStyle=bg;x.fill();
+ if(border){x.strokeStyle=border;x.lineWidth=1;x.stroke()}
+ x.fillStyle="#fff";x.textAlign="center";lines.forEach((t,i)=>x.fillText(t,bx+tw/2,by+3+lh*(i+1)-3));x.textAlign="left";x.font=FONT;
+}
+// Мітка на шкалі цін: текст темний або білий залежно від яскравості кольору
+function tmTag(x,w,y,t,col,ax){
+ let lum=.8;const m=/^#([0-9a-f]{6})$/i.exec(col)||null,r=/^rgb\((\d+),(\d+),(\d+)\)$/.exec(col);
+ if(m){const[a,b,c]=tmHex(col);lum=(.299*a+.587*b+.114*c)/255}else if(r)lum=(.299*r[1]+.587*r[2]+.114*r[3])/255;
+ x.fillStyle=col;x.fillRect(w-ax+2,y-8,ax-2,16);x.fillStyle=lum>.55?"#0b0e14":"#fff";x.font="700 10.5px JetBrains Mono,monospace";x.textAlign="left";x.fillText(t,w-ax+5,y+3.5);x.font=FONT;
+}
+let tmSelM=new Set(),tmBox=null;
+// ---- Сповіщення на EMA/SMA: tm.ia=[{id,mid,sym,ind:"e50"|"s20",tf,alS}] — конкретний ринок і таймфрейм, одноразові ----
+let tmTagHit=[],tmIAB=false,tmBells=[],tmPlus=null;
+// Розсуває мітки на шкалі (не менше 17 px одна від одної) і тримає їх у межах [lo, hi]
+function tmSpread(a,lo,hi){
+ a.sort((p,q)=>p.y-q.y);for(let i=0;i<a.length;i++){if(a[i].y<lo)a[i].y=lo;if(i&&a[i].y-a[i-1].y<17)a[i].y=a[i-1].y+17}
+ for(let i=a.length-1;i>=0;i--){const mx=i===a.length-1?hi:a[i+1].y-17;if(a[i].y>mx)a[i].y=mx}
+ return a;
+}
+// Сповіщення на ціну (⊕ біля шкали): горизонтальна лінія з дзвіночком; pa — створено як сповіщення
+function tmPriceAlert(p){
+ const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend)return;const pr=tmLast[tmIdOf(m)];
+ const tk=tmTick[tmIdOf(m)];if(tk>0)p=+(Math.round(p/tk)*tk).toPrecision(12);
+ const l={id:uid(),ty:"hl",t0:Date.now(),p0:p,color:"#f5a623",w:1,dash:1,al:true,pa:1};if(pr!=null)l.alS=pr>p?1:-1;
+ tmAddL(l);tmSaveL();tmAlChanged();
+ tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення на ціну ${tmPf(p)}. Подвійний клік по дзвіночку — прибрати.`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady());
+}
+// Подвійний клік по дзвіночку прибирає сповіщення (лінію, створену через ⊕, — повністю)
+function tmBellOff(x,y){
+ // Подвійний клік по дзвіночку: сірий (очікує) — вимикає сповіщення, зелений (спрацювало) — прибирає позначку; лінія з ⊕ видаляється повністю
+ const b=tmBells.find(q=>Math.hypot(q.x-x,q.y-y)<=10);if(!b)return false;
+ if(b.ind){const mid=tmMid();tm.ia=tmIA().filter(a=>!(a.mid===mid&&a.ind===b.ind&&a.tf===tm.iv));tmSave();tmMsg(`Сповіщення ${tmIndN(b.ind)} · ${tmTfN(tm.iv)} прибрано.`)}
+ else if(b.pk){const l=tmGetL(b.id);if(!l||!l.pal)return false;delete l.pal[b.pk];tmSaveL();tmMsg(`Сповіщення «${TM_PK[b.pk]}» прибрано.`)}
+ else{const l=tmGetL(b.id);if(!l)return false;tmAlOff(tmMid(),l);tmMsg("Сповіщення прибрано.")}
+ tmAlChanged();return true;
+}
+// Прибирає сповіщення з лінії: лінію з ⊕ — повністю, з інших — лише сповіщення й позначку «спрацювало»
+function tmAlOff(mid,l){
+ if(l.pa){tmL[mid]=(tmL[mid]||[]).filter(q=>q!==l);if(tmSel===l.id)tmSel=null}
+ else{l.al=false;delete l.alS;delete l.fired;delete l.fp;delete l.fl}
+ tmSaveL();
+}
+function tmAlChanged(){tmSyncLt();tmList();tmApR();tmSched()}
+const tmIA=()=>Array.isArray(tm.ia)?tm.ia:(tm.ia=[]);
+const tmIndN=k=>(k[0]==="e"?"EMA ":"SMA ")+k.slice(1);
+const tmTfN=v=>(TM_IV.find(q=>q[0]===v)||[0,v])[1];
+const TM_INDS=[...EMAS.map(q=>"e"+q[0]),...SMAS.map(q=>"s"+q[0])];
+const TM_BG="#8b96a8",TM_BF="#00e5a8",TM_PK={tp:"Ціль",p0:"Вхід",sl:"Стоп"}; // дзвіночок: сірий — очікує, зелений — спрацювало
+function tmIAAdd(ind,tf){
+ const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend){tmMsg("Сповіщення на EMA/SMA працюють лише на своєму графіку (крипта, DVOL).",true);return}
+ const mid=tmIdOf(m),ex=tmIA().find(a=>a.mid===mid&&a.ind===ind&&a.tf===tf);
+ if(ex&&!ex.fired){tmMsg(`Сповіщення ${tmDisp(tm.sym)} · ${tmIndN(ind)} · ${tmTfN(tf)} уже є.`);return}
+ if(ex){delete ex.fired;delete ex.fp;delete ex.fl;delete ex.alS}else tmIA().push({id:uid(),mid,sym:tm.sym,ind,tf});
+ tmSave();tmAlChanged();
+ tmMsg(`🔔 ${tmDisp(tm.sym)} · ${tmIndN(ind)} · ${tmTfN(tf)}: спрацює один раз, коли ціна перетне лінію.`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady());
+ tmCheckIA();
+}
+// Усі сповіщення термінала: лінії (зокрема ⊕) і EMA/SMA, по всіх токенах
+function tmAllAl(){
+ const out=[];
+ Object.keys(tmL).forEach(mid=>{if(mid.startsWith("tv:"))return;(tmL[mid]||[]).forEach(l=>{if(TM_ALT[l.ty]&&(l.al||l.fired))out.push({k:"l",mid,l,f:l.fired||0});if(l.pal)["tp","p0","sl"].forEach(pk=>{const s=l.pal[pk];if(s&&(s.al||s.fired))out.push({k:"p",mid,l,pk,s,f:s.fired||0})})})});
+ tmIA().forEach(a=>out.push({k:"i",mid:a.mid,a,f:a.fired||0}));
+ return out;
+}
+// Символ для переходу: спершу той, що є в списках, інакше з ідентифікатора ринку
+function tmSymOf(mid,pref){
+ if(pref&&tmIdOf(tmRes(pref))===mid)return pref;
+ for(const g of tm.g)for(const s of g.s)if(tmIdOf(tmRes(s))===mid)return s;
+ if(pref)return pref;
+ const c=mid.indexOf(":"),ex=mid.slice(0,c),s=mid.slice(c+1);
+ return ex==="hl"?"HL:"+s:ex==="bs"?"BINANCE:"+s:ex==="by"?"BYBIT:"+s+".P":ex==="dv"?(s==="BTC"?"DVOL":s+"DVOL"):s;
+}
+const tmWhen=t=>{const d=new Date(t),n=new Date();return d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})+(d.toDateString()===n.toDateString()?"":" "+p2(d.getDate())+"."+p2(d.getMonth()+1))};
+function tmApCnt(){
+ const A=tmAllAl(),f=A.filter(o=>o.f).length;
+ $("tmab").innerHTML=`Сповіщення${A.length?" ("+A.length+")":""}${f?`<span class="tmabf" title="Спрацювали">✓ ${f}</span>`:""} ▾`;
+}
+function tmApR(){
+ const P=$("tmap");if(!P)return;tmApCnt();
+ const A=tmAllAl().sort((a,b)=>(b.f-a.f)||a.mid.localeCompare(b.mid)),cur=tmMid();
+ const bell=`<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg>`;
+ const row=o=>{
+  const sym=tmSymOf(o.mid,o.k==="i"?o.a.sym:null),ic=o.f?'<span class="tmaic" title="Спрацювало">✓</span>':`<span class="tmaic" title="Очікує">${bell}</span>`;
+  let d,sel="";
+  if(o.k==="l"){const l=o.l;d=l.pa?"Ціна "+tmPf(l.p0):TM_ALT[l.ty]+(l.ty==="hl"||l.ty==="hray"?" "+tmPf(l.p0):"")}
+  else if(o.k==="p")d=`${o.l.ty==="long"?"Лонг":"Шорт"}: ${TM_PK[o.pk].toLowerCase()} ${tmPf(o.l[o.pk])}`;
+  else{const a=o.a;d=tmIndN(a.ind)+" · "+tmTfN(a.tf);sel=`<select data-iat="${a.id}" aria-label="Таймфрейм">${TM_IV.map(([v,n])=>`<option value="${v}"${v===a.tf?" selected":""}>${n}</option>`).join("")}</select>`}
+  if(o.f){const x=o.k==="l"?o.l:o.k==="p"?o.s:o.a;d+=` · спрацювало ${tmWhen(o.f)}${x.fp!=null?", ціна "+tmPf(x.fp):""}`}
+  const key=o.k==="l"?`l|${o.mid}|${o.l.id}`:o.k==="p"?`p|${o.mid}|${o.l.id}|${o.pk}`:`i|${o.a.id}`;
+  return `<div class="tmai2${o.f?" f":""}" data-ago="${tmEsc(key)}" data-sym="${tmEsc(sym)}" data-tf="${o.k==="i"?o.a.tf:""}" title="Відкрити графік ${tmEsc(tmDisp(sym))}">${ic}<span><b>${tmEsc(tmDisp(sym))}</b>${o.mid===cur?" · цей графік":""}<small>${tmEsc(d)}</small></span>${sel||"<span></span>"}<button type="button" class="tmadd" data-adel="${tmEsc(key)}" title="Видалити сповіщення" aria-label="Видалити">×</button></div>`;
+ };
+ P.innerHTML=`<div class="tmah">Нове на EMA/SMA для ${tmEsc(tmDisp(tm.sym))}</div><div class="tmaf"><select id="tmai" aria-label="Індикатор">${TM_INDS.map(k=>`<option value="${k}">${tmIndN(k)}</option>`).join("")}</select><select id="tmatf" aria-label="Таймфрейм">${TM_IV.map(([v,n])=>`<option value="${v}"${v===tm.iv?" selected":""}>${n}</option>`).join("")}</select><button type="button" class="go" id="tmaadd">Додати</button></div>`+
+  `<p>Ще: ⊕ біля шкали — сповіщення на ціну; подвійний клік по ціні EMA/SMA на шкалі; дзвіночок на лінії. Сірий дзвіночок — очікує, зелений ✓ — спрацювало. Клік по рядку — відкрити графік.</p>`+
+  (A.length?`<div class="tmah">Усі сповіщення (${A.length})</div><div class="tmal">${A.map(row).join("")}</div>`:"<p>Сповіщень поки немає.</p>");
+}
+async function tmCheckIA(){
+ if(tmIAB||passive||frozenStore)return;const A=tmIA().filter(a=>!a.fired);if(!A.length)return;tmIAB=true;
+ try{
+  let ch=false;
+  for(const key of[...new Set(A.map(a=>a.mid+"|"+a.tf))]){
+   const k=key.lastIndexOf("|"),mid=key.slice(0,k),tf=key.slice(k+1),c=mid.indexOf(":"),m={ex:mid.slice(0,c),sym:mid.slice(c+1)};
+   if(!["bf","bs","by","dv","hl"].includes(m.ex)||!TM_TF[tf])continue;
+   try{
+    const D=tmK[key];
+    if(!D||!D.R.length){if(tmLD[key])continue;const r=await tmFetch(m,tf);if(!tmK[key]||!tmK[key].R.length)tmK[key]={R:r.filter(x=>isFinite(x.c)).sort((a,b)=>a.t-b.t),at:Date.now()}}
+    else{const ms=tmMiss(D,tf);if(ms>TM_TF[tf].n){tmLoadK(m,tf,true);continue}tmMerge(key,await tmFetch(m,tf,ms),tf)} // свіжі останні свічки — інакше не перевіряємо
+   }catch(e){continue}
+   const D=tmK[key];if(!D||D.R.length<2)continue;
+   const C=tmCalc(D),L=D.R.length-1,pr=D.R[L].c;tmLast[mid]=pr;
+   A.filter(a=>a.mid===mid&&a.tf===tf).forEach(a=>{
+    const q=(a.ind[0]==="e"?C.E:C.S).find(z=>z.n===+a.ind.slice(1)),lv=q&&q.v[L];if(lv==null)return;
+    const b=a.alS,d=crossed(a,lv,pr);if(a.alS!==b)ch=true;
+    if(d){a.fired=Date.now();a.fp=pr;a.fl=lv;delete a.alS;ch=true;const nm=tmName(mid),lab=`${tmIndN(a.ind)} (${tmTfN(tf)})`;
+     tmSend(`ia|${mid}|${a.ind}|${tf}|${a.id}`,`🔔 ${nm} · термінал\n${lab} ${tmPf(lv)}: ціна ${tmPf(pr)} ${d>0?"піднялась вище":"опустилась нижче"} лінії`,`${nm} · ${lab}`)}
+   });
+  }
+  if(ch){tmSave();tmApCnt();if(tmOn){tmList();tmSched();if(!$("tmap").hidden)tmApR()}}
+ }finally{tmIAB=false}
+}
+// ---- Малювання графіка ----
+function tmDrawC(){
+ const cv=$("tmcv");if(!tmOn||!cv||!cv.clientWidth)return;
+ const m=tmRes(tm.sym);if(m.ex==="tv")return;
+ const D=tmK[tmIdOf(m)+"|"+tm.iv],msg=$("tmmsg");
+ const{x,w,h}=cv2(cv);x.clearRect(0,0,w,h);
+ if(!D||!D.R.length){tmG=null;msg.textContent=m.pend||!D||tmLD[tmIdOf(m)+"|"+tm.iv]?"Завантаження…":"Немає даних для цього символу й таймфрейма";return}
+ msg.textContent="";
+ const I=tm.ind,C=tmCalc(D),R=D.R,len=R.length,Lb=len-1,ax=VAXW,pw=w-ax,rh=I.rsi?Math.max(60,Math.round(h*.17)):0,gap=I.rsi?8:0,ph=h-AH-gap-rh;
+ const{n:N,s,e}=tmVw(len,pw),bw=pw/N,s0=Math.max(0,s),e0=Math.min(len,e),Xa=i=>(i-s+.5)*bw;
+ if(s<N*.5)tmOldChk(m,tmIdOf(m)+"|"+tm.iv,tm.iv,D); // до лівого краю менше пів екрана — догружаємо старіші свічки
+ const up="#00e5a8",dn="#ff4d6d",muted="#6e7f99",line="#1b2332",txt="#e6edf7",TX=css("--text"),eCol=c=>c==="text"?TX:c;
+ const iv=len>1?R[Lb].t-R[Lb-1].t:TM_TF[tm.iv].ms,tAt=i=>i<0?R[0].t+i*iv:i>=len?R[Lb].t+(i-Lb)*iv:R[i].t;
+ const Es=C.E.filter(q=>I["e"+q.n]),Ss=C.S.filter(q=>I["s"+q.n]);
+ let lo=Infinity,hi=-Infinity;
+ for(let i=s0;i<e0;i++){lo=Math.min(lo,R[i].l);hi=Math.max(hi,R[i].h);if(I.bb&&C.BB.u[i]!=null){lo=Math.min(lo,C.BB.l[i]);hi=Math.max(hi,C.BB.u[i])}}
+ if(!isFinite(lo)){lo=R[Lb].l;hi=R[Lb].h}
+ const pd=(hi-lo)*.06||Math.abs(hi)*.01||1e-9;lo-=pd;hi+=pd;
+ const vv=tmView[tmVk()];if(vv&&vv.auto===false&&vv.lo!=null&&vv.hi>vv.lo){lo=vv.lo;hi=vv.hi}
+ const Y=v=>ph-(v-lo)/(hi-lo)*ph,pv=y=>lo+(ph-y)/ph*(hi-lo),i2t=f=>{const i=Math.floor(f);return tAt(i)+(f-i)*iv};
+ const t2i=t=>{if(t>=R[Lb].t)return Lb+(t-R[Lb].t)/iv;if(t<=R[0].t)return(t-R[0].t)/iv;let a=0,b=Lb;while(b-a>1){const q=(a+b)>>1;if(R[q].t<=t)a=q;else b=q}return a+(t-R[a].t)/(R[b].t-R[a].t)};
+ tmG={s,bw,lo,hi,ph,pw,len,iv,Y,pv,i2t,t2i,Xf:f=>(f-s+.5)*bw,snap:(xx,yy)=>{const i=Math.max(0,Math.min(Lb,Math.floor(xx/bw)+s)),c=R[i];let best=c.c,bd=1e9;[c.o,c.h,c.l,c.c].forEach(v=>{const dd=Math.abs(Y(v)-yy);if(dd<bd){bd=dd;best=v}});return{f:i,p:best}}};
+ const hv=tmHov&&tmHov.x>=0&&tmHov.x<=pw&&tmHov.y>=0&&tmHov.y<=h?tmHov:null,hi_=hv?Math.max(0,Math.min(Lb,Math.floor(hv.x/bw)+s)):Lb;
+ // Сітка й шкала цін
+ x.strokeStyle=line;x.fillStyle=muted;x.lineWidth=1;x.textAlign="left";
+ for(let t=0;t<=7;t++){const v=lo+(hi-lo)*t/7,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();if(y>10&&y<ph-4)x.fillText(tmPf(v),pw+6,y+4)}
+ x.beginPath();x.moveTo(pw+.5,0);x.lineTo(pw+.5,h);x.stroke();x.beginPath();x.moveTo(0,ph+.5);x.lineTo(pw,ph+.5);x.stroke();
+ x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
+ if(I.vol){let vm=0;for(let i=s0;i<e0;i++)vm=Math.max(vm,R[i].v||0);if(vm>0)for(let i=s0;i<e0;i++){const r=R[i],vh=(r.v||0)/vm*ph*.18;x.fillStyle=r.c>=r.o?"rgba(0,229,168,.22)":"rgba(255,77,109,.22)";x.fillRect(Xa(i)-bw*.36,ph-vh,bw*.72,vh)}}
+ if(I.bb){const B=C.BB,ix=[];for(let i=s0;i<e0;i++)if(B.u[i]!=null)ix.push(i);
+  if(ix.length){x.beginPath();ix.forEach((i,j)=>j?x.lineTo(Xa(i),Y(B.u[i])):x.moveTo(Xa(i),Y(B.u[i])));[...ix].reverse().forEach(i=>x.lineTo(Xa(i),Y(B.l[i])));x.closePath();x.fillStyle="rgba(79,125,243,.07)";x.fill();
+   [[B.u,"#ff4d6d"],[B.m,"#4f7df3"],[B.l,"#00e5a8"]].forEach(([a,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=1.1;ix.forEach((i,j)=>j?x.lineTo(Xa(i),Y(a[i])):x.moveTo(Xa(i),Y(a[i])));x.stroke()})}}
+ [...Ss,...Es].forEach(q=>{x.beginPath();x.strokeStyle=eCol(q.col);x.lineWidth=q.lw;x.setLineDash(q.d?[6,4]:[]);let st=false;for(let i=s0;i<e0;i++){const v=q.v[i];if(v==null)continue;st?x.lineTo(Xa(i),Y(v)):x.moveTo(Xa(i),Y(v));st=true}x.stroke();x.setLineDash([])});
+ x.lineWidth=1;
+ for(let i=s0;i<e0;i++){const r=R[i],col=r.c>=r.o?up:dn;x.strokeStyle=x.fillStyle=col;x.beginPath();x.moveTo(Xa(i),Y(r.h));x.lineTo(Xa(i),Y(r.l));x.stroke();x.fillRect(Xa(i)-bw*.36,Y(Math.max(r.o,r.c)),bw*.72,Math.max(1.2,Math.abs(Y(r.o)-Y(r.c))))}
+ const Lr=R[Lb],ly=Y(Lr.c),lc=Lr.c>=Lr.o?up:dn;
+ if(ly>=0&&ly<=ph){x.strokeStyle=lc;x.setLineDash([2,3]);x.beginPath();x.moveTo(0,ly);x.lineTo(pw,ly);x.stroke();x.setLineDash([])}
+ if(s<0&&(D.ol||D.end)){x.fillStyle=muted;x.fillText(D.ol?"Завантаження історії…":"Початок історії на цій біржі",8,ph-8)}
+ x.restore();
+ // Малюнки
+ tmBells=[];tmPlus=null;
+ const tags=[],box=(t1,t3,cx,cy,col)=>{x.font="600 11px 'JetBrains Mono',monospace";const tw=Math.max(x.measureText(t1).width,t3?x.measureText(t3).width:0)+16,hh=t3?36:20,bx=Math.max(2,Math.min(pw-tw-2,cx-tw/2)),by=Math.max(2,Math.min(ph-hh-2,cy));x.fillStyle=col;x.fillRect(bx,by,tw,hh);x.fillStyle="#fff";x.textAlign="center";x.fillText(t1,bx+tw/2,by+14);if(t3)x.fillText(t3,bx+tw/2,by+30);x.textAlign="left";x.font=FONT};
+ if(!tmHide){
+  x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
+  tmLs().filter(tmVis).forEach(l=>{
+   const sel=tmSel===l.id||tmSelM.has(l.id),ds=l.dash===1?[8,6]:l.dash===2?[2,5]:[];x.strokeStyle=l.color;x.fillStyle=l.color;x.lineWidth=l.w||1;x.setLineDash(ds);
+   let hd=[];
+   if(l.ty==="long"||l.ty==="short"){
+    const q=tmPosG(l),L=Math.min(q.x0,q.x1),W=Math.abs(q.x1-q.x0),P=tmPosC(l),S={...TM_PS,...(l.st||{})},lg=l.ty==="long",nf=v=>v==null?"—":v.toFixed(2);
+    x.setLineDash([]);x.fillStyle=tmRgba(S.tc,S.op);x.fillRect(L,Math.min(q.yE,q.yT),W,Math.abs(q.yT-q.yE));x.fillStyle=tmRgba(S.sc,S.op);x.fillRect(L,Math.min(q.yE,q.yS),W,Math.abs(q.yS-q.yE));
+    x.strokeStyle="#9aa6b8";x.lineWidth=1;x.beginPath();x.moveTo(L,q.yE);x.lineTo(L+W,q.yE);x.stroke();
+    // Підписи видно лише під курсором (із запасом 34 px над і під позицією, щоб не зникали при наведенні на сам підпис), під час перетягування й у вікні налаштувань
+    const pT=Math.min(q.yT,q.yS,q.yE)-34,pB=Math.max(q.yT,q.yS,q.yE)+34,pHov=hv&&hv.x>=L-6&&hv.x<=L+W+6&&hv.y>=pT&&hv.y<=pB;
+    const pAct=pHov||tmPdL===l||(tmDrag&&(tmDrag.id===l.id||(tmDrag.multi&&tmDrag.multi.some(z=>z[0]===l.id))));
+    if(S.lb&&pAct){
+     // Підписи як у TradingView: ціль — над/під своїм краєм, стоп — так само, середній — на лінії входу (не під маркерами)
+     const dT=Math.abs(l.tp-l.p0),dS=Math.abs(l.p0-l.sl),cx=L+W/2,cT=tmDark(S.tc),cS=tmDark(S.sc);
+     tmPBox(x,[`Ціль: ${tmPf(dT)} (${(dT/l.p0*100).toFixed(3)}%) ${P.tpT}, Прибуток: ${nf(P.profit)}`],cx,q.yT,q.yT<=q.yE?"up":"down",cT,null,pw,ph);
+     tmPBox(x,[`Стоп: ${tmPf(dS)} (${(dS/l.p0*100).toFixed(3)}%) ${P.slT}, Збиток: ${nf(P.loss)}`],cx,q.yS,q.yS>q.yE?"down":"up",cS,null,pw,ph);
+     tmPBox(x,[`Відкр. поз. П/З: ${nf(P.pnl)}, К-сть: ${P.qty.toFixed(P.dec)}`,`Ризик/прибуток: ${P.rr.toFixed(2)}`],cx,q.yE,"mid",P.pnl==null||P.pnl>=0?cT:cS,"rgba(255,255,255,.85)",pw,ph,W);
+    }
+    if(l.pal)["tp","p0","sl"].forEach(k=>{const s=l.pal[k];if(!s||!(s.al||s.fired))return;const by=k==="tp"?q.yT:k==="sl"?q.yS:q.yE,bx=Math.max(L,q.x1)-12;bellIc(x,bx,by-9,s.fired?TM_BF:TM_BG);tmBells.push({x:bx,y:by-9,id:l.id,pk:k})});
+    if(sel){hd=[[q.x0,q.yT],[q.x0,q.yS],[q.x1,q.yE],[q.x0,q.yE]];tags.push({y:q.yT,v:l.tp,c:tmDark(S.tc)},{y:q.yS,v:l.sl,c:tmDark(S.sc)},{y:q.yE,v:l.p0,c:"#9aa6b8"})}
+   }else if(l.ty==="brush"){
+    const P=(l.pts||[]).map(([t,p])=>[tmG.Xf(t2i(t)),Y(p)]);x.lineJoin=x.lineCap="round";x.beginPath();P.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.stroke();x.lineJoin=x.lineCap="butt";
+    if(sel&&P.length){x.setLineDash([3,3]);x.lineWidth=1;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);x.strokeRect(Math.min(...xs)-4,Math.min(...ys)-4,Math.max(...xs)-Math.min(...xs)+8,Math.max(...ys)-Math.min(...ys)+8)}
+   }else{
+    const a=tmLp(l);
+    if(l.ty==="hl"||l.ty==="hray"){const x0=l.ty==="hl"?0:a.x0;x.beginPath();x.moveTo(x0,a.y0);x.lineTo(pw,a.y0);x.stroke();tags.push({y:a.y0,v:l.p0,c:l.color});if(l.al||l.fired){bellIc(x,pw-12,a.y0-9,l.fired?TM_BF:TM_BG);tmBells.push({x:pw-12,y:a.y0-9,id:l.id})}if(sel)hd=[[l.ty==="hl"?pw/2:a.x0,a.y0]]}
+    else if(l.ty==="vl"){x.beginPath();x.moveTo(a.x0,0);x.lineTo(a.x0,ph);x.stroke();if(sel)hd=[[a.x0,ph/2]]}
+    else if(l.ty==="rect"){const L=Math.min(a.x0,a.x1),T=Math.min(a.y0,a.y1);x.globalAlpha=.12;x.fillRect(L,T,Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0));x.globalAlpha=1;x.strokeRect(L,T,Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0));if(sel)hd=[[a.x0,a.y0],[a.x1,a.y1]]}
+    else if(l.ty==="text"){x.setLineDash([]);x.font="600 13px Inter,system-ui,sans-serif";x.fillText(l.txt||"",a.x0,a.y0);l.tw=x.measureText(l.txt||"").width;x.font=FONT;if(sel)x.strokeRect(a.x0-3,a.y0-15,l.tw+6,20)}
+    else{
+     // ray/info/ext — інструменти прибрано з панелі, але старі малюнки показуються
+     const q=l.ty==="ray"?tmEdge(a,false):l.ty==="ext"?tmEdge(a,true):a;
+     x.beginPath();x.moveTo(q.x0,q.y0);x.lineTo(q.x1,q.y1);x.stroke();x.setLineDash([]);
+     if(l.ty==="info"){const dl=l.p1-l.p0,pc=l.p0?dl/Math.abs(l.p0)*100:0,bars=Math.round(Math.abs(t2i(l.t1)-t2i(l.t0)));
+      box(`${dl>=0?"+":""}${tmPf(dl)} (${pc>=0?"+":""}${pc.toFixed(2)}%)`,`${bars} ${pl(bars)}, ${fdur(Math.abs(l.t1-l.t0))}`,a.x1,a.y1+8,dl>=0?"#2f5bd3":"#c23a55")}
+     if(l.al||l.fired){const bx=Math.min(pw-12,Math.max(12,a.x1));bellIc(x,bx,a.y1-11,l.fired?TM_BF:TM_BG);tmBells.push({x:bx,y:a.y1-11,id:l.id})}
+     if(sel)hd=[[a.x0,a.y0],[a.x1,a.y1]];
+    }
+   }
+   x.setLineDash([]);
+   const sq=l.ty==="long"||l.ty==="short";
+   hd.forEach(([px,py])=>{x.beginPath();if(sq)x.rect(Math.round(px)-4.5,Math.round(py)-4.5,9,9);else x.arc(px,py,5,0,6.2832);x.fillStyle=css("--card");x.fill();x.strokeStyle=sq?"#2962ff":l.color;x.lineWidth=sq?1.5:2;x.stroke()});
+  });
+  x.restore();
+ }
+ // Рамка виділення (Ctrl + перетягування курсором)
+ if(tmBox){const bx=Math.min(tmBox.x0,tmBox.x1),by=Math.min(tmBox.y0,tmBox.y1);x.fillStyle="rgba(79,125,243,.12)";x.fillRect(bx,by,Math.abs(tmBox.x1-tmBox.x0),Math.abs(tmBox.y1-tmBox.y0));x.strokeStyle="#4f7df3";x.lineWidth=1;x.setLineDash([4,3]);x.strokeRect(bx+.5,by+.5,Math.abs(tmBox.x1-tmBox.x0),Math.abs(tmBox.y1-tmBox.y0));x.setLineDash([])}
+ // Мітки цін праворуч: середні (їхнім кольором), остання ціна, горизонтальні лінії
+ // Подвійний клік по мітці EMA/SMA ставить сповіщення; дзвіночок біля мітки — сповіщення є на цьому таймфреймі
+ const mid=tmIdOf(m);
+ [...Ss.map(q=>["s",q]),...Es.map(q=>["e",q])].forEach(([k,q])=>{const v=q.v[Lb];if(v!=null)tags.push({y:Y(v),v,c:eCol(q.col),ind:k+q.n,al:(tmIA().filter(a=>a.mid===mid&&a.ind===k+q.n&&a.tf===tm.iv).sort((p,r)=>!!r.fired-!!p.fired)[0]||null)})});
+ if(ly>=0&&ly<=ph)tags.push({y:ly,v:Lr.c,c:lc,last:1});
+ tmTagHit=[];
+ tmSpread(tags.filter(t=>t.y>=0&&t.y<=ph),8,ph-8).forEach(t=>{tmTag(x,w,t.y,tmPf(t.v),t.c,ax);if(t.ind){tmTagHit.push({y:t.y,ind:t.ind});if(t.al){bellIc(x,pw-9,t.y-1,t.al.fired?TM_BF:TM_BG);tmBells.push({x:pw-9,y:t.y-1,ind:t.ind})}}});
+ {const b=document.querySelector('#tmtools [data-tt="af"]');if(b)b.classList.toggle("on",!(vv&&vv.auto===false))}
+ // Час
+ x.fillStyle=muted;x.textAlign="center";
+ const step=Math.max(1,Math.ceil(100/bw)),full=tm.iv==="15"||tm.iv==="60"||tm.iv==="240";
+ for(let i=Math.ceil(s/step)*step;i<e;i+=step){const cx=Xa(i);if(cx>20&&cx<pw-20)x.fillText(fd(tAt(i),full),cx,ph+15)}
+ x.textAlign="left";
+ // RSI
+ let rp=null;
+ if(I.rsi){
+  const tp=ph+AH+gap,hh=rh,Yp=v=>tp+hh-v/100*hh;rp={tp,hh};
+  x.fillStyle="rgba(167,139,250,.04)";x.fillRect(0,tp,pw,hh);x.strokeStyle=line;x.strokeRect(.5,tp+.5,pw-1,hh-1);
+  x.setLineDash([4,4]);[[30,"#00e5a8"],[50,line],[70,"#ff4d6d"]].forEach(([v,c])=>{x.strokeStyle=c;x.beginPath();x.moveTo(0,Yp(v));x.lineTo(pw,Yp(v));x.stroke();x.fillStyle=muted;x.fillText(String(v),pw+6,Yp(v)+4)});x.setLineDash([]);
+  x.save();x.beginPath();x.rect(0,tp,pw,hh);x.clip();
+  [[C.Rs,"#a78bfa"],[C.Rm,"#f5a623"]].forEach(([a,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=1.4;let st=false;for(let i=s0;i<e0;i++){const v=a[i];if(v==null)continue;st?x.lineTo(Xa(i),Yp(v)):x.moveTo(Xa(i),Yp(v));st=true}x.stroke()});
+  x.restore();
+  tmSpread([[C.Rs,"#a78bfa"],[C.Rm,"#f5a623"]].map(([a,c])=>({v:a[Lb],c})).filter(t=>t.v!=null).map(t=>({...t,y:Yp(t.v)})),tp+8,tp+hh-8).forEach(t=>tmTag(x,w,t.y,t.v.toFixed(2),t.c,ax));
+  segs(x,6,tp+13,[["RSI 14   ",muted],[f2(C.Rs[hi_]),"#a78bfa"],["   ",muted],[f2(C.Rm[hi_]),"#f5a623"]]);
+ }
+ // Заголовок: OHLC свічки під курсором, значення середніх
+ const c0=R[hi_],cl=c0.c>=c0.o?up:dn,chp=(c0.c/c0.o-1)*100,lab=(TM_IV.find(q=>q[0]===tm.iv)||[0,""])[1];
+ segs(x,8,15,[[tmDisp(tm.sym),txt,BOLD],[` · ${lab} · ${m.src||""}`,muted],["   O ",muted],[tmPf(c0.o),cl],["  H ",muted],[tmPf(c0.h),cl],["  L ",muted],[tmPf(c0.l),cl],["  C ",muted],[tmPf(c0.c),cl],[`  ${chp>=0?"+":""}${chp.toFixed(2)}%`,cl]]);
+ let ly2=31;
+ const l2=Es.flatMap(q=>[[`EMA ${q.n} `,muted],[q.v[hi_]==null?"—   ":tmPf(q.v[hi_])+"   ",eCol(q.col)]]);
+ if(I.bb)l2.push(["BB ",muted],[tmPf(C.BB.m[hi_]),"#4f7df3"],[" ",muted],[tmPf(C.BB.u[hi_]),"#ff4d6d"],[" ",muted],[tmPf(C.BB.l[hi_]),"#00e5a8"]);
+ if(l2.length){segs(x,8,ly2,l2);ly2+=16}
+ const l3=Ss.flatMap(q=>[[`SMA ${q.n} `,muted],[q.v[hi_]==null?"—   ":tmPf(q.v[hi_])+"   ",eCol(q.col)]]);
+ if(l3.length)segs(x,8,ly2,l3);
+ // Хрестик
+ if(hv){
+  const ci=Math.floor(hv.x/bw)+s,cx=Xa(ci);x.setLineDash([4,4]);x.strokeStyle="#475569";x.lineWidth=1;x.beginPath();x.moveTo(cx,0);x.lineTo(cx,h);x.stroke();
+  const sn=hv.snap&&hv.y<=ph?tmG.snap(hv.x,hv.y):null,hy=sn?Y(sn.p):hv.y;let t2=null;
+  if(hv.y<=ph)t2=tmPf(sn?sn.p:pv(hv.y));else if(rp&&hv.y>=rp.tp&&hv.y<=rp.tp+rp.hh)t2=f2((rp.tp+rp.hh-hv.y)/rp.hh*100);
+  if(t2!=null){x.beginPath();x.moveTo(0,hy);x.lineTo(pw,hy);x.stroke();x.setLineDash([]);x.fillStyle="#2d3a52";x.fillRect(w-ax+2,hy-8,ax-2,16);x.fillStyle="#fff";x.fillText(t2,w-ax+5,hy+3.5);
+   if(sn){x.beginPath();x.arc(cx,hy,4,0,6.2832);x.fillStyle="#fff";x.fill()}
+   // ⊕ біля шкали — сповіщення на цю ціну
+   if(hv.y<=ph&&tmTool==="cur"&&!tmDrag&&!tmDrw&&!tmBox&&!tmBells.some(q=>Math.hypot(q.x-(pw-12),q.y-hy)<=14)){const px=pw-12,on=Math.hypot(hv.x-px,hv.y-hy)<=10;tmPlus={x:px,y:hy,p:sn?sn.p:pv(hv.y)};
+    x.beginPath();x.arc(px,hy,8,0,6.2832);x.fillStyle=on?"#4f7df3":"#2d3a52";x.fill();x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();x.moveTo(px-4,hy);x.lineTo(px+4,hy);x.moveTo(px,hy-4);x.lineTo(px,hy+4);x.stroke();x.lineWidth=1}}
+  x.setLineDash([]);const tx=fd(tAt(ci),true);x.font="600 10.5px 'JetBrains Mono',monospace";
+  const tw=x.measureText(tx).width+12,bx=Math.max(0,Math.min(pw-tw,cx-tw/2));x.fillStyle="#2d3a52";x.fillRect(bx,ph+2,tw,17);x.fillStyle="#fff";x.textAlign="center";x.fillText(tx,bx+tw/2,ph+14);x.textAlign="left";x.font=FONT;
+ }
+ // Лінійка
+ if(tmMeas){
+  const q=tmMeas,xa=Xa(t2i(q.t0)),xb=Xa(t2i(q.t1)),cy=v=>Math.max(0,Math.min(ph,v)),yA=cy(Y(q.p0)),yB=cy(Y(q.p1)),dl=q.p1-q.p0,upv=dl>=0,col=upv?"#4f7df3":"#ff4d6d";
+  x.fillStyle=upv?"rgba(79,125,243,.18)":"rgba(255,77,109,.18)";x.fillRect(Math.min(xa,xb),Math.min(yA,yB),Math.abs(xb-xa),Math.abs(yB-yA));
+  const xm=(xa+xb)/2,ym=(yA+yB)/2;arrow(x,xm,yA,xm,yB,col);arrow(x,xa,ym,xb,ym,col);
+  const bars=Math.round(Math.abs(t2i(q.t1)-t2i(q.t0))),pc=q.p0?Math.abs(dl)/Math.abs(q.p0)*100:0,sg=upv?"+":"-";
+  box(`${sg}${tmPf(Math.abs(dl))} (${sg}${pc.toFixed(2)}%)`,`${bars} ${pl(bars)}, ${fdur(Math.abs(q.t1-q.t0))}`,xm,upv?Math.min(yA,yB)-44:Math.max(yA,yB)+6,col);
+ }
+}
+// ---- Панель інструментів ----
+const tmTipOf=k=>TM_TT[k]||(TM_GR.lines.t.concat(TM_GR.pos.t).find(t=>t[0]===k)||[0,k])[1];
+function tmTools(){
+ $("tmtools").innerHTML=TM_BAR.map(k=>{
+  if(!k)return"<hr>";if(k==="~")return'<div class="tmsp"></div>';
+  if(k[0]==="@"){const g=k.slice(1),cur=tm.gl[g],on=TM_GR[g].t.some(t=>t[0]===tmTool);
+   return `<div class="tmgb"><button type="button" data-tt="${cur}" title="${tmTipOf(cur)}" aria-label="${tmTipOf(cur)}" class="${on?"on":""}">${tmSvg(cur)}</button><button type="button" class="tmga2" data-fly="${g}" title="${TM_GR[g].n}: усі інструменти" aria-label="${TM_GR[g].n}: усі інструменти" aria-expanded="${tmFly===g}">›</button></div>`}
+  return `<button type="button" data-tt="${k}" title="${tmTipOf(k)}" aria-label="${tmTipOf(k)}" class="${(k===tmTool||(k==="mag"&&tmMag)||(k==="eye"&&tmHide)||(k==="wide"&&tm.wide)||(k==="af"&&!(tmView[tmVk()]&&tmView[tmVk()].auto===false)))?"on":""}">${tmSvg(k)}</button>`;
+ }).join("");
+}
+function tmFlyOpen(g,btn){
+ const f=$("tmfly");if(tmFly===g){tmFlyClose();return}
+ tmFly=g;const r=btn.closest(".tmgb").getBoundingClientRect();
+ f.innerHTML=`<div class="tmfh">${TM_GR[g].n}</div>`+TM_GR[g].t.map(([k,n])=>`<button type="button" data-ft="${g}|${k}" class="${k===tmTool?"on":""}">${tmSvg(k)}<span>${n}</span></button>`).join("");
+ f.hidden=false;f.style.left=(r.right+6)+"px";f.style.top=Math.max(8,Math.min(innerHeight-f.offsetHeight-8,r.top))+"px";tmTools();
+}
+function tmFlyClose(){if(!tmFly)return;tmFly=null;$("tmfly").hidden=true;tmTools()}
+function tmSetTool(t){tmTool=t;if(t!=="ruler"&&tmMeas&&tmMeas.st==="draw")tmMeas=null;tmTools()}
+function tmAddL(l){const id=tmMid();(tmL[id]=tmL[id]||[]).push(l)}
+function tmDelSel(){
+ if(!tmSel&&!tmSelM.size)return;const id=tmMid(),del=new Set([...tmSelM,tmSel].filter(Boolean));
+ tmL[id]=(tmL[id]||[]).filter(l=>!del.has(l.id));tmSel=null;tmSelM.clear();tmSaveL();tmSyncLt();tmList();tmSched();
+}
+function tmSyncLt(){
+ const b=$("tmlt"),n=tmSelM.size;
+ if(n>1){b.hidden=false;["tmlc","tmlw","tmls","tmlx","tmla","tmlg","tmpab"].forEach(i=>{$(i).hidden=true});$("tmln").hidden=false;$("tmln").textContent="Вибрано: "+n;return}
+ $("tmln").hidden=true;
+ const l=tmSel&&tmGetL(tmSel);if(!l){b.hidden=true;return}
+ const ps=l.ty==="long"||l.ty==="short",tx=l.ty==="text";
+ b.hidden=false;tmRestore(b,"ltp",false);$("tmlc").value=l.color||"#2962ff";$("tmlw").value=String(l.w||1);$("tmls").value=String(l.dash||0);
+ $("tmla").hidden=!TM_ALT[l.ty];$("tmla").classList.toggle("on",!!l.al);$("tmlx").hidden=!tx;$("tmlg").hidden=!ps;
+ $("tmpab").hidden=!ps;if(ps)document.querySelectorAll("#tmpab [data-pk]").forEach(c=>{const s=l.pal&&l.pal[c.dataset.pk];c.classList.toggle("on",!!(s&&s.al));c.classList.toggle("f",!!(s&&s.fired));c.textContent=(s&&s.fired?"✓ ":"🔔 ")+TM_PK[c.dataset.pk]});
+ $("tmlc").hidden=ps;$("tmlw").hidden=tx||ps;$("tmls").hidden=tx||ps||l.ty==="brush";
+}
+// Зсув малюнка на dt (мс) і dp (ціна) від його копії o
+function tmShift(l,o,dt,dp){
+ l.t0=o.t0+dt;l.p0=o.p0+dp;if(o.t1!=null)l.t1=o.t1+dt;if(o.p1!=null)l.p1=o.p1+dp;
+ if(o.tp!=null){l.tp=o.tp+dp;l.sl=o.sl+dp}if(o.pts)l.pts=o.pts.map(([t,p])=>[t+dt,p+dp]);
+}
+// ---- Вікно налаштувань довгої/короткої позиції ----
+let tmPdL=null,tmPdO=null;
+const tmNum=v=>v==null||!isFinite(v)?"":String(+(+v).toPrecision(10));
+function tmPdOpen(l){
+ tmPdL=l;tmPdO=JSON.parse(JSON.stringify(l));
+ const a={...TM_PA,...(tm.pa||{}),...(l.a||{})},S={...TM_PS,...(tm.ps||{}),...(l.st||{})};
+ $("tmpdt").textContent=l.ty==="long"?"Довга позиція":"Коротка позиція";
+ $("pdacc").value=a.acc;$("pdlot").value=a.lot;$("pdrisk").value=a.risk;$("pdrt").value=a.rt;$("pdlev").value=a.lev;$("pdqp").value=String(a.qp);
+ $("pdtc").value=S.tc;$("pdsc").value=S.sc;$("pdop").value=S.op;$("pdopv").textContent=S.op+"%";$("pdlb").checked=!!S.lb;
+ $("pdvis").innerHTML=TM_IV.map(([v,n])=>`<label class="chk"><input type="checkbox" data-pv="${v}"${!l.vis||l.vis.includes(v)?" checked":""}> ${n}</label>`).join("");
+ tmPdTab("a");tmPdFill();$("tmpd").hidden=false;tmRestore($("tmpd"),"pdp",true);$("pdacc").focus();
+}
+function tmPdTab(t){[...document.querySelectorAll(".tmpdtabs [data-pt]")].forEach(b=>b.classList.toggle("on",b.dataset.pt===t));document.querySelectorAll(".tmpdb").forEach(d=>{d.hidden=d.dataset.pp!==t})}
+function tmPdFill(skip){
+ const l=tmPdL;if(!l)return;const P=tmPosC(l),set=(id,v)=>{if(id!==skip)$(id).value=v};
+ set("pdp0",tmNum(l.p0));set("pdtp",tmNum(l.tp));set("pdsl",tmNum(l.sl));set("pdtpt",P.tpT);set("pdslt",P.slT);
+}
+function tmPdRead(src){
+ const l=tmPdL;if(!l)return;const n=id=>+$(id).value,side=l.ty==="long"?1:-1;
+ l.a={acc:Math.max(0,n("pdacc")||0),lot:n("pdlot")>0?n("pdlot"):1,risk:Math.max(0,n("pdrisk")||0),rt:$("pdrt").value,lev:Math.max(0,n("pdlev")||0),qp:$("pdqp").value==="auto"?"auto":+$("pdqp").value};
+ const tick=tmPosC(l).tick;
+ if(src==="pdp0"&&n("pdp0")>0)l.p0=n("pdp0");
+ if(src==="pdtp"&&n("pdtp")>0)l.tp=n("pdtp");
+ if(src==="pdsl"&&n("pdsl")>0)l.sl=n("pdsl");
+ if(src==="pdtpt"&&n("pdtpt")>=0)l.tp=l.p0+side*n("pdtpt")*tick;
+ if(src==="pdslt"&&n("pdslt")>=0)l.sl=l.p0-side*n("pdslt")*tick;
+ l.st={tc:$("pdtc").value,sc:$("pdsc").value,op:n("pdop")||18,lb:$("pdlb").checked?1:0};$("pdopv").textContent=l.st.op+"%";
+ const v=[...document.querySelectorAll("#pdvis [data-pv]")].filter(c=>c.checked).map(c=>c.dataset.pv);
+ if(!v.length){const c=document.querySelector(`#pdvis [data-pv="${tm.iv}"]`);if(c)c.checked=true;v.push(tm.iv)}
+ if(v.length===TM_IV.length)delete l.vis;else l.vis=v;
+ tmPdFill(src);tmSched();
+}
+function tmPdClose(ok){
+ const l=tmPdL,fa=document.activeElement;if(fa&&$("tmpd").contains(fa))fa.blur(); // фокус не лишається в схованому полі (інакше не працює пошук з клавіатури)
+ $("tmpd").hidden=true;tmPdL=null;if(!l)return;
+ if(ok)tmSaveL();else{Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,tmPdO)}
+ if(!tmVis(l)&&tmSel===l.id)tmSel=null;
+ tmSyncLt();tmSched();
+}
+// ---- Кнопка «+» біля назви: додати поточний символ у список ----
+function tmAmOpen(btn){
+ const f=$("tmam");if(!f.hidden){f.hidden=true;btn.setAttribute("aria-expanded","false");return}
+ f.innerHTML=`<div class="tmfh">Додати ${tmEsc(tmDisp(tm.sym))} у список</div>`+tm.g.map((g,gi)=>{const has=g.s.includes(tm.sym);return `<button type="button" data-am="${gi}">${tmEsc(g.n)}${has?'<span class="tmok">✓ є (клік — прибрати)</span>':""}</button>`}).join("")+`<button type="button" data-am="new">+ Новий список</button>`;
+ const r=btn.getBoundingClientRect();f.hidden=false;f.style.left=r.left+"px";f.style.top=(r.bottom+6)+"px";btn.setAttribute("aria-expanded","true");
+}
+// Точки малюнка для виділення рамкою
+function tmAnch(l){
+ const g=tmG;
+ if(l.ty==="long"||l.ty==="short"){const q=tmPosG(l);return[[q.x0,q.yT],[q.x1,q.yS],[q.x0,q.yS],[q.x1,q.yT]]}
+ if(l.ty==="brush")return(l.pts||[]).map(([t,p])=>[g.Xf(g.t2i(t)),g.Y(p)]);
+ const a=tmLp(l);
+ if(l.ty==="hl")return[[null,a.y0]];if(l.ty==="vl")return[[a.x0,null]];if(l.ty==="hray"||l.ty==="text")return[[a.x0,a.y0]];
+ return[[a.x0,a.y0],[a.x1,a.y1]];
+}
+function tmEndDraw(){
+ const l=tmDrw&&tmGetL(tmDrw.id);tmDrw=null;
+ if(l&&tmG){
+  let bad;if(l.ty==="brush")bad=!l.pts||l.pts.length<2;else{const a=tmLp(l);bad=Math.hypot(a.x1-a.x0,a.y1-a.y0)<6}
+  if(bad){const id=tmMid();tmL[id]=tmL[id].filter(q=>q!==l);tmSel=null}else tmSaveL();
+ }
+ tmSetTool("cur");tmSyncLt();tmSched();
+}
+function tmPt(x,y,snap){const g=tmG;let f=x/g.bw+g.s-.5,p=g.pv(y);if(snap){const r=g.snap(x,y);if(r){f=r.f;p=r.p}}return{t:g.i2t(f),p,f}}
+function tmHit(x,y){
+ const g=tmG;if(!g||tmHide||y>g.ph)return null;const ls=tmLs().filter(tmVis),sel=tmSel&&tmGetL(tmSel);
+ if(sel){
+  if(sel.ty==="long"||sel.ty==="short"){const q=tmPosG(sel);for(const[px,py,en]of[[q.x0,q.yT,"tp"],[q.x0,q.yS,"sl"],[q.x1,q.yE,"t1"],[q.x0,q.yE,"p0"]])if(Math.hypot(x-px,y-py)<=9)return{l:sel,end:en}}
+  else if(sel.ty==="tl"||sel.ty==="ray"||sel.ty==="rect"||sel.ty==="info"||sel.ty==="ext"){const a=tmLp(sel);if(Math.hypot(x-a.x0,y-a.y0)<=9)return{l:sel,end:0};if(Math.hypot(x-a.x1,y-a.y1)<=9)return{l:sel,end:1}}
+ }
+ for(let i=ls.length-1;i>=0;i--){
+  const l=ls[i];let d=1e9;
+  if(l.ty==="long"||l.ty==="short"){const q=tmPosG(l),L=Math.min(q.x0,q.x1),Rr=Math.max(q.x0,q.x1),T=Math.min(q.yT,q.yS,q.yE),B=Math.max(q.yT,q.yS,q.yE);d=x>=L&&x<=Rr&&y>=T&&y<=B?0:1e9}
+  else if(l.ty==="brush"){const P=(l.pts||[]).map(([t,p])=>[g.Xf(g.t2i(t)),g.Y(p)]);for(let j=1;j<P.length;j++)d=Math.min(d,dseg(x,y,{x0:P[j-1][0],y0:P[j-1][1],x1:P[j][0],y1:P[j][1]}))}
+  else{const a=tmLp(l);
+   if(l.ty==="hl")d=Math.abs(y-a.y0);
+   else if(l.ty==="hray")d=x>=a.x0-6?Math.abs(y-a.y0):1e9;
+   else if(l.ty==="vl")d=Math.abs(x-a.x0);
+   else if(l.ty==="tl"||l.ty==="info")d=dseg(x,y,a);
+   else if(l.ty==="ray"||l.ty==="ext")d=dseg(x,y,tmEdge(a,l.ty==="ext"));
+   else if(l.ty==="rect"){const L=Math.min(a.x0,a.x1),Rr=Math.max(a.x0,a.x1),T=Math.min(a.y0,a.y1),B=Math.max(a.y0,a.y1);d=x>=L-4&&x<=Rr+4&&y>=T-4&&y<=B+4?0:1e9}
+   else if(l.ty==="text")d=x>=a.x0-4&&x<=a.x0+(l.tw||60)+4&&y>=a.y0-16&&y<=a.y0+5?0:1e9;}
+  if(d<=6)return{l,end:-1};
+ }
+ return null;
+}
+// ---- Сповіщення: ціни запитуються напряму з біржі раз на 5 с, поки є ввімкнені дзвіночки (навіть коли відкрита інша вкладка сайту) ----
+async function tmPrices(ids){
+ const out={},L=[...ids];
+ if(L.some(i=>i.startsWith("bf:"))){try{const a=await tmJ("https://fapi.binance.com/fapi/v1/ticker/price");a.forEach(q=>{const k="bf:"+q.symbol;if(ids.has(k))out[k]=+q.price})}catch(e){}}
+ // Hyperliquid: одним запитом allMids на кожну біржу (основна і xyz тощо)
+ const hl=L.filter(i=>i.startsWith("hl:"));
+ await Promise.all([...new Set(hl.map(i=>tmHlDex(i.slice(3))))].map(async dex=>{try{const mids=await tmHlPost(dex?{type:"allMids",dex}:{type:"allMids"});hl.forEach(i=>{const c=i.slice(3);if(tmHlDex(c)===dex&&mids[c]!=null)out[i]=+mids[c]})}catch(e){}}));
+ await Promise.all(L.filter(i=>!i.startsWith("bf:")&&!i.startsWith("hl:")).map(async i=>{const c=i.indexOf(":"),ex=i.slice(0,c),s=i.slice(c+1);try{
+  if(ex==="bs"){const j=await tmJ("https://api.binance.com/api/v3/ticker/price?symbol="+s);out[i]=+j.price}
+  else if(ex==="by"){const j=await tmJ("https://api.bybit.com/v5/market/tickers?category=linear&symbol="+s);out[i]=+j.result.list[0].lastPrice}
+  else if(ex==="dv"){const n=Date.now(),j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${s}&start_timestamp=${n-36e5}&end_timestamp=${n}&resolution=60`),d=j.result.data;out[i]=+d[d.length-1][4]}
+ }catch(e){}}));
+ Object.keys(out).forEach(k=>{if(!isFinite(out[k])||out[k]<=0)delete out[k]});
+ return out;
+}
+async function tmSend(key,text,label){
+ // Як одноразові сповіщення Pairs Desk: спершу в чергу alertQ (повтори до години), потім надсилання
+ const it={key:"tm|"+key,text,label,at:Date.now(),n:0,next:Date.now()+180000};
+ if(tgReady()){alertQ.push(it);saveQ()}
+ const r=await notify(text);
+ if(r.ok)alertQ=alertQ.filter(q=>q!==it);else it.next=Date.now()+30000;
+ saveQ();
+}
+async function tmCheckAl(){
+ if(tmAlB||passive||frozenStore)return;
+ const armedP=l=>l.pal&&["tp","p0","sl"].some(k=>l.pal[k]&&l.pal[k].al);
+ const ids=new Set(Object.keys(tmL).filter(id=>id.split(":")[0]!=="tv"&&(tmL[id]||[]).some(l=>l.al||armedP(l))));if(!ids.size)return;
+ tmAlB=true;
+ try{
+  const P=await tmPrices(ids),now=Date.now();let ch=false,hit=false;
+  ids.forEach(id=>{const pr=P[id];if(pr==null)return;tmLast[id]=pr;
+   (tmL[id]||[]).forEach(l=>{
+    // Позиція: сповіщення на ціль / вхід / стоп. Рівень посунули — бік ціни визначаємо заново, без спрацювання
+    if(armedP(l)&&!(tmDrag&&(tmDrag.id===l.id||(tmDrag.multi&&tmDrag.multi.some(z=>z[0]===l.id))))){
+     ["tp","p0","sl"].forEach(k=>{const s=l.pal[k];if(!s||!s.al)return;const lv=l[k];
+      if(s.lvl!==lv){s.lvl=lv;s.alS=pr>lv?1:pr<lv?-1:(s.alS||1);ch=true;return}
+      const d=crossed(s,lv,pr);
+      if(d){s.al=false;delete s.alS;s.fired=now;s.fp=pr;ch=hit=true;const nm=tmName(id),lab=`${l.ty==="long"?"Лонг":"Шорт"}: ${TM_PK[k].toLowerCase()}`;
+       tmSend(`${id}|${l.id}|${k}`,`🔔 ${nm} · термінал\n${lab} ${tmPf(lv)}: ціна ${tmPf(pr)} ${d>0?"піднялась вище":"опустилась нижче"}`,`${nm} · ${lab}`)}
+     });
+    }
+    if(!l.al||!TM_ALT[l.ty]||(tmDrag&&tmDrag.id===l.id)||(tmDrw&&tmDrw.id===l.id))return;
+    const lv=tmLvl(l,now),b=l.alS,d=crossed(l,lv,pr);if(l.alS!==b)ch=true;
+    if(d){l.al=false;delete l.alS;l.fired=now;l.fp=pr;l.fl=lv;ch=hit=true;const nm=tmName(id),lab=l.pa?"Ціна":TM_ALT[l.ty];
+     tmSend(`${id}|${l.id}`,`🔔 ${nm} · термінал\n${lab} ${tmPf(lv)}: ціна ${tmPf(pr)} ${d>0?"піднялась вище":"опустилась нижче"} лінії`,`${nm} · ${lab}`)}
+   });
+  });
+  if(ch)tmSaveL();if(hit){tmApCnt();if(tmOn){tmSyncLt();tmList();tmSched();if(!$("tmap").hidden)tmApR()}}
+ }finally{tmAlB=false}
+}
+// ---- Віджет TradingView: лише для індексів і акцій, яких немає на криптобіржах ----
+function tmTV(tv){
+ const box=$("tmchart");if(tmCur===tv&&box.firstChild)return;tmCur=tv;box.innerHTML="";
+ const c=document.createElement("div");c.className="tradingview-widget-container";c.style.cssText="height:100%;width:100%";
+ const w=document.createElement("div");w.className="tradingview-widget-container__widget";w.style.cssText="height:100%;width:100%";c.appendChild(w);
+ const s=document.createElement("script");s.type="text/javascript";s.async=true;
+ s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+ s.textContent=JSON.stringify({autosize:true,symbol:tv,interval:tm.iv,theme:"dark",style:"1",locale:"uk",backgroundColor:"#0b0e14",gridColor:"rgba(31,40,56,0.6)",allow_symbol_change:true,hide_side_toolbar:false,hide_volume:false,withdateranges:true,save_image:false,calendar:false,support_host:"https://www.tradingview.com"});
+ c.appendChild(s);box.appendChild(c);
+}
+function tmChart(){
+ const m=tmRes(tm.sym),id=tmIdOf(m);tmShown=m.pend?"":id; // поки ціни не завантажились, ринок ще невідомий — tmPoll потім викличе tmChart знову
+ $("tmmain").classList.toggle("tv",m.ex==="tv");
+ if(m.ex==="tv"){tmTV(m.tv);tmG=null;return}
+ if(tmCur){$("tmchart").innerHTML="";tmCur=""} // віджет прибираємо, щоб не вантажив мережу
+ if(!m.pend){const D=tmK[id+"|"+tm.iv];if(D)D.u=Date.now();tmLoadK(m,tm.iv);tmTickLoad(m);tmPrune()}
+ tmSyncLt();tmSched();
+}
+// Зміна за день — від відкриття поточної денної свічки (00:00 UTC), як 1Д на біржі. Відкриття питаємо раз на добу для кожного ринку
+let tmDO={},tmDOday=0;
+const tmDay0=()=>Math.floor(Date.now()/864e5)*864e5;
+const tmDayId=(s,r)=>TM_IXP[s]?TM_IXP[s][0]:(r.ex==="tv"||r.pend?null:tmIdOf(r));
+const tmDC=(s,r,p)=>{const id=tmDayId(s,r),o=id&&tmDO[id];return o&&p>0?(p/o-1)*100:NaN}; // NaN — відкриття ще невідоме, клітинка порожня
+async function tmDayOpens(ids){
+ const d0=tmDay0();if(tmDOday!==d0){tmDO={};tmDOday=d0}
+ await Promise.all([...ids].filter(id=>id&&!(id in tmDO)).map(async id=>{const c=id.indexOf(":"),ex=id.slice(0,c),s=id.slice(c+1);try{let o=null;
+  if(ex==="bf"||ex==="bs"){const r=await tmJ(`${ex==="bf"?"https://fapi.binance.com/fapi/v1":"https://api.binance.com/api/v3"}/klines?symbol=${s}&interval=1d&limit=1`);if(r[0]&&+r[0][0]===d0)o=+r[0][1]}
+  else if(ex==="by"){const j=await tmJ(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${s}&interval=D&limit=1`),k=j&&j.result&&j.result.list&&j.result.list[0];if(k&&+k[0]===d0)o=+k[1]}
+  else if(ex==="hl"){const r=await tmHlPost({type:"candleSnapshot",req:{coin:s,interval:"1d",startTime:d0,endTime:Date.now()}}),k=Array.isArray(r)&&r.find(x=>+x.t===d0);if(k)o=+k.o}
+  else if(ex==="dv"){const j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${s}&start_timestamp=${d0}&end_timestamp=${Date.now()}&resolution=3600`),p=j.result.data.find(x=>+x[0]>=d0);if(p)o=+p[1]}
+  if(o>0&&tmDay0()===d0)tmDO[id]=o}catch(e){}}));
+}
+function tmHead(){
+ const r=tmRes(tm.sym);$("tmsym").textContent=tmDisp(tm.sym);
+ const lp=r.ex!=="tv"&&tmLast[tmIdOf(r)];
+ $("tmq").innerHTML=r.t||lp?tmEsc(tmFmt(lp||r.t.p))+" "+tmPct(tmDC(tm.sym,r,lp||(r.t&&r.t.p))):"";
+ $("tmsrc").textContent=r.ex==="tv"?"TradingView "+r.tv+(r.src?" · "+r.src:""):(r.src||"");
+ [...$("tmiv").children].forEach(b=>b.classList.toggle("on",b.dataset.iv===tm.iv));
+ $("tmib").hidden=r.ex==="tv"; if(Date.now()-tmMsgT>8000){const h=$("tmhint");h.classList.remove("tmwarn");h.textContent=r.ex==="tv"?"Віджет TradingView: малюнки й індикатори не зберігаються, сповіщень немає.":TM_HINT}
+}
+// ---- Список символів: групи згортаються, символи перетягуються між групами ----
+function tmList(){
+ if(tmDnd){tmListPend=true;return} // не перемальовуємо посеред перетягування
+ tmListPend=false;tmApCnt();
+ const AS={};tmAllAl().forEach(o=>{if(o.f)AS[o.mid]="f";else if(!AS[o.mid])AS[o.mid]="a"}); // стан дзвіночка біля токена
+ $("tmlist").innerHTML=tm.g.map((g,gi)=>`<div class="tmgh${g.c?" col":""}" data-gh="${gi}" draggable="true" title="Перетягніть, щоб пересунути список вище або нижче"><button type="button" class="tmgt" data-gt="${gi}" aria-expanded="${!g.c}" title="${g.c?"Розгорнути":"Згорнути"}"><span class="tmch" aria-hidden="true">▾</span>${tmEsc(g.n)}${g.c?` <span class="tmgn">${g.s.length}</span>`:""}</button><span class="tmgx"><button type="button" class="tmadd" data-gr="${gi}" title="Перейменувати список" aria-label="Перейменувати ${tmEsc(g.n)}">✎</button><button type="button" class="tmadd" data-gd="${gi}" title="Видалити список" aria-label="Видалити ${tmEsc(g.n)}">×</button></span></div>`+
+  (g.c?"":g.s.map((s,si)=>{const r=tmRes(s),t=r.t,al=r.ex!=="tv"&&AS[tmIdOf(r)];
+   return `<div class="tmr${s===tm.sym?" on":""}" role="button" tabindex="0" draggable="true" data-s="${tmEsc(s)}" data-gi="${gi}" data-si="${si}" title="${tmEsc(r.ex==="tv"?"TradingView "+r.tv:r.src||"")} · перетягніть, щоб перемістити"><span class="tmn">${tmEsc(tmDisp(s))}${al?(al==="f"?TM_BELL.replace("<svg ",'<svg class="f" '):TM_BELL).replace("<svg ",`<svg role="img" aria-label="${al==="f"?"Сповіщення спрацювало":"Є сповіщення"}" `):""}</span><span class="tmp">${t?tmEsc(tmFmt(t.p)):"—"}</span><span class="tmc">${t?tmPct(tmDC(s,r,t.p)):""}</span><button type="button" class="tmx" data-gx="${gi}|${si}" title="Прибрати зі списку" aria-label="Прибрати ${tmEsc(s)}">×</button></div>`}).join(""))).join("")
+  +`<button type="button" class="tmnew" data-gnew="1">+ Новий список</button>`;
+}
+function tmMove(gi,si,tg,ti){
+ // Переносить символ g[gi].s[si] у групу tg перед позицією ti (ti=null — у кінець)
+ const G=tm.g[gi],T=tm.g[tg];if(!G||!T)return;const s=G.s[si];if(s==null)return;
+ G.s.splice(si,1);if(gi===tg&&ti!=null&&ti>si)ti--;
+ if(gi!==tg&&T.s.includes(s)){tmSave();tmList();return} // у цільовому списку вже є — лише прибрали дубль
+ if(ti==null||ti>T.s.length)ti=T.s.length;T.s.splice(ti,0,s);if(T.c)T.c=false;
+ tmSave();tmList();
+}
+// ---- Пошук символу (вікно, що відкривається, коли починаєте друкувати) ----
+async function tmSData(){
+ if(tmSD&&Date.now()-tmSDat<60000)return tmSD;
+ const out=[];
+ Object.keys(tmFut).filter(k=>k.endsWith("USDT")).forEach(k=>out.push({s:k,b:k.slice(0,-4).replace(/^1000+/,""),k,mk:"Binance ф'ючерс",x:"bf",p:tmFut[k].p,c:tmFut[k].c,v:tmFut[k].v||0}));
+ const[sp,by]=await Promise.all([tmJ("https://api.binance.com/api/v3/ticker/24hr?type=MINI").catch(()=>[]),tmJ("https://api.bybit.com/v5/market/tickers?category=linear").catch(()=>null)]);
+ (Array.isArray(sp)?sp:[]).forEach(q=>{if(!/USDT$/.test(q.symbol)||!+q.lastPrice)return;const p=+q.lastPrice,o=+q.openPrice;out.push({s:"BINANCE:"+q.symbol,b:q.symbol.slice(0,-4),k:q.symbol,mk:"Binance спот",x:"bs",p,c:o?(p/o-1)*100:NaN,v:+q.quoteVolume||0});tmSpot[q.symbol]=tmSpot[q.symbol]||{p,c:o?(p/o-1)*100:NaN}});
+ ((by&&by.result&&by.result.list)||[]).forEach(q=>{if(!/USDT$/.test(q.symbol))return;const p=+q.lastPrice;out.push({s:"BYBIT:"+q.symbol+".P",b:q.symbol.slice(0,-4).replace(/^1000+/,""),k:q.symbol,mk:"Bybit ф'ючерс",x:"by",p,c:+q.price24hPcnt*100,v:+q.turnover24h||0});tmBy[q.symbol]=tmBy[q.symbol]||{p,c:+q.price24hPcnt*100}});
+ [["DVOL","BTC DVOL (Deribit)"],["ETHDVOL","ETH DVOL (Deribit)"]].forEach(([s,n])=>out.push({s,b:s,k:s,mk:n,x:"ix",p:(tmDv[TM_DVS[s]]||{}).p,c:(tmDv[TM_DVS[s]]||{}).c}));
+ [["NASDAQ","Nasdaq 100 (TradingView)"],["SP500","S&P 500 (TradingView)"],["QQQ","QQQ (TradingView)"]].forEach(([s,n])=>out.push({s,b:s,k:s,mk:n,x:"ix"}));
+ // Hyperliquid: основна біржа й усі додаткові (xyz — акції/індекси тощо)
+ try{
+  const ds=await tmHlPost({type:"perpDexs"}),names=[""].concat((Array.isArray(ds)?ds:[]).filter(d=>d&&d.name).map(d=>d.name));
+  const R=await Promise.all(names.map(d=>tmHlCtx(d).then(r=>[d,r]).catch(()=>[d,[]])));
+  R.forEach(([d,r])=>r.forEach(([nm,v])=>out.push({s:"HL:"+nm,b:nm.replace(/^[a-z0-9]+:/i,"").replace(/^k(?=[A-Z])/,"").toUpperCase(),k:nm,mk:d?"Hyperliquid · "+d:"Hyperliquid",x:"hl",p:v.p,c:v.c,v:v.v})));
+ }catch(e){}
+ tmSD=out;tmSDat=Date.now();return out;
+}
+const TM_SF=[["all","Усі"],["bf","Binance ф'ючерси"],["bs","Binance спот"],["by","Bybit"],["hl","Hyperliquid"],["ix","Індекси"]];
+function tmSRender(){
+ const q=$("tmsi").value.trim().toUpperCase().replace(/\s+/g,""),L=$("tmsl");
+ if(!tmSD){L.innerHTML='<div class="tmse">Завантаження списку…</div>';return}
+ let r=[];
+ if(q){
+  const sc=o=>{const K=o.k.toUpperCase();return o.b===q||K===q?0:o.b.startsWith(q)?1:K.startsWith(q)?2:o.b.includes(q)||K.includes(q)?3:9};
+  r=tmSD.filter(o=>(tmSF==="all"||o.x===tmSF)).map(o=>({o,v:sc(o)})).filter(z=>z.v<9).sort((a,b)=>a.v-b.v||(b.o.v||0)-(a.o.v||0)).slice(0,60).map(z=>z.o);
+  if(q.includes(":")&&!r.some(o=>o.s.toUpperCase()===q)){const m=tmRes(q);r.unshift({s:q,b:q,k:q,mk:m.ex==="tv"?"TradingView (віджет)":m.src||q,x:"ix"})}
+ }
+ tmSI=Math.max(0,Math.min(tmSI,r.length-1));tmSR=r;
+ L.innerHTML=r.length?r.map((o,i)=>`<div class="tmsr${i===tmSI?" on":""}" data-si="${i}" role="option" aria-selected="${i===tmSI}"><span class="tmsn">${tmEsc(o.k)}</span><span class="tmsm">${tmEsc(o.mk)}</span><span class="tmp">${o.p?tmEsc(tmFmt(o.p)):""}</span><span class="tmc">${o.p?tmPct(o.c):""}</span><button type="button" class="tmadd" data-sa="${i}" title="Додати в список" aria-label="Додати ${tmEsc(o.k)} в список">+</button></div>`).join(""):`<div class="tmse">${q?"Нічого не знайдено":"Почніть вводити назву, наприклад BTC або SOL"}</div>`;
+ const on=L.querySelector(".tmsr.on");if(on)on.scrollIntoView({block:"nearest"});
+}
+let tmSR=[];
+function tmSOpen(ch){
+ const b=$("tms");b.hidden=false;const i=$("tmsi");i.value=ch||"";tmSI=0;tmSF="all";
+ $("tmsg").innerHTML=tm.g.map((g,gi)=>`<option value="${gi}">${tmEsc(g.n)}</option>`).join("");
+ $("tmsfl").innerHTML=TM_SF.map(([k,n])=>`<button type="button" data-sf="${k}" class="${k===tmSF?"on":""}">${n}</button>`).join("");
+ i.focus();tmSRender();tmSData().then(()=>{if(!b.hidden)tmSRender()});
+}
+function tmSClose(){$("tms").hidden=true;const a=document.activeElement;if(a&&a.blur)a.blur()}
+function tmSPick(i,add){
+ const o=tmSR[i];if(!o)return;
+ if(add){const g=tm.g[+$("tmsg").value]||tm.g[0];if(!g)return;if(!g.s.includes(o.s)){g.s.push(o.s);g.c=false;tmSave();tmList();tmPoll(true)}tmMsg(`${o.k} додано в ${g.n}.`);return}
+ tmSClose();tmPick(o.s);
+}
+// ---- Індикатори: EMA і SMA — випадні підменю ----
+function tmInd(){
+ const grp=(id,n,arr)=>{const on=arr.filter(([p])=>tm.ind[id+p]).length;return `<details class="tmig"${tmIndOpen[id]?" open":""} data-ig="${id}"><summary>${n} <span class="tmgn">${on}/${arr.length}</span></summary>${arr.map(([p,col])=>`<label class="chk"><input type="checkbox" data-ind="${id}${p}"${tm.ind[id+p]?" checked":""}> <span class="tmsw" style="background:${col==="text"?"var(--text)":col}"></span>${n} ${p}</label>`).join("")}</details>`};
+ $("tmip").innerHTML=grp("e","EMA",EMAS)+grp("s","SMA",SMAS)+[["bb","Bollinger Bands (20, 2)"],["vol","Обʼєм"],["rsi","RSI 14"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-ind="${k}"${tm.ind[k]?" checked":""}> ${l}</label>`).join("");
+}
+const tmIndOpen={};
+function tmUiInit(){
+ tmUi=true;
+ $("tmiv").innerHTML=TM_IV.map(([v,t])=>`<button type="button" data-iv="${v}">${t}</button>`).join("");
+ $("tmiv").onclick=e=>{const b=e.target.closest("[data-iv]");if(!b||b.dataset.iv===tm.iv)return;if(tmDrw)tmEndDraw();tm.iv=b.dataset.iv;tmMeas=null;tmSave();tmHead();if(tmRes(tm.sym).ex==="tv")tmCur="";tmChart()};
+ $("vterm").classList.toggle("wide",!!tm.wide);tmTools();tmInd();
+ tmDragEl($("tmlt"),$("tmltg"),"ltp",false);tmDragEl($("tmpd"),document.querySelector(".tmpdh"),"pdp",true);
+ $("tmtools").onclick=e=>{
+  const fb=e.target.closest("[data-fly]");if(fb){tmFlyOpen(fb.dataset.fly,fb);return}
+  const b=e.target.closest("[data-tt]");if(!b)return;const t=b.dataset.tt;tmFlyClose();
+  if(t==="mag"){tmMag=!tmMag;tmTools();return}
+  if(t==="wide"){tm.wide=tm.wide?0:1;$("vterm").classList.toggle("wide",!!tm.wide);tmSave();tmTools();tmSched();return}
+  if(t==="af"){const v=tmVobj();if(v.auto===false){v.auto=true;delete v.lo;delete v.hi}else if(tmG){v.auto=false;v.lo=tmG.lo;v.hi=tmG.hi}tmSched();return}
+  if(t==="eye"){tmHide=!tmHide;if(tmHide){tmSel=null;tmSyncLt()}tmTools();tmSched();return}
+  if(t==="del"){const id=tmMid(),n=(tmL[id]||[]).length;if(!n){tmMsg("На цьому символі немає малюнків.");return}
+   if(!confirm(`Видалити всі малюнки на ${tmDisp(tm.sym)} (${n} шт.)? Сповіщення на цих лініях теж вимкнуться.`))return;delete tmL[id];tmSel=null;tmSaveL();tmSyncLt();tmList();tmSched();return}
+  if(tmDrw)tmEndDraw();tmSetTool(t==="cur"||t===tmTool?"cur":t);
+  if(tmTool!=="cur"){tmSel=null;tmSyncLt()}
+ };
+ $("tmfly").onclick=e=>{const b=e.target.closest("[data-ft]");if(!b)return;const[g,t]=b.dataset.ft.split("|");tm.gl[g]=t;tmSave();tmFlyClose();if(tmDrw)tmEndDraw();tmSetTool(t);tmSel=null;tmSyncLt()};
+ const ab=$("tmab"),ap=$("tmap");
+ ab.onclick=()=>{ap.hidden=!ap.hidden;ab.setAttribute("aria-expanded",String(!ap.hidden));if(!ap.hidden){tmApR();$("tmip").hidden=true;$("tmib").setAttribute("aria-expanded","false")}};
+ ap.onclick=e=>{
+  if(e.target.id==="tmaadd"){tmIAAdd($("tmai").value,$("tmatf").value);return}
+  const d=e.target.closest("[data-adel]");
+  if(d){const p=d.dataset.adel.split("|");
+   if(p[0]==="i"){tm.ia=tmIA().filter(a=>a.id!==p[1]);tmSave()}
+   else if(p[0]==="p"){const pk=p.slice(-1)[0],id=p.slice(-2)[0],mid=p.slice(1,-2).join("|"),l=(tmL[mid]||[]).find(q=>q.id===id);if(l&&l.pal){delete l.pal[pk];tmSaveL()}}
+   else{const id=p.slice(-1)[0],mid=p.slice(1,-1).join("|"),l=(tmL[mid]||[]).find(q=>q.id===id);if(l)tmAlOff(mid,l)}
+   tmAlChanged();return}
+  if(e.target.closest("select"))return;
+  const r=e.target.closest("[data-ago]");
+  if(r){if(r.dataset.tf&&r.dataset.tf!==tm.iv){tm.iv=r.dataset.tf;tmCur=""}ap.hidden=true;ab.setAttribute("aria-expanded","false");tmPick(r.dataset.sym)}
+ };
+ ap.onchange=e=>{const s=e.target.closest("[data-iat]");if(!s)return;const a=tmIA().find(z=>z.id===s.dataset.iat);if(!a)return;
+  if(tmIA().some(z=>z!==a&&z.mid===a.mid&&z.ind===a.ind&&z.tf===s.value)){tmMsg("Таке сповіщення вже є.");tmApR();return}
+  a.tf=s.value;delete a.alS;delete a.fired;delete a.fp;delete a.fl;tmSave();tmAlChanged()};
+ document.addEventListener("pointerdown",e=>{if(!ap.hidden&&!(e.target.closest&&e.target.closest(".tmdd"))){ap.hidden=true;ab.setAttribute("aria-expanded","false")}});
+ const ib=$("tmib"),ip=$("tmip");
+ ib.onclick=()=>{ip.hidden=!ip.hidden;ib.setAttribute("aria-expanded",String(!ip.hidden));if(!ip.hidden){ap.hidden=true;ab.setAttribute("aria-expanded","false")}};
+ document.addEventListener("pointerdown",e=>{
+  const t=e.target;
+  if(!ip.hidden&&!(t.closest&&t.closest(".tmdd"))){ip.hidden=true;ib.setAttribute("aria-expanded","false")}
+  if(tmFly&&!(t.closest&&(t.closest("#tmfly")||t.closest("[data-fly]"))))tmFlyClose();
+  if(!$("tmam").hidden&&!(t.closest&&(t.closest("#tmam")||t.closest("#tmplus")))){$("tmam").hidden=true;$("tmplus").setAttribute("aria-expanded","false")}
+ });
+ ip.onchange=e=>{const c=e.target.closest("[data-ind]");if(!c)return;tm.ind[c.dataset.ind]=c.checked?1:0;tmSave();tmInd();tmSched()};
+ ip.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.ig)tmIndOpen[d.dataset.ig]=d.open},true);
+ // Панель малюнка
+ $("tmlc").addEventListener("input",e=>{const l=tmSel&&tmGetL(tmSel);if(l){l.color=e.target.value;tm.col=l.color;tmSave();tmSaveL();tmSched()}});
+ $("tmlw").onchange=e=>{const l=tmSel&&tmGetL(tmSel);if(l){l.w=+e.target.value;tmSaveL();tmSched()}};
+ $("tmls").onchange=e=>{const l=tmSel&&tmGetL(tmSel);if(l){l.dash=+e.target.value;tmSaveL();tmSched()}};
+ $("tmld").onclick=tmDelSel;
+ $("tmlg").onclick=()=>{const l=tmSel&&tmGetL(tmSel);if(l&&(l.ty==="long"||l.ty==="short"))tmPdOpen(l)};
+ // Вікно позиції
+ document.querySelector(".tmpdtabs").onclick=e=>{const b=e.target.closest("[data-pt]");if(b)tmPdTab(b.dataset.pt)};
+ $("tmpd").addEventListener("input",e=>{if(e.target.id||e.target.dataset.pv)tmPdRead(e.target.id)});
+ $("tmpd").addEventListener("change",e=>{if(e.target.tagName==="SELECT"||e.target.type==="checkbox")tmPdRead(e.target.id)});
+ $("tmpd").addEventListener("focusout",e=>{if(e.target.tagName==="INPUT"&&tmPdL)tmPdFill()});
+ $("pdok").onclick=()=>tmPdClose(true);$("pdcan").onclick=()=>tmPdClose(false);$("tmpdx").onclick=()=>tmPdClose(false);
+ $("pddef").onclick=()=>{const l=tmPdL;if(!l)return;tm.pa={...l.a};tm.ps={...l.st};tmSave();tmMsg("Ці налаштування тепер типові для нових позицій.")};
+ // «+» біля назви символу
+ $("tmplus").onclick=e=>tmAmOpen(e.currentTarget);
+ $("tmam").onclick=e=>{const b=e.target.closest("[data-am]");if(!b)return;const v=b.dataset.am;
+  if(v==="new"){const n=prompt("Назва нового списку:","НОВИЙ СПИСОК");if(!n||!n.trim())return;tm.g.push({n:n.trim().slice(0,40),s:[tm.sym],c:false})}
+  else{const g=tm.g[+v];if(!g)return;const i=g.s.indexOf(tm.sym);if(i>=0)g.s.splice(i,1);else{g.s.push(tm.sym);g.c=false}}
+  tmSave();tmList();tmPoll(true);$("tmam").hidden=true;$("tmplus").setAttribute("aria-expanded","false")};
+ $("tmlx").onclick=()=>{const l=tmSel&&tmGetL(tmSel);if(!l)return;const v=prompt("Текст:",l.txt||"");if(v==null)return;if(!v.trim()){tmDelSel();return}l.txt=v.slice(0,200);tmSaveL();tmSched()};
+ // Сповіщення позиції: ціль / вхід / стоп (повторний клік — вимкнути або прибрати «спрацювало»)
+ $("tmpab").onclick=e=>{
+  const c=e.target.closest("[data-pk]"),l=tmSel&&tmGetL(tmSel);if(!c||!l)return;const k=c.dataset.pk,s=l.pal&&l.pal[k];
+  if(s&&(s.al||s.fired)){delete l.pal[k];tmMsg(`Сповіщення «${TM_PK[k]}» вимкнено.`)}
+  else{const pr=tmLast[tmMid()];if(pr==null){tmMsg("Поки немає ціни для цього символу.",true);return}
+   l.pal=l.pal||{};l.pal[k]={al:true,lvl:l[k],alS:pr>l[k]?1:pr<l[k]?-1:1};
+   tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення, коли ціна дійде до рівня «${TM_PK[k]}» (${tmPf(l[k])}).`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady())}
+  tmSaveL();tmAlChanged();
+ };
+ $("tmla").onclick=()=>{
+  const l=tmSel&&tmGetL(tmSel);if(!l||!TM_ALT[l.ty])return;
+  if(l.al||l.fired){l.al=false;delete l.alS;delete l.fired;delete l.fp;delete l.fl}
+  else{const pr=tmLast[tmMid()];if(pr==null){tmMsg("Поки немає ціни для цього символу.",true);return}
+   l.al=true;l.alS=pr>tmLvl(l,Date.now())?1:-1;
+   tmMsg(tgReady()?"Сповіщення ввімкнено. Спрацює один раз, коли ціна перетне лінію.":"Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у Pairs Desk: «Налаштування → Telegram».",!tgReady())}
+  tmSaveL();tmAlChanged();
+ };
+ // Миша й дотик на графіку
+ const cv=$("tmcv");
+ cv.addEventListener("pointerdown",e=>{
+  const g=tmG;if(!g)return;if(e.button!==0&&e.pointerType!=="touch")return;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,inP=x<g.pw&&y<g.ph,snap=tmMag||e.ctrlKey;
+  try{cv.setPointerCapture(e.pointerId)}catch(z){}
+  if(tmDrw){if(tmDrw.brush)return;const l=tmGetL(tmDrw.id);if(l){const ps=tmPt(x,y,snap);l.t1=ps.t;l.p1=e.shiftKey&&l.ty!=="rect"?l.p0:ps.p}tmEndDraw();return}
+  if(tmMeas&&tmMeas.st==="draw"){tmMeas.st="fixed";tmSetTool("cur");tmSched();return}
+  if(tmMeas&&tmMeas.st==="fixed"){tmMeas=null;tmSched();if(tmTool!=="ruler"&&!e.shiftKey)return}
+  if(inP&&(tmTool==="ruler"||(e.shiftKey&&tmTool==="cur"))){const ps=tmPt(x,y,snap);tmMeas={t0:ps.t,p0:ps.p,t1:ps.t,p1:ps.p,st:"draw",x0:x,y0:y};tmSched();return}
+  if(inP&&tmTool!=="cur"){
+   const ps=tmPt(x,y,snap),ty=tmTool;
+   if(ty==="brush"){const l={id:uid(),ty,t0:ps.t,p0:ps.p,pts:[[ps.t,ps.p]],color:tm.col,w:2,dash:0};tmAddL(l);tmSel=l.id;tmDrw={id:l.id,brush:1,lx:x,ly:y};tmSyncLt();tmSched();return}
+   if(ty==="long"||ty==="short"){
+    const d=(g.hi-g.lo)*.08,sg=ty==="long"?1:-1,l={id:uid(),ty,t0:ps.t,t1:ps.t+g.iv*Math.max(10,Math.round(tmVw(g.len,g.pw).n*.2)),p0:ps.p,tp:ps.p+sg*2*d,sl:ps.p-sg*d,color:ty==="long"?"#00a37a":"#d6385a",w:1,dash:0,a:{...TM_PA,...(tm.pa||{})},st:{...TM_PS,...(tm.ps||{})}};
+    {const tk=tmTick[tmMid()];if(tk>0)["p0","tp","sl"].forEach(k=>{l[k]=+(Math.round(l[k]/tk)*tk).toPrecision(12)})}
+    tmAddL(l);tmSel=l.id;tmSetTool("cur");tmSaveL();tmSyncLt();tmSched();return;
+   }
+   if(ty==="hl"||ty==="hray"||ty==="vl"||ty==="text"){
+    let txt=null;if(ty==="text"){txt=prompt("Текст:");if(!txt||!txt.trim()){tmSetTool("cur");return}}
+    const l={id:uid(),ty,t0:ps.t,p0:ps.p,color:tm.col,w:ty==="text"?1:2,dash:0};if(txt)l.txt=txt.slice(0,200);
+    tmAddL(l);tmSel=l.id;tmSetTool("cur");tmSaveL();tmSyncLt();tmList();tmSched();return;
+   }
+   const l={id:uid(),ty,t0:ps.t,p0:ps.p,t1:ps.t,p1:ps.p,color:tm.col,w:ty==="rect"?1:2,dash:0};
+   tmAddL(l);tmSel=l.id;tmDrw={id:l.id,x0:x,y0:y,moved:false};tmSyncLt();tmSched();return;
+  }
+  if(tmPlus&&tmTool==="cur"&&!e.ctrlKey&&!e.shiftKey&&Math.hypot(x-tmPlus.x,y-tmPlus.y)<=10){tmPriceAlert(tmPlus.p);return}
+  if(tmBells.some(q=>Math.hypot(q.x-x,q.y-y)<=10)&&tmTool==="cur")return; // дзвіночок: чекаємо подвійного кліку, не тягнемо графік
+  if(x>=g.pw&&y<g.ph){const v=tmVobj();if(v.auto!==false){v.auto=false;v.lo=g.lo;v.hi=g.hi}tmDrag={pax:1,y0:y,lo0:v.lo,hi0:v.hi,ph:g.ph};return}
+  if(x<g.pw&&y>=g.ph&&y<g.ph+AH){const q=tmVw(g.len,g.pw);tmDrag={tax:1,x0:e.clientX,e0:q.e,n0:q.n};return}
+  // Ctrl + клік по малюнку — додати/прибрати з виділення; Ctrl + перетягування по порожньому — рамка виділення
+  if(inP&&e.ctrlKey&&tmTool==="cur"){
+   const h2=tmHit(x,y);
+   if(h2){if(tmSel)tmSelM.add(tmSel);tmSelM.has(h2.l.id)?tmSelM.delete(h2.l.id):tmSelM.add(h2.l.id);tmSel=tmSelM.size===1?[...tmSelM][0]:null;if(tmSelM.size<2)tmSelM.clear();tmSyncLt();tmSched();return}
+   tmSel=null;tmSelM.clear();tmBox={x0:x,y0:y,x1:x,y1:y};tmSyncLt();tmSched();return;
+  }
+  const hh=inP?tmHit(x,y):null;
+  if(hh&&hh.end===-1&&tmSelM.size>1&&tmSelM.has(hh.l.id)){
+   const os=tmLs().filter(l=>tmSelM.has(l.id)).map(l=>[l.id,JSON.parse(JSON.stringify(l))]);tmDrag={multi:os,t:tmPt(x,y).t,p:g.pv(y)};tmSched();return;
+  }
+  if(hh){tmSelM.clear();const o=JSON.parse(JSON.stringify(hh.l));tmSel=hh.l.id;tmDrag=hh.end!==-1?{id:hh.l.id,end:hh.end}:{id:hh.l.id,body:1,t:tmPt(x,y).t,p:g.pv(y),o};tmSyncLt();tmSched();return}
+  if(tmSel||tmSelM.size){tmSel=null;tmSelM.clear();tmSyncLt()}
+  const q=tmVw(g.len,g.pw);tmDrag={pan:1,x0:e.clientX,y0:e.clientY,e0:q.e,n0:q.n,lo0:g.lo,hi0:g.hi,vman:tmVobj().auto===false};cv.style.cursor="grabbing";tmSched();
+ });
+ cv.addEventListener("pointermove",e=>{
+  const g=tmG;if(!g)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,snap=tmMag||e.ctrlKey;
+  tmHov=e.pointerType==="touch"&&!tmDrw?null:{x,y,snap};
+  if(tmDrw){const l=tmGetL(tmDrw.id);
+   if(l&&tmDrw.brush){if(e.buttons&&Math.hypot(x-tmDrw.lx,y-tmDrw.ly)>=3){const ps=tmPt(x,y);l.pts.push([ps.t,ps.p]);tmDrw.lx=x;tmDrw.ly=y}}
+   else if(l){const ps=tmPt(x,y,snap);l.t1=ps.t;l.p1=e.shiftKey&&l.ty!=="rect"?l.p0:ps.p;if(Math.hypot(x-tmDrw.x0,y-tmDrw.y0)>6&&e.buttons)tmDrw.moved=true}}
+  else if(tmMeas&&tmMeas.st==="draw"){const ps=tmPt(x,Math.max(0,Math.min(g.ph,y)),snap);tmMeas.t1=ps.t;tmMeas.p1=ps.p;if(e.buttons&&Math.hypot(x-tmMeas.x0,y-tmMeas.y0)>6)tmMeas.drag=true}
+  else if(tmBox){tmBox.x1=Math.max(0,Math.min(g.pw,x));tmBox.y1=Math.max(0,Math.min(g.ph,y))}
+  else if(tmDrag&&tmDrag.multi){const dt=tmPt(x,y).t-tmDrag.t,dp=g.pv(y)-tmDrag.p;tmDrag.moved=true;tmDrag.multi.forEach(([id,o])=>{const l=tmGetL(id);if(l)tmShift(l,o,dt,dp)})}
+  else if(tmDrag){
+   if(tmDrag.pax){const f=Math.exp((y-tmDrag.y0)/(tmDrag.ph*.5)),mid=(tmDrag.lo0+tmDrag.hi0)/2,half=(tmDrag.hi0-tmDrag.lo0)/2*f,v=tmVobj();v.auto=false;v.lo=mid-half;v.hi=mid+half}
+   else if(tmDrag.tax)tmSetV(g.len,tmDrag.e0,tmDrag.n0*Math.exp(-(e.clientX-tmDrag.x0)/(g.pw*.6)));
+   else if(tmDrag.pan){tmSetV(g.len,tmDrag.e0-Math.round((e.clientX-tmDrag.x0)/(g.pw/tmDrag.n0)),tmDrag.n0);if(tmDrag.vman){const v=tmVobj(),sh=(e.clientY-tmDrag.y0)/g.ph*(tmDrag.hi0-tmDrag.lo0);v.lo=tmDrag.lo0+sh;v.hi=tmDrag.hi0+sh}}
+   else{const l=tmGetL(tmDrag.id);if(l){tmDrag.moved=true;
+    if(tmDrag.body)tmShift(l,tmDrag.o,tmPt(x,y).t-tmDrag.t,g.pv(y)-tmDrag.p);
+    else{const ps=tmPt(x,y,snap),en=tmDrag.end;
+     if(en==="tp")l.tp=ps.p;else if(en==="sl")l.sl=ps.p;
+     else if(en==="p0"){l.p0=ps.p;if(ps.t<l.t1-g.iv)l.t0=ps.t} /* лівий маркер входу: ціна входу (висота середньої лінії) і початок */
+     else if(en==="t1"){if(ps.t>l.t0+g.iv)l.t1=ps.t} /* правий маркер: кінець позиції */
+     else if(en===0){l.t0=ps.t;l.p0=ps.p}else{l.t1=ps.t;l.p1=ps.p}}}}
+  }else cv.style.cursor=x>=g.pw?(y<g.ph?(tmTagHit.some(t=>Math.abs(t.y-y)<=8)?"pointer":"ns-resize"):"default"):y>=g.ph&&y<g.ph+AH?"ew-resize":tmTool==="cur"&&(tmHit(x,y)||(tmPlus&&Math.hypot(x-tmPlus.x,y-tmPlus.y)<=10)||tmBells.some(q=>Math.hypot(q.x-x,q.y-y)<=10))?"pointer":"crosshair";
+  tmSched();
+ });
+ const up=()=>{
+  if(tmDrw&&(tmDrw.moved||tmDrw.brush)){tmEndDraw();return}
+  if(tmMeas&&tmMeas.st==="draw"&&tmMeas.drag){tmMeas.st="fixed";tmSetTool("cur");tmSched();return}
+  if(tmBox){
+   const L=Math.min(tmBox.x0,tmBox.x1),R=Math.max(tmBox.x0,tmBox.x1),T=Math.min(tmBox.y0,tmBox.y1),B=Math.max(tmBox.y0,tmBox.y1);tmBox=null;
+   if(R-L>3||B-T>3){tmSelM=new Set(tmLs().filter(tmVis).filter(l=>tmAnch(l).some(([px,py])=>(px==null||(px>=L&&px<=R))&&(py==null||(py>=T&&py<=B)))).map(l=>l.id))}
+   tmSel=tmSelM.size===1?[...tmSelM][0]:null;if(tmSelM.size<2)tmSelM.clear();tmSyncLt();tmSched();return;
+  }
+  if(tmDrag&&tmDrag.multi){const d=tmDrag;tmDrag=null;if(d.moved){d.multi.forEach(([id])=>{const l=tmGetL(id);if(l)delete l.alS});tmSaveL()}tmSched();return}
+  if(tmDrag){const d=tmDrag;tmDrag=null;cv.style.cursor="crosshair";if(d.id&&d.moved){const l=tmGetL(d.id);if(l)delete l.alS;tmSaveL()}tmSched()}
+ };
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("pointerleave",()=>{if(!tmDrag&&!tmDrw){tmHov=null;tmSched()}});
+ cv.addEventListener("wheel",e=>{
+  const g=tmG;if(!g)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x>=g.pw&&y<g.ph){const f=e.deltaY<0?.87:1/.87,pp=g.pv(y),v=tmVobj(),lo0=v.auto===false?v.lo:g.lo,hi0=v.auto===false?v.hi:g.hi;v.auto=false;v.lo=pp-(pp-lo0)*f;v.hi=pp+(hi0-pp)*f;tmSched();return}
+  const q=tmVw(g.len,g.pw),f=Math.max(0,Math.min(1,x/g.pw));let n2=Math.round(q.n*(e.deltaY<0?.85:1/.85));if(n2===q.n)n2+=e.deltaY<0?-1:1;
+  tmSetV(g.len,q.s+f*q.n-f*n2+n2,n2);tmSched();
+ },{passive:false});
+ cv.addEventListener("dblclick",e=>{
+  const g=tmG;if(!g)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=tmVk();
+  if(tmBellOff(x,y))return;
+  {const th=x>=g.pw&&y<g.ph?tmTagHit.find(t=>Math.abs(t.y-y)<=8):null;if(th){tmIAAdd(th.ind,tm.iv);return}} // подвійний клік по ціні EMA/SMA на шкалі — сповіщення (один клік тягне шкалу)
+  if(x>=g.pw&&y<g.ph){const v=tmView[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
+  else if(x<g.pw&&y>=g.ph&&y<g.ph+AH){const o=tmView[k]||{},n={};if(o.auto===false){n.auto=false;n.lo=o.lo;n.hi=o.hi}tmView[k]=n}
+  else{const h=tmHit(x,y);if(!h)delete tmView[k];else if(h.l.ty==="long"||h.l.ty==="short"){tmDrag=null;tmPdOpen(h.l)}}
+  tmSched();
+ });
+ addEventListener("keydown",e=>{
+  if(!tmOn)return;const tg=(document.activeElement&&document.activeElement.tagName)||"";
+  if(!$("tms").hidden){ // вікно пошуку
+   if(e.key==="Escape"){e.preventDefault();tmSClose()}
+   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();tmSI+=e.key==="ArrowDown"?1:-1;tmSRender()}
+   else if(e.key==="Enter"){e.preventDefault();tmSPick(tmSI,e.shiftKey)}
+   return;
+  }
+  if(!$("tmpd").hidden){if(e.key==="Escape"){e.preventDefault();tmPdClose(false)}else if(e.key==="Enter"&&tg!=="SELECT"){e.preventDefault();tmPdClose(true)}return}
+  if(/INPUT|SELECT|TEXTAREA/.test(tg)||(document.activeElement&&document.activeElement.isContentEditable))return;
+  if(e.key.length===1&&/[a-z0-9]/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tmFlyClose();tmSOpen(e.key.toUpperCase());return}
+  if((e.key==="Delete"||e.key==="Backspace")&&(tmSel||tmSelM.size)&&!tmDrw){e.preventDefault();tmDelSel()}
+  else if(e.key==="Escape"){tmFlyClose();tmSelM.clear();tmBox=null;if(tmDrw){const id=tmMid();tmL[id]=(tmL[id]||[]).filter(l=>l.id!==tmDrw.id);tmDrw=null}tmMeas=null;tmSel=null;tmSetTool("cur");tmSyncLt();tmSched()}
+ });
+ if(typeof ResizeObserver==="function")new ResizeObserver(()=>tmSched()).observe($("tmcw"));else addEventListener("resize",tmSched);
+ // Пошук
+ $("tmsym").onclick=()=>tmSOpen("");
+ $("tmsi").addEventListener("input",()=>{tmSI=0;tmSRender()});
+ $("tmsx").onclick=tmSClose;
+ $("tms").addEventListener("pointerdown",e=>{if(e.target.id==="tms")tmSClose()});
+ $("tmsfl").onclick=e=>{const b=e.target.closest("[data-sf]");if(!b)return;tmSF=b.dataset.sf;[...$("tmsfl").children].forEach(c=>c.classList.toggle("on",c.dataset.sf===tmSF));tmSI=0;tmSRender();$("tmsi").focus()};
+ $("tmsl").onclick=e=>{const a=e.target.closest("[data-sa]");if(a){tmSPick(+a.dataset.sa,true);$("tmsi").focus();return}const r=e.target.closest("[data-si]");if(r)tmSPick(+r.dataset.si)};
+ // Список символів
+ const L=$("tmlist");
+ L.onclick=e=>{
+  const T=e.target,Q=s=>T.closest(s),a=Q("[data-ga]"),x=Q("[data-gx]"),r=Q(".tmr[data-s]"),gt=Q("[data-gt]"),gr=Q("[data-gr]"),gd=Q("[data-gd]"),gn=Q("[data-gnew]");
+  if(gt){const g=tm.g[+gt.dataset.gt];if(g){g.c=!g.c;tmSave();tmList()}return}
+  if(gr){const g=tm.g[+gr.dataset.gr];if(!g)return;const v=prompt("Нова назва списку:",g.n);if(v&&v.trim()){g.n=v.trim().slice(0,40);tmSave();tmList()}return}
+  if(gd){const gi=+gd.dataset.gd,g=tm.g[gi];if(!g)return;
+   if(tm.g.length<2){alert("Має лишитися хоча б один список.");return}
+   if(!confirm(`Видалити список ${g.n}?${g.s.length?`\n\nУ ньому символів: ${g.s.length} (${g.s.slice(0,8).map(tmDisp).join(", ")}${g.s.length>8?"…":""}). Вони зникнуть зі списку. Малюнки на їхніх графіках залишаться.`:""}`))return;
+   tm.g.splice(gi,1);tmSave();tmList();return}
+  if(gn){const v=prompt("Назва нового списку:","НОВИЙ СПИСОК");if(v&&v.trim()){tm.g.push({n:v.trim().slice(0,40),s:[],c:false});tmSave();tmList()}return}
+  if(a){const g=tm.g[+a.dataset.ga];if(!g)return;
+   const v=String(prompt(`Додати символ у ${g.n}.\nНаприклад: SOL, BTCUSDT, DVOL або символ TradingView, як NASDAQ:AAPL.\n(Або просто почніть друкувати на графіку — відкриється пошук.)`)||"").trim().toUpperCase().replace(/\s+/g,"");
+   if(!v)return;if(!/^[A-Z0-9_.!:-]{1,40}$/.test(v)){alert("Такий символ не підходить: "+v);return}
+   if(!g.s.includes(v)){g.s.push(v);g.c=false;tmSave();tmList();tmPoll(true)}return}
+  if(x){const[gi,si]=x.dataset.gx.split("|").map(Number),g=tm.g[gi];if(!g||g.s[si]==null)return;
+   if(!confirm(`Прибрати ${tmDisp(g.s[si])} зі списку ${g.n}? Малюнки на графіку цього символу залишаться.`))return;g.s.splice(si,1);tmSave();tmList();return}
+  if(r)tmPick(r.dataset.s);
+ };
+ L.onkeydown=e=>{const r=e.target;if((e.key==="Enter"||e.key===" ")&&r.classList&&r.classList.contains("tmr")){e.preventDefault();tmPick(r.dataset.s)}};
+ // Перетягування символів між списками
+ const clr=()=>L.querySelectorAll(".tmdo,.tmdg").forEach(n=>n.classList.remove("tmdo","tmdg"));
+ L.addEventListener("dragstart",e=>{
+  const r=e.target.closest&&e.target.closest(".tmr"),h=!r&&e.target.closest&&e.target.closest(".tmgh");
+  if(h){tmDnd={grp:+h.dataset.gh};h.classList.add("tmdr");try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",tm.g[+h.dataset.gh].n)}catch(z){}return}
+  if(!r)return;tmDnd={gi:+r.dataset.gi,si:+r.dataset.si};r.classList.add("tmdr");try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",r.dataset.s)}catch(z){}});
+ L.addEventListener("dragover",e=>{if(!tmDnd)return;
+  if(tmDnd.grp!=null){const h=e.target.closest(".tmgh,.tmnew");if(!h)return;e.preventDefault();clr();h.classList.add("tmdg");return}
+  const r=e.target.closest(".tmr"),h=e.target.closest(".tmgh");if(!r&&!h)return;e.preventDefault();clr();(r||h).classList.add(r?"tmdo":"tmdg")});
+ L.addEventListener("drop",e=>{if(!tmDnd)return;e.preventDefault();
+  if(tmDnd.grp!=null){const from=tmDnd.grp,h=e.target.closest(".tmgh"),nb=e.target.closest(".tmnew");tmDnd=null;clr();
+   let to=h?+h.dataset.gh:nb?tm.g.length:from;if(to!==from){const[g]=tm.g.splice(from,1);if(to>from)to--;tm.g.splice(to,0,g);tmSave()}tmList();return}
+  const d=tmDnd,r=e.target.closest(".tmr"),h=e.target.closest(".tmgh");tmDnd=null;clr();
+  if(r)tmMove(d.gi,d.si,+r.dataset.gi,+r.dataset.si);else if(h)tmMove(d.gi,d.si,+h.dataset.gh,null);else tmList()});
+ L.addEventListener("dragend",()=>{if(tmDnd){tmDnd=null;clr();tmList()}else if(tmListPend)tmList();L.querySelectorAll(".tmdr").forEach(n=>n.classList.remove("tmdr"))});
+}
+function tmPick(s){
+ if(tmDrw)tmEndDraw();if(tmPdL)tmPdClose(true);tm.sym=s;tmSel=null;tmSelM.clear();tmBox=null;tmMeas=null;tmHov=null;tmSave();tmList();tmHead();tmChart();
+}
+async function tmPoll(force){
+ if(tmBusy||(!force&&Date.now()-tmAt<15000))return;tmBusy=true;
+ try{
+  const a=await bget("/fapi/v1/ticker/24hr"),m={};
+  a.forEach(t=>{if(t&&t.symbol)m[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume||0}});tmFut=m;tmAt=Date.now();
+  // Чого немає на ф'ючерсах Binance — шукаємо на споті Binance, далі на ф'ючерсах Bybit (неіснуючі не перепитуємо)
+  const all=[...new Set(tm.g.flatMap(g=>g.s).concat([tm.sym]))],sp=new Set(),byS=new Set();
+  all.forEach(s=>{let q=s.match(/^BINANCE:([A-Z0-9]+)$/);if(q){sp.add(q[1]);return}q=s.match(/^BYBIT:([A-Z0-9]+)\.P$/);if(q){byS.add(q[1]);return}
+   if(s.includes(":")||TM_IDX[s]||TM_DVS[s])return;const b=tmBase(s);if(!m[b]&&!m["1000"+b]&&!(tmNo[b]&&tmNoBy[b])){sp.add(b);byS.add(b)}});
+  await Promise.all([...new Set([...sp,...byS])].map(async b=>{
+   if(sp.has(b)&&!tmNo[b]){try{const r=await fetch("https://api.binance.com/api/v3/ticker/24hr?symbol="+b);
+    if(r.ok){const t=await r.json();tmSpot[b]={p:+t.lastPrice,c:+t.priceChangePercent}}else if(r.status===400)tmNo[b]=1}catch(e){}}
+   if(byS.has(b)&&(tmNo[b]||!sp.has(b)||!tmSpot[b])&&!tmNoBy[b]){try{const j=await(await fetch("https://api.bybit.com/v5/market/tickers?category=linear&symbol="+b)).json(),t=j&&j.result&&Array.isArray(j.result.list)&&j.result.list[0];
+    if(t)tmBy[b]={p:+t.lastPrice,c:+t.price24hPcnt*100};else if(j&&j.retCode!=null)tmNoBy[b]=1}catch(e){}}
+  }));
+  // Індекси: QQQ — з ф'ючерсів Binance, Nasdaq 100 і S&P 500 — з Hyperliquid (trade.xyz)
+  const ix=all.filter(s=>TM_IXP[s]);
+  ix.forEach(s=>{const[src,sym]=TM_IXP[s][0].match(/^(\w+):(.*)$/).slice(1);if(src==="bf"&&m[sym])tmIx[s]={p:m[sym].p,c:m[sym].c}});
+  // Hyperliquid: токени зі списків (HL:…) та індекси — один запит на кожну потрібну біржу
+  const dexes=new Set(all.filter(s=>/^HL:/i.test(s)).map(s=>tmHlDex(s.slice(3))));
+  ix.forEach(s=>{if(TM_IXP[s][0].startsWith("hl:"))dexes.add(tmHlDex(TM_IXP[s][0].slice(3)))});
+  await Promise.all([...dexes].map(d=>tmHlCtx(d).catch(()=>{})));
+  ix.forEach(s=>{if(!TM_IXP[s][0].startsWith("hl:"))return;const v=tmHl[TM_IXP[s][0].slice(3)];if(v)tmIx[s]={p:v.p,c:v.c}});
+  // DVOL: остання ціна й зміна за 24 години
+  await Promise.all([...new Set(all.filter(s=>TM_DVS[s]).map(s=>TM_DVS[s]))].map(async c=>{try{const n=Date.now(),j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${c}&start_timestamp=${n-90e6}&end_timestamp=${n}&resolution=3600`),d=j.result.data;
+   if(d&&d.length){const last=+d[d.length-1][4],old=d.find(p=>p[0]>=n-864e5-36e5)||d[0];tmDv[c]={p:last,c:(last/+old[1]-1)*100}}}catch(e){}}));
+  // Відкриття денної свічки для колонки «1Д» (нові ринки і раз після 00:00 UTC)
+  await tmDayOpens(new Set(all.map(s=>tmDayId(s,tmRes(s)))));
+ }catch(e){}
+ tmBusy=false;
+ if(tmOn){tmList();tmHead();if(tmMid()!==tmShown)tmChart()}
+}
+function tmShow(){
+ if(!tmUi)tmUiInit();
+ tmList();tmHead();tmApR();tmPoll();
+ if(tmAt)tmChart();else{$("tmmain").classList.remove("tv");tmSched()}
+}
+setInterval(()=>{if(tmOn&&!passive&&!document.hidden)tmPoll()},5000);
+setInterval(()=>{tmTail()},2000);
+// Перевірка сповіщень термінала. Браузер у фоновій вкладці гальмує таймери (до разу на хвилину),
+// тому перевірки також запускаються з кожного повідомлення WebSocket Pairs Desk (через обгортку runAlerts, код Pairs Desk не змінено)
+let tmBgA=0,tmBgI=0;
+function tmBg(){if(tgMuted)return;const n=Date.now();if(n-tmBgA>=5000){tmBgA=n;tmCheckAl()}if(n-tmBgI>=10000){tmBgI=n;tmCheckIA()}}
+{const _ra=runAlerts;runAlerts=function(){_ra();try{tmBg()}catch(e){}}}
+setInterval(tmBg,2500);
 $("vtabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b&&b.dataset.v!==curView)showView(b.dataset.v)};
 // Журнал змінили в іншій вкладці браузера: оновлюємо, щоб стара копія не перезаписала нові записи
 addEventListener("storage",e=>{
@@ -2063,7 +3498,178 @@ addEventListener("pagehide",()=>{const o=tabRead();if(!passive&&o&&o.id===tabId)
 addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 let take=false;try{take=sessionStorage.getItem("pdtake")==="1";sessionStorage.removeItem("pdtake")}catch(e){}
 if(take)tabWrite();else beat();
-if(!passive){try{if(JSON.parse(localStorage.getItem("pd3view")||'""')==="journal")showView("journal")}catch(e){}loadU().then(()=>{cA.fix();cB.fix()});setInterval(()=>{if(!passive)loadU()},300000);syncAll()}
+if(!passive){try{const sv=JSON.parse(localStorage.getItem("pd3view")||'""');if(sv==="journal"||sv==="terminal")showView(sv)}catch(e){}loadU().then(()=>{cA.fix();cB.fix()});setInterval(()=>{if(!passive)loadU()},300000);syncAll()}
+</script>
+<script type="module">
+// ---------- Хмара: вхід і синхронізація через Firebase (проєкт desk-db0db) ----------
+// Синхронізуються pd3*, tj-v2, tj-hide, крім SKIP (токен Telegram pd3tg — НІКОЛИ; черги й стан перевірок сповіщень; вигляд екрана).
+// Firestore: users/{uid}/kv/{ключ} = {v: рядок, del, t: час збереження, dev}; users/{uid}/meta/guard = «я живий» сторожа.
+// Конфлікт: перемагає пізніше збереження (t). Без входу чи без мережі сторінка працює з localStorage, як раніше.
+// Свої службові ключі (не синхронізуються й не експортуються): pdsync (стан), pddev (id пристрою), pdmute, pdsyncbak, pdalive, pdgwarn.
+const FB="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
+const CFG={apiKey:"AIzaSyDTCmWri8brj3wl1Q-kLO815da8DD7qlhM",authDomain:"desk-db0db.firebaseapp.com",projectId:"desk-db0db",appId:"1:775029903439:web:40f154d47f0c80693bda3a"};
+const SKIP=new Set(["pd3tg","pd3q","pd3jq","pd3sig","pd3day","pd3view","pd3ctb","pd3sec","pd3col","pd3tf"]);
+const isSync=k=>!!k&&!SKIP.has(k)&&(k.startsWith("pd3")||k==="tj-v2"||k==="tj-hide");
+const $c=id=>document.getElementById(id);
+const h53=s=>{if(s==null)return null;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const newSt=()=>({uid:null,h:{},t:{},d:{}});
+let st;try{st=JSON.parse(lsG("pdsync")||"null")}catch(e){}if(!st||typeof st!=="object"||!st.h)st=newSt();
+const saveSt=()=>lsS("pdsync",JSON.stringify(st));
+let dev=lsG("pddev");if(!dev){dev=Math.random().toString(36).slice(2,10);lsS("pddev",dev)}
+const devName=(/iPhone|iPad/.test(navigator.userAgent)?"iPhone/iPad":/Android/.test(navigator.userAgent)?"Android":/Windows/.test(navigator.userAgent)?"Windows":/Mac/.test(navigator.userAgent)?"Mac":"інший")+" · "+dev.slice(0,4);
+const localSync=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSync(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+const tm=t=>new Date(t).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+let A=null,DB=null,F=null,user=null,unsubKV=null,unsubG=null,ready=false,pushing=false,lastChg=0,lastPush=0,err="",inbox={},lastInput=0,guard=null;
+// --- стан на екрані ---
+function show(){
+ const dot=$c("sdot"),s=$c("cst");if(!dot||!s)return;
+ $c("cin").hidden=!!user||!A;$c("cout").hidden=!user;$c("cmute").checked=!!tgMuted;
+ let txt,cls="";
+ if(!A)txt=err||"Хмара недоступна (немає зв’язку). Сторінка працює з даними цього браузера.";
+ else if(!user)txt="Вхід не виконано: дані лише в цьому браузері.";
+ else{
+  const n=Object.keys(st.d).length,email=user.email||"Акаунт";
+  if(err){txt=email+": "+err;cls="err"}
+  else if(Object.keys(inbox).length){txt="Є нові дані з іншого пристрою: сторінка оновиться, щойно ви 20 с нічого не клацатимете.";cls="wait"}
+  else if(!navigator.onLine){txt=email+": немає мережі, зміни збережуться в хмару пізніше"+(n?" ("+n+")":"");cls="wait"}
+  else if(n||!ready){txt=email+": синхронізація…";cls="wait"}
+  else{txt=email+": усе збережено в хмарі"+(lastPush?" ("+new Date(lastPush).toLocaleTimeString("uk-UA")+")":"");cls="ok"}
+ }
+ s.textContent=txt;dot.className="sdot "+cls;showGuard();
+}
+function showGuard(){
+ const g=$c("cgd");if(!g)return;
+ if(!user){g.textContent="";return}
+ if(!guard){g.textContent=tgMuted?"Сторож ще жодного разу не відзвітував.":"";return}
+ const age=Math.round((Date.now()-guard.t)/60000),me=guard.dev===dev;
+ if(me&&!tgMuted){g.textContent="Цей пристрій — сторож: надсилає сповіщення.";g.style.color="";return}
+ g.textContent=age<=5?`Сторож працює (${guard.name}, ${age<1?"щойно":age+" хв тому"}${guard.px>120?", але ціни не оновлюються "+Math.round(guard.px/60)+" хв":""}).`:`Увага: сторож мовчить ${age} хв (востаннє ${tm(guard.t)}, ${guard.name}).`;
+ g.style.color=age<=5&&!(guard.px>120)?"":"var(--short)";
+}
+// --- запис локальних змін у хмару ---
+function scan(){
+ if(!user||!ready||frozenStore||passive)return;
+ const cur=localSync(),now=Date.now();let ch=false;
+ new Set([...Object.keys(cur),...Object.keys(st.h)]).forEach(k=>{
+  const hv=k in cur?h53(cur[k]):null,old=k in st.h?st.h[k]:null;
+  if(hv!==old){st.h[k]=hv;st.t[k]=now;st.d[k]=1;ch=true}
+ });
+ if(ch){lastChg=now;saveSt();show()}
+ if(Object.keys(st.d).length&&(now-lastChg>=3000||now-lastPush>=15000))push();
+}
+async function push(){
+ if(pushing||!user||!DB)return;const ks=Object.keys(st.d);if(!ks.length)return;
+ pushing=true;const uid=user.uid,was={};
+ try{
+  const b=F.writeBatch(DB);
+  ks.forEach(k=>{const v=lsG(k);was[k]=st.h[k];b.set(F.doc(DB,"users",uid,"kv",k),{v:v==null?"":v,del:v==null,t:st.t[k]||Date.now(),dev})});
+  await b.commit();
+  if(user&&user.uid===uid){ks.forEach(k=>{if(st.h[k]===was[k])delete st.d[k]});saveSt()}
+  lastPush=Date.now();err="";
+ }catch(e){err="не вдалося зберегти в хмару ("+(e.code||e.message)+")";lastPush=Date.now()}
+ finally{pushing=false;show()}
+}
+// --- зміни з хмари: застосовуються, коли користувач нічого не робить, і сторінка перезавантажується ---
+function onKV(snap){
+ snap.docChanges().forEach(c=>{
+  if(c.type==="removed"||c.doc.metadata.hasPendingWrites)return;
+  const k=c.doc.id,x=c.doc.data();if(!isSync(k)||!x||typeof x.t!=="number")return;
+  const hv=x.del?null:h53(String(x.v)),old=k in st.h?st.h[k]:null;
+  if(hv===old){if(!st.d[k]&&(st.t[k]||0)<x.t){st.t[k]=x.t;saveSt()}delete inbox[k];return}
+  // у цьому браузері збережено пізніше: хмара має отримати нашу версію (напр., інший пристрій був без мережі й записав старішу)
+  if((st.t[k]||0)>=x.t){if((st.t[k]||0)>x.t&&!st.d[k]){st.d[k]=1;saveSt()}delete inbox[k];return}
+  inbox[k]=x;
+ });
+ ready=true;show();applyIn();
+}
+["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,()=>{lastInput=Date.now()},true));
+const jf=$c("jframe");if(jf)jf.addEventListener("load",()=>{try{["pointerdown","keydown","wheel","touchstart"].forEach(e=>jf.contentWindow.addEventListener(e,()=>{lastInput=Date.now()},true))}catch(e){}});
+function applyIn(){
+ Object.keys(inbox).forEach(k=>{if((st.t[k]||0)>=inbox[k].t)delete inbox[k]}); // тут уже збережено новіше
+ const ks=Object.keys(inbox);if(!ks.length||frozenStore||passive)return;
+ if(!(document.hidden||Date.now()-lastInput>20000))return; // користувач працює — чекаємо 20 с тиші
+ frozenStore=true; // сторінка більше нічого не записує до перезавантаження
+ ks.forEach(k=>{const x=inbox[k];try{if(x.del)localStorage.removeItem(k);else localStorage.setItem(k,String(x.v))}catch(e){}st.h[k]=x.del?null:h53(String(x.v));st.t[k]=x.t;delete st.d[k]});
+ saveSt();try{sessionStorage.setItem("pdsyncmsg",ks.length+"")}catch(e){}
+ location.reload();
+}
+setInterval(()=>{scan();applyIn();show()},2000);
+addEventListener("online",()=>{scan();show()});addEventListener("offline",show);
+try{const m=sessionStorage.getItem("pdsyncmsg");if(m){sessionStorage.removeItem("pdsyncmsg");setTimeout(()=>note("Оновлено даними з іншого пристрою (хмара)"),800)}}catch(e){}
+// --- перший вхід у цьому браузері: що робити, якщо дані є і тут, і в хмарі ---
+async function firstLogin(u){
+ const snap=await F.getDocs(F.collection(DB,"users",u.uid,"kv"));
+ const R={};let rt=0;snap.forEach(d=>{const x=d.data();if(isSync(d.id)&&x&&typeof x.t==="number"){R[d.id]=x;if(!x.del)rt=Math.max(rt,x.t)}});
+ const L=localSync(),now=Date.now(),rk=Object.keys(R).filter(k=>!R[k].del);
+ const same=rk.length===Object.keys(L).length&&rk.every(k=>L[k]===String(R[k].v));
+ const take=()=>{ // дані з хмари на цей пристрій; попередні дані цього браузера — у pdsyncbak
+  lsS("pdsyncbak",JSON.stringify({date:new Date().toISOString(),data:L}));
+  frozenStore=true;
+  Object.keys(L).forEach(k=>{if(!(k in R)||R[k].del)try{localStorage.removeItem(k)}catch(e){}});
+  st={uid:u.uid,h:{},t:{},d:{}};
+  Object.keys(R).forEach(k=>{const x=R[k];if(!x.del)try{localStorage.setItem(k,String(x.v))}catch(e){}st.h[k]=x.del?null:h53(String(x.v));st.t[k]=x.t});
+  saveSt();try{sessionStorage.setItem("pdsyncmsg","1")}catch(e){}location.reload();return false;
+ };
+ const upload=()=>{
+  st={uid:u.uid,h:{},t:{},d:{}};
+  Object.keys(L).forEach(k=>{st.h[k]=h53(L[k]);st.t[k]=now;st.d[k]=1});
+  rk.forEach(k=>{if(!(k in L)){st.h[k]=null;st.t[k]=now;st.d[k]=1}});
+  saveSt();return true;
+ };
+ if(!rk.length)return upload();
+ if(same||!Object.keys(L).length){if(same){st={uid:u.uid,h:{},t:{},d:{}};rk.forEach(k=>{st.h[k]=h53(L[k]);st.t[k]=R[k].t});saveSt();return true}return take()}
+ if(confirm(`У хмарі вже є дані (останнє збереження ${tm(rt)}).\n\nОК — завантажити дані з хмари на цей пристрій (поточні дані цього браузера замінюються; їх копія лишиться в браузері).\nСкасувати — інші варіанти.`))return take();
+ if(confirm("Замінити дані в хмарі даними ЦЬОГО пристрою?\n\nОК — так, у хмарі будуть дані цього браузера.\nСкасувати — вийти з акаунта, нічого не змінюючи."))return upload();
+ await F.signOut(A);return false;
+}
+async function startUser(u){
+ user=u;ready=false;err="";inbox={};show();
+ if(st.uid!==u.uid){
+  try{if(!await firstLogin(u))return}catch(e){err="не вдалося прочитати хмару ("+(e.code||e.message)+")";show();return}
+ }
+ unsubKV=F.onSnapshot(F.collection(DB,"users",u.uid,"kv"),onKV,e=>{err="хмара не відповідає ("+(e.code||e.message)+")";show()});
+ unsubG=F.onSnapshot(F.doc(DB,"users",u.uid,"meta","guard"),d=>{guard=d.exists()?d.data():null;showGuard()},()=>{});
+ scan();
+}
+function stopUser(){if(unsubKV)unsubKV();if(unsubG)unsubG();unsubKV=unsubG=null;user=null;guard=null;ready=false;inbox={};show()}
+// --- «я живий»: пристрій, що надсилає сповіщення (є токен, не вимкнено), щохвилини пише час у хмару і раз на добу пише в Telegram ---
+const dayS=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+setInterval(async()=>{
+ if(!user||!DB||passive)return;
+ const px=lastMsg?Math.round((Date.now()-lastMsg)/1000):9999;
+ if(!tgMuted&&tgReady()){
+  try{await F.setDoc(F.doc(DB,"users",user.uid,"meta","guard"),{t:Date.now(),dev,name:devName,px})}catch(e){}
+  if(new Date().getHours()>=9&&lsG("pdalive")!==dayS()){lsS("pdalive",dayS());tgSend("✅ Сторож працює ("+devName+"). Ціни "+(px<120?"оновлюються":"НЕ оновлюються "+Math.round(px/60)+" хв")+".")}
+ }else if(tgMuted&&tgReady()&&guard&&guard.dev!==dev&&Date.now()-guard.t>15*60000&&lsG("pdgwarn")!==String(guard.t)){
+  lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")
+ }
+},60000);
+// --- кнопки ---
+const aMsg=e=>({"auth/invalid-credential":"невірна пошта або пароль","auth/wrong-password":"невірна пошта або пароль","auth/user-not-found":"такого акаунта немає","auth/email-already-in-use":"акаунт з цією поштою вже є — натисніть «Увійти»","auth/weak-password":"пароль закороткий (від 6 символів)","auth/invalid-email":"пошта записана неправильно","auth/missing-password":"введіть пароль","auth/network-request-failed":"немає зв’язку","auth/too-many-requests":"забагато спроб, зачекайте кілька хвилин","auth/operation-not-allowed":"цей спосіб входу вимкнено в хмарі"}[e.code]||(e.code||e.message));
+const say=t=>{$c("cst").textContent=t};
+async function auth(kind){
+ if(!A)return;const em=$c("cem").value.trim(),pw=$c("cpw").value;
+ if(!em){say("Введіть пошту");return}
+ say(kind==="reg"?"Створюю акаунт…":"Вхід…");
+ try{await(kind==="reg"?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(A,em,pw);$c("cpw").value=""}
+ catch(e){say("Не вдалося: "+aMsg(e))}
+}
+$c("clog").onclick=()=>auth("in");$c("creg").onclick=()=>auth("reg");
+$c("cpw").addEventListener("keydown",e=>{if(e.key==="Enter")auth("in")});
+$c("crst").onclick=async()=>{const em=$c("cem").value.trim();if(!em){say("Спершу впишіть пошту");return}try{await F.sendPasswordResetEmail(A,em);say("Лист для зміни пароля надіслано на "+em)}catch(e){say("Не вдалося: "+aMsg(e))}};
+$c("cout").onclick=async()=>{if(!confirm("Вийти з акаунта? Дані на цьому пристрої залишаться, але більше не синхронізуватимуться."))return;try{scan();await push()}catch(e){}st=newSt();saveSt();await F.signOut(A)};
+$c("cmute").onchange=e=>{tgMuted=e.target.checked;lsS("pdmute",tgMuted?"1":"0");show()};
+show();
+// --- завантаження Firebase (якщо немає мережі — повтор щохвилини) ---
+async function boot(){
+ try{
+  const[a,b,c]=await Promise.all([import(FB+"app.js"),import(FB+"auth.js"),import(FB+"firestore.js")]);
+  F={...b,...c};const app=a.initializeApp(CFG);A=b.getAuth(app);DB=c.getFirestore(app);err="";
+  b.onAuthStateChanged(A,u=>{stopUser();if(u)startUser(u)});show();
+ }catch(e){err="";show();setTimeout(boot,60000)}
+}
+boot();
 </script>
 </body>
 </html>
