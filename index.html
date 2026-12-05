@@ -2512,7 +2512,7 @@ async function tmTail(){
  if(m.ex==="dv"&&Date.now()-(D.tt||0)<15000)return;
  const miss=tmMiss(D,tm.iv);if(miss>TM_TF[tm.iv].n){tmLoadK(m,tm.iv,true);return} // пропущено забагато — перевантажуємо все
  tmTailB=true;D.tt=Date.now();
- try{const r=await tmFetch(m,tm.iv,miss);tmMerge(key,r,tm.iv);if(D.R.length)tmLast[tmIdOf(m)]=D.R[D.R.length-1].c;tmSched()}catch(e){}
+ try{const r=await tmFetch(m,tm.iv,miss);tmMerge(key,r,tm.iv);if(D.R.length)tmLast[tmIdOf(m)]=D.R[D.R.length-1].c;tmSched();tmLiveRow()}catch(e){}
  finally{tmTailB=false}
 }
 // ---- Догрузка старих свічок, коли гортаєш графік уліво ----
@@ -3115,6 +3115,17 @@ function tmHead(){
  [...$("tmiv").children].forEach(b=>b.classList.toggle("on",b.dataset.iv===tm.iv));
  $("tmib").hidden=r.ex==="tv"; if(Date.now()-tmMsgT>8000){const h=$("tmhint");h.classList.remove("tmwarn");h.textContent=r.ex==="tv"?"Віджет TradingView: малюнки й індикатори не зберігаються, сповіщень немає.":TM_HINT}
 }
+// Ціна в рядку списку: для символу на графіку — та сама, що на графіку (оновлюється кожні 2 с), для інших — з загального опиту (раз на 15 с)
+function tmRowP(s,r){
+ if(s===tm.sym&&r.ex!=="tv"){const p=tmLast[tmIdOf(r)];if(p>0)return p}
+ return r.t?r.t.p:null;
+}
+// Після оновлення графіка: шапка й рядок(и) цього символу в списку — без перемальовування всього списку
+function tmLiveRow(){
+ if(!tmOn)return;tmHead();if(tmDnd)return;
+ const s=tm.sym,r=tmRes(s),p=tmRowP(s,r);if(!p)return;
+ document.querySelectorAll("#tmlist .tmr").forEach(e=>{if(e.dataset.s!==s)return;const a=e.querySelector(".tmp"),c=e.querySelector(".tmc");if(a)a.textContent=tmFmt(p);if(c)c.innerHTML=tmPct(tmDC(s,r,p))});
+}
 // ---- Список символів: групи згортаються, символи перетягуються між групами ----
 function tmList(){
  if(tmDnd){tmListPend=true;return} // не перемальовуємо посеред перетягування
@@ -3122,7 +3133,7 @@ function tmList(){
  const AS={};tmAllAl().forEach(o=>{if(o.f)AS[o.mid]="f";else if(!AS[o.mid])AS[o.mid]="a"}); // стан дзвіночка біля токена
  $("tmlist").innerHTML=tm.g.map((g,gi)=>`<div class="tmgh${g.c?" col":""}" data-gh="${gi}" draggable="true" title="Перетягніть, щоб пересунути список вище або нижче"><button type="button" class="tmgt" data-gt="${gi}" aria-expanded="${!g.c}" title="${g.c?"Розгорнути":"Згорнути"}"><span class="tmch" aria-hidden="true">▾</span>${tmEsc(g.n)}${g.c?` <span class="tmgn">${g.s.length}</span>`:""}</button><span class="tmgx"><button type="button" class="tmadd" data-gr="${gi}" title="Перейменувати список" aria-label="Перейменувати ${tmEsc(g.n)}">✎</button><button type="button" class="tmadd" data-gd="${gi}" title="Видалити список" aria-label="Видалити ${tmEsc(g.n)}">×</button></span></div>`+
   (g.c?"":g.s.map((s,si)=>{const r=tmRes(s),t=r.t,al=r.ex!=="tv"&&AS[tmIdOf(r)];
-   return `<div class="tmr${s===tm.sym?" on":""}" role="button" tabindex="0" draggable="true" data-s="${tmEsc(s)}" data-gi="${gi}" data-si="${si}" title="${tmEsc(r.ex==="tv"?"TradingView "+r.tv:r.src||"")} · перетягніть, щоб перемістити"><span class="tmn">${tmEsc(tmDisp(s))}${al?(al==="f"?TM_BELL.replace("<svg ",'<svg class="f" '):TM_BELL).replace("<svg ",`<svg role="img" aria-label="${al==="f"?"Сповіщення спрацювало":"Є сповіщення"}" `):""}</span><span class="tmp">${t?tmEsc(tmFmt(t.p)):"—"}</span><span class="tmc">${t?tmPct(tmDC(s,r,t.p)):""}</span><button type="button" class="tmx" data-gx="${gi}|${si}" title="Прибрати зі списку" aria-label="Прибрати ${tmEsc(s)}">×</button></div>`}).join(""))).join("")
+   return `<div class="tmr${s===tm.sym?" on":""}" role="button" tabindex="0" draggable="true" data-s="${tmEsc(s)}" data-gi="${gi}" data-si="${si}" title="${tmEsc(r.ex==="tv"?"TradingView "+r.tv:r.src||"")} · перетягніть, щоб перемістити"><span class="tmn">${tmEsc(tmDisp(s))}${al?(al==="f"?TM_BELL.replace("<svg ",'<svg class="f" '):TM_BELL).replace("<svg ",`<svg role="img" aria-label="${al==="f"?"Сповіщення спрацювало":"Є сповіщення"}" `):""}</span>${(()=>{const p=tmRowP(s,r);return `<span class="tmp">${p?tmEsc(tmFmt(p)):"—"}</span><span class="tmc">${p?tmPct(tmDC(s,r,p)):""}</span>`})()}<button type="button" class="tmx" data-gx="${gi}|${si}" title="Прибрати зі списку" aria-label="Прибрати ${tmEsc(s)}">×</button></div>`}).join(""))).join("")
   +`<button type="button" class="tmnew" data-gnew="1">+ Новий список</button>`;
 }
 function tmMove(gi,si,tg,ti){
@@ -3424,11 +3435,26 @@ function tmUiInit(){
 function tmPick(s){
  if(tmDrw)tmEndDraw();if(tmPdL)tmPdClose(true);tm.sym=s;tmSel=null;tmSelM.clear();tmBox=null;tmMeas=null;tmHov=null;tmSave();tmList();tmHead();tmChart();
 }
+// Опит цін списку (лише поки відкритий термінал). Частота:
+//  2 с — ціни всіх ф'ючерсів Binance легким запитом ticker/price (вага 2);
+//  5 с — спот Binance, Bybit, Hyperliquid (токени HL, NASDAQ, SP500);
+//  15 с — DVOL (Deribit дає погодинні дані); 60 с — важкий ticker/24hr (вага 40): обсяги й зміна за 24 год для пошуку.
+let tmAtF=0,tmAt5=0,tmAtD=0;
 async function tmPoll(force){
- if(tmBusy||(!force&&Date.now()-tmAt<15000))return;tmBusy=true;
+ const now=Date.now();if(tmBusy||(!force&&now-tmAtF<1900))return;
+ const full=force||!tmAt||now-tmAt>=60000,mid=full||now-tmAt5>=5000,dvN=full||now-tmAtD>=15000;
+ tmBusy=true;tmAtF=now;
  try{
-  const a=await bget("/fapi/v1/ticker/24hr"),m={};
-  a.forEach(t=>{if(t&&t.symbol)m[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume||0}});tmFut=m;tmAt=Date.now();
+  if(!full){
+   const a=await bget("/fapi/v1/ticker/price");
+   if(Array.isArray(a))a.forEach(t=>{const o=t&&tmFut[t.symbol];if(o&&+t.price>0)o.p=+t.price});
+   for(const s in TM_IXP){const v=TM_IXP[s][0];if(v.startsWith("bf:")&&tmIx[s]&&tmFut[v.slice(3)])tmIx[s].p=tmFut[v.slice(3)].p} // QQQ
+  }
+  if(!mid)throw 0; // далі — лише раз на 5 с
+  tmAt5=now;
+  let m=tmFut;
+  if(full){const a=await bget("/fapi/v1/ticker/24hr");m={};
+   a.forEach(t=>{if(t&&t.symbol)m[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume||0}});tmFut=m;tmAt=Date.now()}
   // Чого немає на ф'ючерсах Binance — шукаємо на споті Binance, далі на ф'ючерсах Bybit (неіснуючі не перепитуємо)
   const all=[...new Set(tm.g.flatMap(g=>g.s).concat([tm.sym]))],sp=new Set(),byS=new Set();
   all.forEach(s=>{let q=s.match(/^BINANCE:([A-Z0-9]+)$/);if(q){sp.add(q[1]);return}q=s.match(/^BYBIT:([A-Z0-9]+)\.P$/);if(q){byS.add(q[1]);return}
@@ -3447,21 +3473,27 @@ async function tmPoll(force){
   ix.forEach(s=>{if(TM_IXP[s][0].startsWith("hl:"))dexes.add(tmHlDex(TM_IXP[s][0].slice(3)))});
   await Promise.all([...dexes].map(d=>tmHlCtx(d).catch(()=>{})));
   ix.forEach(s=>{if(!TM_IXP[s][0].startsWith("hl:"))return;const v=tmHl[TM_IXP[s][0].slice(3)];if(v)tmIx[s]={p:v.p,c:v.c}});
-  // DVOL: остання ціна й зміна за 24 години
-  await Promise.all([...new Set(all.filter(s=>TM_DVS[s]).map(s=>TM_DVS[s]))].map(async c=>{try{const n=Date.now(),j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${c}&start_timestamp=${n-90e6}&end_timestamp=${n}&resolution=3600`),d=j.result.data;
-   if(d&&d.length){const last=+d[d.length-1][4],old=d.find(p=>p[0]>=n-864e5-36e5)||d[0];tmDv[c]={p:last,c:(last/+old[1]-1)*100}}}catch(e){}}));
+  // DVOL: остання ціна й зміна за 24 години (раз на 15 с)
+  if(dvN){tmAtD=now;await Promise.all([...new Set(all.filter(s=>TM_DVS[s]).map(s=>TM_DVS[s]))].map(async c=>{try{const n=Date.now(),j=await tmJ(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${c}&start_timestamp=${n-90e6}&end_timestamp=${n}&resolution=3600`),d=j.result.data;
+   if(d&&d.length){const last=+d[d.length-1][4],old=d.find(p=>p[0]>=n-864e5-36e5)||d[0];tmDv[c]={p:last,c:(last/+old[1]-1)*100}}}catch(e){}}))}
   // Відкриття денної свічки для колонки «1Д» (нові ринки і раз після 00:00 UTC)
   await tmDayOpens(new Set(all.map(s=>tmDayId(s,tmRes(s)))));
- }catch(e){}
+ }catch(e){} // throw 0 — звичайний вихід після швидкої частини
  tmBusy=false;
- if(tmOn){tmList();tmHead();if(tmMid()!==tmShown)tmChart()}
+ // Список повністю перемальовуємо лише разом із важким опитом (раз на хвилину) або на вимогу, інакше — лише ціни в рядках (не збиває клік і перетягування)
+ if(tmOn){if(force||tmAt>=now)tmList();else tmListPx();tmHead();if(tmMid()!==tmShown)tmChart()}
+}
+function tmListPx(){
+ if(tmDnd)return;
+ document.querySelectorAll("#tmlist .tmr").forEach(e=>{const s=e.dataset.s,r=tmRes(s),p=tmRowP(s,r),a=e.querySelector(".tmp"),c=e.querySelector(".tmc");
+  if(a)a.textContent=p?tmFmt(p):"—";if(c)c.innerHTML=p?tmPct(tmDC(s,r,p)):""});
 }
 function tmShow(){
  if(!tmUi)tmUiInit();
  tmList();tmHead();tmApR();tmPoll();
  if(tmAt)tmChart();else{$("tmmain").classList.remove("tv");tmSched()}
 }
-setInterval(()=>{if(tmOn&&!passive&&!document.hidden)tmPoll()},5000);
+setInterval(()=>{if(tmOn&&!passive&&!document.hidden)tmPoll()},2000);
 setInterval(()=>{tmTail()},2000);
 // Перевірка сповіщень термінала. Браузер у фоновій вкладці гальмує таймери (до разу на хвилину),
 // тому перевірки також запускаються з кожного повідомлення WebSocket Pairs Desk (через обгортку runAlerts, код Pairs Desk не змінено)
