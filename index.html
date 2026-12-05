@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pairs Desk Live — парний трейдинг криптовалют</title>
+<title>Trading tools</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -507,9 +507,9 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
 <div class="wrap">
 <header>
  <div class="hleft">
-  <h1>Pairs Desk Live</h1>
+  <h1>Trading tools</h1>
   <div class="seg vtabs" id="vtabs" role="tablist" aria-label="Розділи">
-   <button type="button" role="tab" data-v="desk" class="on" aria-selected="true">Pairs Desk</button>
+   <button type="button" role="tab" data-v="desk" class="on" aria-selected="true">Пари</button>
    <button type="button" role="tab" data-v="terminal" aria-selected="false">Термінал</button>
    <button type="button" role="tab" data-v="journal" aria-selected="false">Журнал угод</button>
   </div>
@@ -519,7 +519,7 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
     <button class="go alt" id="aexp" type="button">Експортувати все</button>
     <button class="go alt" id="aimp" type="button">Імпортувати все</button><input type="file" id="afile" accept=".json,application/json" hidden>
     <p id="ast" role="status"></p>
-    <p>Один файл .json із даними Pairs Desk і журналу. У ньому є токен бота Telegram, тож файл нікому не передавайте. Імпорт замінює всі поточні дані; перед заміною їх копія автоматично зберігається файлом.</p>
+    <p>Один файл .json із даними вкладок «Пари», «Термінал» і журналу. У ньому є токен бота Telegram, тож файл нікому не передавайте. Імпорт замінює всі поточні дані; перед заміною їх копія автоматично зберігається файлом.</p>
     <div class="csec">
      <b>Хмара (однакові дані на всіх пристроях)</b>
      <p id="cst" role="status">Підключення…</p>
@@ -758,6 +758,7 @@ td.x{width:70px;white-space:nowrap;text-align:right}
 .tot td{border-top:2px solid var(--line-hi);padding-top:9px;padding-bottom:6px}
 .cols table{table-layout:fixed}
 .tab.cur{box-shadow:inset 0 0 0 1px var(--mute)}
+.tabs .ysel{width:auto;min-width:0;flex:none;padding:5px 8px;margin:0 4px;border:1px solid var(--line-hi);background:var(--surf2);color:#fff;font:700 12.5px var(--mono);cursor:pointer}
 .hd{display:flex;gap:6px}
 .hrow{display:block}
 .eye{position:absolute;top:12px;left:12px;padding:5px 7px;border-radius:6px;line-height:0;color:var(--mute)}.eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -795,12 +796,18 @@ td.x{width:70px;white-space:nowrap;text-align:right}
 <div id="toast" role="status"></div>
 <script>
 const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const seed=()=>({months:MN.map((n,i)=>({id:'2026-'+String(i+1).padStart(2,'0'),name:n,pairs:[],specs:[]}))});
+const seed=()=>({months:MN.map((n,i)=>({id:new Date().getFullYear()+'-'+String(i+1).padStart(2,'0'),name:n,pairs:[],specs:[]}))});
+// Новий рік: додаємо 12 місяців цього року, якщо їх ще немає (місяці впорядковано за роком і місяцем)
+function ensureY(y){if(S.months.some(m=>m.id.startsWith(y+'-')))return false;MN.forEach((n,i)=>S.months.push({id:y+'-'+String(i+1).padStart(2,'0'),name:n,pairs:[],specs:[]}));S.months.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return true}
+const yrs=()=>[...new Set(S.months.map(m=>m.id.slice(0,4)).filter(y=>/^\d{4}$/.test(y)))];
+// Назва місяця з роком, коли в журналі більше одного року
+const mName=m=>yrs().length>1&&/^\d{4}-/.test(m.id)?m.name+' '+m.id.slice(0,4):m.name;
+const curId=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 let S,view='all',dl=null;
 const L=(t,r,c)=>[t,'long',r,c],T='перенос';
 const DATA={5:{p:[],s:[]},6:{p:[],s:[]},7:{p:[],s:[]},8:{p:[],s:[]},9:{p:[],s:[]},11:{p:[],s:[]}};
 function fillM(m,d){m.pairs=d.p.map(([pair,result,c])=>({pair,result,c:c||''}));m.specs=d.s.map(([token,side,result,c])=>({token,side,result,c:c||''}))}
-function load(){try{const j=localStorage.getItem('tj-v2');if(j){S=JSON.parse(j);S.filled=S.filled||[5,6,7,8,9];S.months.forEach(m=>{const k=+m.id.slice(5);if(DATA[k]&&!S.filled.includes(k)){if(!m.pairs.length&&!m.specs.length)fillM(m,DATA[k]);S.filled.push(k)}});save();return}}catch(e){}
+function load(){try{const j=localStorage.getItem('tj-v2');if(j){S=JSON.parse(j);S.filled=S.filled||[5,6,7,8,9];S.months.forEach(m=>{const k=+m.id.slice(5);if(DATA[k]&&!S.filled.includes(k)){if(!m.pairs.length&&!m.specs.length)fillM(m,DATA[k]);S.filled.push(k)}});ensureY(new Date().getFullYear());save();return}}catch(e){}
  S=seed();S.months.forEach(m=>{const d=DATA[+m.id.slice(5)];if(d)fillM(m,d)});S.filled=Object.keys(DATA).map(Number)}
 function save(){try{localStorage.setItem('tj-v2',JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -815,9 +822,15 @@ const cls=n=>n>0?'pos':n<0?'neg':'';
 const tot=m=>({p:sum(m.pairs),s:sum(m.specs),t:sum(m.pairs)+sum(m.specs)});
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 
-function tabs(){$('#tabs').innerHTML=['all','an',...S.months.map(m=>m.id)].map(id=>{
- const mm=S.months.find(m=>m.id===id);const n=id==='all'?'Загальні':id==='an'?'Аналітика':(+id.slice(5)||mm.name);
- return `<button class="tab${id.slice(5)===String(new Date().getMonth()+1).padStart(2,'0')?' cur':''}" role="tab" aria-selected="${id===view}" data-v="${id}" title="${mm?mm.name:n}">${n}</button>`}).join('')}
+// Рік, місяці якого показано (випадне меню перед місяцями); за замовчуванням — поточний
+let yr=String(new Date().getFullYear());
+const yMonths=()=>S.months.filter(m=>m.id.startsWith(yr+'-')||!/^\d{4}-/.test(m.id));
+function tabs(){const Y=yrs();if(!Y.includes(yr))yr=Y[Y.length-1]||String(new Date().getFullYear());
+ const sel=`<select id="ysel" class="ysel" aria-label="Рік" title="Рік">${Y.map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>`;
+ // Порядок: Загальні, Аналітика, список років, місяці вибраного року
+ const btn=id=>{const mm=S.months.find(m=>m.id===id);const n=id==='all'?'Загальні':id==='an'?'Аналітика':(+id.slice(5)||mm.name);
+  return `<button class="tab${id===curId()?' cur':''}" role="tab" aria-selected="${id===view}" data-v="${id}" title="${mm?esc(mName(mm)):id==='all'?'Підсумок за '+yr:n}">${n}</button>`};
+ $('#tabs').innerHTML=['all','an'].map(btn).join('')+sel+yMonths().map(m=>btn(m.id)).join('')}
 
 function stats(m){const all=[...m.pairs,...m.specs].filter(r=>r.result!=null&&r.result!==''&&+r.result!==0).map(r=>+r.result);
  const t=tot(m),w=all.filter(x=>x>0).length;
@@ -844,17 +857,17 @@ function analytics(){const P=S.months.flatMap(m=>m.pairs),Q=S.months.flatMap(m=>
 function render(){tabs();const main=$('#main');
  if(view==='an'){main.innerHTML=analytics();return}
  if(view==='all'){
-  const T=S.months.map(m=>({m,...tot(m)}));const grand=T.reduce((a,x)=>a+x.t,0);
+  const T=yMonths().map(m=>({m,...tot(m)}));const grand=T.reduce((a,x)=>a+x.t,0);
   const mx=Math.max(1,...T.map(x=>Math.abs(x.t)));let cum=0;
   const best=T.reduce((a,x)=>x.t>a.t?x:a,T[0]);
-  main.innerHTML=`<div class="bento"><div class="card hero"><div class="lbl hrow"><span>Підсумок за весь період</span>${EYE}</div><div class="big sum ${cls(grand)}">${fmt(grand)}</div><div class="lbl sum">Найкращий місяць: ${esc(best.m.name)} (${fmt(best.t)})</div></div>
+  main.innerHTML=`<div class="bento"><div class="card hero"><div class="lbl hrow"><span>Підсумок за ${yr} рік</span>${EYE}</div><div class="big sum ${cls(grand)}">${fmt(grand)}</div><div class="lbl sum">Найкращий місяць: ${esc(best.m.name)} (${fmt(best.t)})</div></div>
   <div class="card st"><div class="lbl">Парні трейди</div><div class="val sum ${cls(T.reduce((a,x)=>a+x.p,0))}">${fmt(T.reduce((a,x)=>a+x.p,0))}</div></div>
   <div class="card st"><div class="lbl">Спекуляції</div><div class="val sum ${cls(T.reduce((a,x)=>a+x.s,0))}">${fmt(T.reduce((a,x)=>a+x.s,0))}</div></div></div>
   <details class="card dd" open><summary>Таблиця</summary><div class="tw"><table><tr><th>Місяць</th><th style="text-align:right">Парні</th><th style="text-align:right">Спекуляції</th><th style="text-align:right">Всього</th></tr>
   ${T.map(x=>{cum+=x.t;return `<tr><td>${esc(x.m.name)}</td><td style="text-align:right" class="sum ${cls(x.p)}">${fmt(x.p)}</td><td style="text-align:right" class="sum ${cls(x.s)}">${fmt(x.s)}</td><td style="text-align:right" class="sum ${cls(x.t)}"><b>${fmt(x.t)}</b></td></tr>`}).join('')}${(()=>{const p=T.reduce((a,x)=>a+x.p,0),s=T.reduce((a,x)=>a+x.s,0);return `<tr class="tot"><td><b>Всього</b></td><td style="text-align:right" class="sum ${cls(p)}"><b>${fmt(p)}</b></td><td style="text-align:right" class="sum ${cls(s)}"><b>${fmt(s)}</b></td><td style="text-align:right" class="sum ${cls(grand)}"><b>${fmt(grand)}</b></td></tr>`})()}</table></div></details>`;
   return}
  const m=S.months.find(x=>x.id===view),s=stats(m);
- main.innerHTML=`<div class="bento"><div class="card hero" style="grid-column:span 12"><div class="lbl hrow"><span>Всього за ${esc(m.name.toLowerCase())}</span>${EYE}</div><div class="big sum" id="sT"></div><div class="lbl" id="sN"></div></div></div>
+ main.innerHTML=`<div class="bento"><div class="card hero" style="grid-column:span 12"><div class="lbl hrow"><span>Всього за ${esc(mName(m).toLowerCase())}</span>${EYE}</div><div class="big sum" id="sT"></div><div class="lbl" id="sN"></div></div></div>
  <div class="cols"><div class="card"><h2>Парні трейди <span class="hd"><span class="chip" id="wP"></span><span class="chip sum" id="cP"></span></span></h2><div class="tw"><table><tr><th style="width:34px"></th><th>Пара</th><th style="text-align:right;width:110px">Результат</th><th style="width:76px"></th></tr>${rows(m,'pairs')}</table></div><button class="add" data-add="pairs">+ Додати пару</button></div>
  <div class="card"><h2>Спекуляції <span class="hd"><span class="chip" id="wS"></span><span class="chip sum" id="cS"></span></span></h2><div class="tw"><table><tr><th style="width:34px"></th><th>Токен</th><th style="width:104px">Лонг / шорт</th><th style="text-align:right;width:110px">Результат</th><th style="width:76px"></th></tr>${rows(m,'specs')}</table></div><button class="add" data-add="specs">+ Додати угоду</button></div></div>`;
  upd()}
@@ -877,8 +890,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.pen){const key=d.pen+d.i,was=openC.has(key);if(was)openC.delete(key);else openC.add(key);render();if(was)return;const e=document.querySelector(`input.ci[data-k="${d.pen}"][data-i="${d.i}"]`);if(e)e.focus()}});
 
 const csvEsc=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function toCsv(){const o=[['Місяць','Тип','Назва','Лонг/шорт','Результат','Коментар']];
- S.months.forEach(m=>{m.pairs.forEach(r=>o.push([m.name,'Парний трейд',r.pair,'',r.result??'',r.c||'']));m.specs.forEach(r=>o.push([m.name,'Спекуляція',r.token,r.side,r.result??'',r.c||'']))});
+function toCsv(){const o=[['Місяць','Тип','Назва','Лонг/шорт','Результат','Коментар','Рік']];
+ S.months.forEach(m=>{const y=/^\d{4}-/.test(m.id)?m.id.slice(0,4):'';m.pairs.forEach(r=>o.push([m.name,'Парний трейд',r.pair,'',r.result??'',r.c||'',y]));m.specs.forEach(r=>o.push([m.name,'Спекуляція',r.token,r.side,r.result??'',r.c||'',y]))});
  return '\ufeff'+o.map(r=>r.map(csvEsc).join(',')).join('\r\n')}
 async function out(name,data){if(!dl){toast('Збереження файлів недоступне в цьому вікні');return}
  try{await dl.save({filename:name,data});toast('Файл збережено')}catch(e){if(e&&e.code!=='declined')toast('Не вдалося зберегти файл')}}
@@ -894,14 +907,17 @@ function parseCsv(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^\ufeff/,'
  if(c||r.length){r.push(c);rows.push(r)}return rows.slice(1).filter(r=>r.length>=5)}
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const t=await f.text();
-  if(f.name.endsWith('.json')){const j=JSON.parse(t);if(!Array.isArray(j.months))throw 0;S=j}
+  if(f.name.endsWith('.json')){const j=JSON.parse(t);if(!Array.isArray(j.months)||!j.months.every(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&Array.isArray(m.pairs)&&Array.isArray(m.specs)))throw 0;S=j;ensureY(new Date().getFullYear())}
   else{S=seed();S.months.forEach(m=>{m.pairs=[];m.specs=[]});
-   parseCsv(t).forEach(([mn,type,name,side,res,c])=>{let m=S.months.find(x=>x.name===mn);if(!m){m={id:'x-'+mn,name:mn,pairs:[],specs:[]};S.months.push(m)}
+   parseCsv(t).forEach(([mn,type,name,side,res,c,yr])=>{const y=/^\d{4}$/.test(yr||'')?yr:'';if(y)ensureY(y);let m=S.months.find(x=>x.name===mn&&(!y||x.id.startsWith(y+'-')));if(!m){m={id:'x-'+mn,name:mn,pairs:[],specs:[]};S.months.push(m)}
     const v=res===''?null:+res;if(type.startsWith('Парн'))m.pairs.push({pair:name,result:v,c:c||''});else m.specs.push({token:name,side:side,result:v,c:c||''})})}
   fixP();save();view='all';render();toast('Дані імпортовано')}catch(err){toast('Не вдалося прочитати файл')}};
 
 function fixP(){S.months.forEach(m=>m.pairs.forEach(r=>{if(r.pair)r.pair=String(r.pair).replace(/\\/g,'/')}))}
-load();fixP();{const k=String(new Date().getMonth()+1).padStart(2,'0'),m=S.months.find(x=>x.id.slice(5)===k);if(m)view=m.id}applyHide();render();
+load();fixP();{const m=S.months.find(x=>x.id===curId());if(m)view=m.id}applyHide();render();
+// Інший рік: відкриваємо той самий місяць у ньому (або «Загальні»)
+document.addEventListener('change',e=>{if(e.target.id!=='ysel')return;const mm=/^\d{4}-\d{2}$/.test(view)?view.slice(5):null;yr=e.target.value;openC.clear();
+ view=view==='an'?'an':mm&&S.months.some(x=>x.id===yr+'-'+mm)?yr+'-'+mm:'all';render()});
 (async()=>{try{dl=await claude.use('downloads')}catch(e){}if(!dl)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}})();
 <\/script>
 </body>
@@ -975,7 +991,7 @@ try{const f=JSON.parse(localStorage.getItem("pd3ctb")||"null");if(f&&typeof f.x=
 const saveC=()=>{try{lsSet("pd3ctb",JSON.stringify(ctbPos))}catch(e){}};
 // ---------- Автозапис пари в журнал при першому вході ----------
 // jMap["A/B"] — id рядка журналу поточної угоди, jQ — черга на запис. Дані журналу лежать у localStorage "tj-v2"
-let jMap={},jQ=[];
+let jMap={},jQ=[];const JMN=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
 try{const f=JSON.parse(localStorage.getItem("pd3jm")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))jMap=f}catch(e){}
 try{const f=JSON.parse(localStorage.getItem("pd3jq")||"[]");if(Array.isArray(f))jQ=f}catch(e){}
 const saveJ=()=>{try{lsSet("pd3jm",JSON.stringify(jMap));lsSet("pd3jq",JSON.stringify(jQ))}catch(e){}};
@@ -998,7 +1014,7 @@ function flushJ(){
  if(!raw){
   // Журнал у цьому браузері ще нічого не зберігав: хай сам підготує свої записи, тоді допишемо пару
   const y=new Date().getFullYear();
-  try{lsSet("tj-v2",JSON.stringify({filled:[],pdInit:1,months:["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"].map((name,i)=>({id:y+"-"+String(i+1).padStart(2,"0"),name,pairs:[],specs:[]}))}))}catch(e){return}
+  try{lsSet("tj-v2",JSON.stringify({filled:[],pdInit:1,months:JMN.map((name,i)=>({id:y+"-"+String(i+1).padStart(2,"0"),name,pairs:[],specs:[]}))}))}catch(e){return}
   jLoaded=true;loadJ();return;
  }
  let S;try{S=JSON.parse(raw);if(!Array.isArray(S.months))throw 0}catch(e){note("Не вдалося записати пару в журнал: дані журналу пошкоджено.");return}
@@ -1007,6 +1023,8 @@ function flushJ(){
  const name=it.k;
  // Вхід прибрали й поставили знову, а рядок ще без результату: другий не додаємо
  if(prev&&(prev.result==null||prev.result==="")){jMap[it.k]=it.old;jQ.shift();saveJ();return}
+ // Новий рік: у журналі ще немає його місяців — додаємо всі 12
+ {const y=it.mon.slice(0,4);if(/^\d{4}-\d{2}$/.test(it.mon)&&!S.months.some(x=>String(x.id).startsWith(y+"-"))){JMN.forEach((name,i)=>S.months.push({id:y+"-"+String(i+1).padStart(2,"0"),name,pairs:[],specs:[]}));S.months.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)}}
  const m=S.months.find(x=>x.id===it.mon);
  if(!m||!Array.isArray(m.pairs)){if(!it.warn){it.warn=1;saveJ();note(`У журналі немає місяця ${it.mon}, тому пару ${name} поки не записано.`)}return}
  if(!rows.some(r=>r.pd===it.id)){
@@ -1058,7 +1076,41 @@ function ensure(sym,t,force){
 function mergeK(key,t,rows,t0,full){
  const m=new Map();(K[key]||[]).forEach(x=>{if(!full||x.w>=t0)m.set(x.t,x)});
  rows.forEach(x=>{const o=m.get(x[0]);if(!(o&&o.w>=t0))m.set(x[0],{t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],f:t0})});
- K[key]=[...m.values()].sort((a,b)=>a.t-b.t).slice(-((KLIM[t]||300)+50));dirty=true;
+ const old=K[key],nk=[...m.values()].sort((a,b)=>a.t-b.t).slice(-((KLIM[t]||300)+50));
+ // Є догружена стара історія: свічки, що випали з початку K, переносимо в неї, щоб не було дірки
+ const xo=XO[key];if(xo&&old&&nk.length){const lt=xo.length?xo[xo.length-1].t:-Infinity,f0=nk[0].t;old.forEach(x=>{if(x.t>lt&&x.t<f0)xo.push(x)})}
+ K[key]=nk;dirty=true;
+}
+// ---- Догрузка старої історії для відкритого графіка (гортання вліво). Лише для графіка: сигнали й таблиця рахуються з K як раніше ----
+// XO["SYM|1h"] — старіші за K свічки (від старих до нових), XE — біржа більше не має історії, pdEnd — початок історії графіка
+let XO={},XE={},pdEnd={},pdOldL=null,pdOldAt=0,pdOldPause=0;
+const PD_MAXN=5000; // найбільше видимих свічок (щоб малювання не гальмувало)
+const kx=(key,ext)=>{const a=K[key],o=ext&&XO[key];return a&&o&&o.length?o.concat(a):a};
+async function pdFetchOld(tok,t,before){
+ const key=tok+"|"+t,r=await fetch(HOSTS[0][0]+`/fapi/v1/klines?symbol=${tok}USDT&interval=${t}&limit=1500&endTime=${before-1}`);
+ if(!r.ok){pdOldPause=Date.now()+(r.status===429||r.status===418||r.status===403?60000:5000);throw new Error("HTTP "+r.status)}
+ const a=await r.json(),rows=(Array.isArray(a)?a:[]).filter(x=>x[0]<before).map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],f:0}));
+ XO[key]=rows.concat(XO[key]||[]);if(!Array.isArray(a)||a.length<1500)XE[key]=true;
+}
+// Викликається з drawChart, коли до лівого краю менше пів екрана
+function pdOldChk(k,d){
+ if(pdOldL||passive||!d||!d.R||!d.R.length)return;const now=Date.now();if(now<pdOldPause||now-pdOldAt<1000)return;
+ const t=d.t,[base,sf]=k.split("#"),[a,b]=base.split("/"),toks=sf==="a"?[a]:sf==="b"?[b]:[a,b];
+ const first=tok=>{const key=tok+"|"+t,o=XO[key],kk=K[key];return o&&o.length?o[0].t:kk&&kk.length?kk[0].t:null};
+ const fs=toks.map(first);if(fs.some(x=>x==null))return;
+ // Пару обмежує токен з найпізнішим початком — догружаємо саме його (або обидва, якщо починаються однаково)
+ const mx=Math.max(...fs),iv=IVMS[t]||864e5,need=toks.filter((tok,i)=>fs[i]>=mx-iv);
+ if(need.some(tok=>XE[tok+"|"+t])){pdEnd[k+"|"+t]=true;return}
+ pdOldAt=now;pdOldL=k;
+ // Перший час кожного відкритого графіка з цими токенами — щоб після догрузки не зсунулись видимі свічки
+ const aff=Object.keys(cache).filter(ck=>{const c=cache[ck];if(!c||!c.R||!c.R.length||c.t!==t)return false;const[bs,s2]=ck.split("#"),[x,y]=bs.split("/"),tk=s2==="a"?[x]:s2==="b"?[y]:[x,y];return tk.some(z=>need.includes(z))}).map(ck=>[ck,cache[ck].R[0].t]);
+ Promise.all(need.map(tok=>pdFetchOld(tok,t,first(tok)))).then(()=>{
+  aff.forEach(([ck,f0])=>{const[bs,s2]=ck.split("#"),[x,y]=bs.split("/"),nd=calcP({a:x,b:y},t,s2,true);if(!nd)return;cache[ck]=nd;
+   const add=nd.R.findIndex(r=>r.t===f0);if(add<=0)return;
+   const v=view[ck];if(v&&v.follow===false&&v.e!=null)v.e+=add;
+   if(drag&&drag.k===ck){if(drag.e0!=null)drag.e0+=add;if(drag.len!=null)drag.len+=add}
+   if(meas&&meas.k===ck){meas.i0+=add;meas.i1+=add}});
+ }).catch(()=>{}).finally(()=>{pdOldL=null;dirty=true;sched()});
 }
 function tail(sym,t){
  const key=sym+"|"+t,a=K[key];if(!a||!a.length)return ensure(sym,t,true);
@@ -1076,7 +1128,45 @@ const used=()=>[...new Set(pairs.flatMap(p=>[p.a,p.b]))];
 let ba={},bellOpen=null;try{const f=JSON.parse(localStorage.getItem("pd3ba")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))ba=f}catch(e){}
 const saveBa=()=>{try{lsSet("pd3ba",JSON.stringify(ba))}catch(e){}};
 const BLN={u:"Верхня",m:"Середня",l:"Нижня"};
-const baTfs=()=>{const r=[];pairs.forEach(p=>(ba[p.a+"/"+p.b]||[]).forEach(x=>r.push([p.a,x.t],[p.b,x.t])));return r};
+// fd — час спрацювання: сповіщення лишається на графіку із зеленим дзвіночком, поки його не приберуть (✕ у списку або подвійний клік)
+const baTfs=()=>{const r=[];pairs.forEach(p=>(ba[p.a+"/"+p.b]||[]).forEach(x=>{if(!x.fd)r.push([p.a,x.t],[p.b,x.t])}));return r};
+// ---------- Сповіщення на індикатори (RSI, Z-score, ADX, кореляція): подвійний клік по панелі індикатора на графіку ----------
+// ia["A/B" | "A/B#a" | "A/B#b"]=[{id,t,ind,lvl,alS}]: t — таймфрейм, ind — rsi/z/adx/corr, lvl — рівень, alS — з якого боку було значення. Одноразові
+let ia={};try{const f=JSON.parse(localStorage.getItem("pd3ia")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))ia=f}catch(e){}
+const saveIa=()=>{try{lsSet("pd3ia",JSON.stringify(ia))}catch(e){}};
+const IAN={rsi:"RSI 14",z:"Z-score",adx:"ADX 14",corr:"Кореляція"};
+const iaOf=k=>["","#a","#b"].flatMap(s=>(ia[k+s]||[]).filter(a=>!a.fd).map(a=>({ck:k+s,a}))); // лише ті, що очікують (fd — спрацювало)
+const iaTfs=()=>{const r=[];pairs.forEach(p=>iaOf(p.a+"/"+p.b).forEach(({a})=>r.push([p.a,a.t],[p.b,a.t])));return r};
+const iaR=(ind,v)=>+v.toFixed(ind==="corr"?3:2);
+// Значення індикатора на поточній (живій) свічці; null — даних немає або остання свічка вже стара
+function iaVal(ck,t,ind){
+ const[b,sf]=ck.split("#"),[pa,pb]=b.split("/"),d=calcP({a:pa,b:pb},t,sf||undefined);if(!d)return null;
+ const L=d.R[d.R.length-1];if(!L||L.t+(IVMS[t]||864e5)<=Date.now())return null;
+ const v=ind==="rsi"?d.rsi:ind==="z"?d.z:ind==="adx"?d.adx:d.corr;return v==null||!isFinite(v)?null:v;
+}
+function checkIa(){
+ if(!fresh())return;let ch=false,hit=false;
+ Object.keys(ia).forEach(ck=>{const[b,sf]=ck.split("#"),[pa,pb]=b.split("/");if(!pairs.some(p=>p.a===pa&&p.b===pb))return;
+  (ia[ck]||[]).slice().forEach(x=>{
+   if(x.fd||!legOk(pa,x.t)||!legOk(pb,x.t))return;const v=iaVal(ck,x.t,x.ind);if(v==null)return;
+   const had=!!x.alS,d=crossed(x,x.lvl,v);if(!had){ch=true;return}if(!d)return;
+   ch=hit=true;x.fd=Date.now();delete x.alS; // лишається на графіку із зеленим дзвіночком
+   const nm=sf==="a"?pa+"/USDT":sf==="b"?pb+"/USDT":b;
+   sendOnce(`ln|${ck}|I|${x.id}`,`🔔 ${nm} · ${TFS[x.t]}\n${IAN[x.ind]}: значення ${f2(v)} перетнуло рівень ${f2(x.lvl)} ${d>0?"знизу вгору":"згори вниз"}`,`${nm} · ${IAN[x.ind]} ${TFS[x.t]} · ${f2(x.lvl)}`);
+  })});
+ if(ch)saveIa();if(hit)hitRender();
+}
+function addIa(ck,t,ind,lvl){
+ const[b]=ck.split("#"),[pa,pb]=b.split("/"),v=iaVal(ck,t,ind);
+ if(v==null){note("Немає свіжих даних для цього графіка. Зачекайте, поки вгорі з’явиться «Live».");return false}
+ lvl=iaR(ind,lvl);if(v===lvl){note("Значення вже дорівнює цьому рівню. Клацніть трохи вище або нижче.");return false}
+ (ia[ck]||(ia[ck]=[])).push({id:uid(),t,ind,lvl,alS:v>lvl?1:-1});
+ ensure(pa,t);ensure(pb,t);saveIa();syncWS();
+ note(`Сповіщення: ${IAN[ind]} ${TFS[t]} перетне ${f2(lvl)} (зараз ${f2(v)}). Прибрати — подвійний клік по лінії або ✕ у кнопці сповіщень.`);
+ if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+ return true;
+}
+function delIa(ck,id){if(!ia[ck])return;ia[ck]=ia[ck].filter(x=>x.id!==id);if(!ia[ck].length)delete ia[ck];saveIa();syncWS()}
 function bbLast(p,t,n,k){
  const A=K[p.a+"|"+t],B=K[p.b+"|"+t];if(!A||!B||A.length<n||B.length<n)return null;
  const a=A.slice(-n),b=B.slice(-n);
@@ -1089,24 +1179,25 @@ function checkBa(){
  if(!fresh())return;
  const P=params(),n=Math.round(P.bb);let ch=false,hit=false;
  pairs.forEach(p=>{const k=p.a+"/"+p.b;(ba[k]||[]).forEach(x=>{
-  if(!legOk(p.a,x.t)||!legOk(p.b,x.t))return;const d=bbLast(p,x.t,n,P.k);if(!d)return;
+  if(x.fd||!legOk(p.a,x.t)||!legOk(p.b,x.t))return;const d=bbLast(p,x.t,n,P.k);if(!d)return;
   const sg=d.pr>d[x.ln]?1:d.pr<d[x.ln]?-1:-(x.s||1);
   if(!x.s){x.s=d.pr>=d[x.ln]?1:-1;ch=true;return}
   if(sg===x.s)return;
-  // Одноразове: спрацювало — прибираємо
-  ch=hit=true;ba[k]=ba[k].filter(y=>y!==x);if(!ba[k].length)delete ba[k];
+  // Одноразове: спрацювало — більше не перевіряється, на графіку зелений дзвіночок
+  ch=hit=true;x.fd=Date.now();delete x.s;
   const key=`ba|${k}|${x.t}|${x.ln}`;
   sendOnce(key,`🔔 ${k} · ${TFS[x.t]}\n${BLN[x.ln]} лінія BB ${fmt(d[x.ln])}: ціна ${fmt(d.pr)} дійшла до лінії ${sg>0?"знизу":"згори"}`,`${k} · ${TFS[x.t]} · ${BLN[x.ln]} лінія BB`);
  })});
  if(ch)saveBa();if(hit)hitRender();
 }
 function toggleBa(k,t,ln){
- const a=ba[k]||[],on=a.some(x=>x.t===t&&x.ln===ln);
- if(on){ba[k]=a.filter(x=>!(x.t===t&&x.ln===ln));if(!ba[k].length)delete ba[k]}
- else{
+ const a=ba[k]||[],on=a.some(x=>x.t===t&&x.ln===ln&&!x.fd);
+ // Увімкнене — вимикаємо; спрацьоване (зелене) прибираємо й ставимо заново
+ ba[k]=a.filter(x=>!(x.t===t&&x.ln===ln));if(!ba[k].length)delete ba[k];
+ if(!on){
   const [pa,pb]=k.split("/"),x={t,ln},P=params(),d=fresh()?bbLast({a:pa,b:pb},t,Math.round(P.bb),P.k):null;
   if(d)x.s=d.pr>=d[ln]?1:-1;
-  ba[k]=[...a,x];
+  ba[k]=[...(ba[k]||[]),x];
   ensure(pa,t);ensure(pb,t);
   if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
  }
@@ -1119,10 +1210,10 @@ const ackFired=k=>{if(fired[k]){delete fired[k];saveFired();dirty=true}};
 // Сповіщення щойно вимкнулось: показуємо це одразу, щоб клік по старому дзвіночку не ввімкнув його знову
 const hitRender=()=>{dirty=true;syncTb();if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing())render()};
 function armedN(k){
- const q=pos[k];let n=(ba[k]||[]).length;
+ const q=pos[k];let n=(ba[k]||[]).filter(x=>!x.fd).length;
  if(q){n+=q.ins.filter(z=>z.al).length+q.outs.filter(z=>z.al).length;if(q.slAl&&q.sl!=null)n++;if(q.aiAl)n++;if(q.aoAl)n++}
  ["","#a","#b"].forEach(s=>{n+=(lines[k+s]||[]).filter(l=>l.al).length});
- return n;
+ return n+iaOf(k).length;
 }
 const bellSp=(cls,tt)=>tt?`<span class="bellw${cls}" role="img" aria-label="${tt}" title="${tt}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></span>`:'<span class="bellw"></span>';
 function bellHTML(k,ct){
@@ -1131,15 +1222,32 @@ function bellHTML(k,ct){
  const q=pos[k],avs=q?[["in",q.ins,"ai","Сер. вхід"],["out",q.outs,"ao","Сер. вихід"]].filter(v=>v[1].length>1):[],avOn=q?(q.aiAl?1:0)+(q.aoAl?1:0):0;
  const avBlk=avs.length?`<span class="bh">Середня ціна позиції</span><div class="bl">${avs.map(([w,arr,f,lab])=>`<button type="button" class="rz${q[f+"Al"]?" on":""}" data-avg="${k}|${w}" aria-pressed="${!!q[f+"Al"]}" title="Сповіщення, коли ціна перетне середню (${arr.length} шт.)">${lab} ${fmt(avgQ(q,arr))}</button>`).join("")}</div>`:"";
  const ic='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg>';
- const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l)}">${BLN[l]}</button>`).join("")}</div>${a.length?`<span class="bh">Увімкнено на цій парі</span><div class="bl">${a.map(x=>`<span class="chip">${TFS[x.t]} · ${BLN[x.ln]}<button data-ba="${k}|${x.t}|${x.ln}" type="button" aria-label="Прибрати">✕</button></span>`).join("")}</div>`:""}${avBlk}<span class="hint">Сповіщення в Telegram, коли ціна дійде до лінії. Одноразове: після спрацювання вимикається.</span></div>`:"";
- const nOn=a.length+avOn;
- return `<span class="bwrap"><button class="rz bbtn${nOn?" on":""}" data-bell="${k}" type="button" title="Сповіщення на лінії BB і середню ціну позиції" aria-label="Сповіщення на лінії BB і середню ціну позиції" aria-expanded="${!!op}">${ic}${nOn||""}</button>${pop}</span>`;
+ // Повний список увімкнених сповіщень пари (BB, входи, виходи, стоп, середні, лінії, індикатори) — кожне можна прибрати ✕
+ const all=[],[pa,pb]=k.split("/"),wh=s=>s==="#a"?pa+" · ":s==="#b"?pb+" · ":"";
+ // fr — спрацювали (на графіку зелений дзвіночок): ✕ прибирає позначку
+ const fr=[],put=(on,fd,lab,at)=>{if(on)all.push([lab,at]);else if(fd)fr.push([lab,at])};
+ a.forEach(x=>put(!x.fd,x.fd,`BB ${TFS[x.t]} · ${BLN[x.ln]} лінія`,x.fd?`data-bfd="${k}|${x.t}|${x.ln}"`:`data-ba="${k}|${x.t}|${x.ln}"`));
+ if(q){
+  q.ins.forEach((z,i)=>put(z.al,z.fd,`Вхід ${i+1} · ${fmt(z.p)}`,`data-xal="${k}|in|${z.id}"`));
+  q.outs.forEach((z,i)=>put(z.al,z.fd,`Вихід ${i+1} · ${fmt(z.p)}`,`data-xal="${k}|out|${z.id}"`));
+  if(q.sl!=null)put(q.slAl,q.slFd,`Стоп · ${fmt(q.sl)}`,`data-xal="${k}|sl"`);
+  if(q.ins.length>1)put(q.aiAl,q.aiFd,`Середній вхід · ${fmt(avgQ(q,q.ins))}`,`data-avg="${k}|in"`);
+  if(q.outs.length>1)put(q.aoAl,q.aoFd,`Середній вихід · ${fmt(avgQ(q,q.outs))}`,`data-avg="${k}|out"`);
+ }
+ ["","#a","#b"].forEach(s=>(lines[k+s]||[]).forEach(l=>put(l.al,l.fd,`${wh(s)}${l.pa?"Ціна":"Лінія на графіку"} · ${fmt(lineLevel(l,Date.now()))}`,`data-lal="${k+s}|${l.id}"`)));
+ ["","#a","#b"].forEach(s=>(ia[k+s]||[]).forEach(x=>put(!x.fd,x.fd,`${wh(s)}${IAN[x.ind]} · ${TFS[x.t]} · ${f2(x.lvl)}`,`data-iad="${k+s}|${x.id}"`)));
+ const chips=(arr,pre)=>`<div class="bl">${arr.map(([lab,at])=>`<span class="chip">${pre}${lab}<button ${at} type="button" aria-label="Прибрати: ${lab}" title="Прибрати">✕</button></span>`).join("")}</div>`;
+ const lst=(all.length?`<span class="bh">Увімкнені сповіщення (${all.length})</span>${chips(all,"")}`:`<span class="bh">Увімкнених сповіщень немає</span>`)+
+  (fr.length?`<span class="bh">Спрацювали (${fr.length})</span>${chips(fr,'<span style="color:var(--long)">✓</span> ')}`:"");
+ const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l&&!x.fd)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l&&!x.fd)}">${BLN[l]}</button>`).join("")}</div>${avBlk}<span class="hint">Сповіщення в Telegram, коли ціна чи індикатор дійде до рівня. Одноразове: після спрацювання вимикається. На RSI, Z-score, ADX і кореляцію — подвійний клік по панелі індикатора на графіку; на ціну — ⊕ біля шкали ціни; на лінію BB — подвійний клік по її ціні на шкалі.</span>${lst}</div>`:"";
+ const nOn=all.length;
+ return `<span class="bwrap"><button class="rz bbtn${nOn?" on":""}" data-bell="${k}" type="button" title="Сповіщення пари: список усіх, лінії BB, середня ціна" aria-label="Сповіщення пари: ${nOn} увімкнено" aria-expanded="${!!op}">${ic}${nOn||""}</button>${pop}</span>`;
 }
 // Клік поза меню закриває його без перемальовування, щоб не збити сам клік
 document.addEventListener("pointerdown",e=>{if(bellOpen&&!(e.target.closest&&e.target.closest(".bwrap"))){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bellOpen){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
 function streamSet(){
- const s=new Set();used().forEach(y=>{s.add(y+"|"+tf);s.add(y+"|1d");s.add(y+"|1w")});baTfs().forEach(([y,t])=>s.add(y+"|"+t));
+ const s=new Set();used().forEach(y=>{s.add(y+"|"+tf);s.add(y+"|1d");s.add(y+"|1w")});baTfs().forEach(([y,t])=>s.add(y+"|"+t));iaTfs().forEach(([y,t])=>s.add(y+"|"+t));
  open.forEach(k=>{const t=ctf[k];if(t&&t!==tf){const[a,b]=k.split("/");s.add(a+"|"+t);s.add(b+"|"+t)}});
  return s;
 }
@@ -1149,7 +1257,9 @@ function ensureChart(k){const[a,b]=k.split("/"),t=ctf[k]||tf;Promise.all([ensure
 function upd(sym,t,c){
  const a=K[sym+"|"+t];if(!a||!a.length)return;
  const l=a[a.length-1];c.w=Date.now();
- if(l.t===c.t)a[a.length-1]=c;else if(c.t>l.t){a.push(c);if(a.length>(KLIM[t]||300)+50)a.shift()}
+ if(l.t===c.t)a[a.length-1]=c;else if(c.t>l.t){a.push(c);if(a.length>(KLIM[t]||300)+50){
+  // Найстаріша свічка випадає з K: якщо є догружена історія, переносимо її туди, щоб на графіку не було дірки
+  const x=a.shift(),xo=XO[sym+"|"+t];if(xo){const lt=xo.length?xo[xo.length-1].t:-Infinity;if(x.t>lt)xo.push(x)}}}
  dirty=true;
 }
 function connect(){
@@ -1292,8 +1402,8 @@ function hedgeBeta(R){
  let sxy=0,sxx=0;for(let i=0;i<r.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}
  return sxx?{beta:sxy/sxx,n:r.length}:null;
 }
-function calcP(p,t=tf,w){
- const A=K[p.a+"|"+t],B=K[p.b+"|"+t];if(!A||!B)return null;
+function calcP(p,t=tf,w,ext){
+ const A=kx(p.a+"|"+t,ext),B=kx(p.b+"|"+t,ext);if(!A||!B)return null; // ext — з догруженою старою історією (лише для графіка)
  const mb=new Map(B.map(x=>[x.t,x])),R=[];
  for(const a of A){const b=mb.get(a.t);if(!b)continue;
   let o,c,h,l;
@@ -1301,6 +1411,22 @@ function calcP(p,t=tf,w){
   else{o=a.o/b.o;c=a.c/b.c;const hh=a.h/b.h,ll=a.l/b.l;h=Math.max(o,c,hh,ll);l=Math.min(o,c,hh,ll)}
   R.push({t:a.t,o,c,h,l,ca:a.c,cb:b.c})}
  if(R.length<40)return null;
+ if(!ext)return calcR(R,w,t);
+ // Графік з довгою історією: щосекундне оновлення живої свічки перераховує лише останні 3000 свічок, а з них бере
+ // останні 1000 (перші 2000 — розгін для EMA/RSI/ADX, щоб збігалось з повним розрахунком); решта — з попереднього розрахунку
+ const mk=p.a+"/"+p.b+"#"+(w||"")+"|"+t,ps=JSON.stringify(params()),m=pdMemo[mk],L=R.length,o=m&&m.d,TL=3000,WU=2000;
+ if(o&&m.ps===ps&&L>5000&&o.R[0].t===R[0].t&&L>=o.R.length&&L-o.R.length<=5){
+  const cut=L-TL,ci=cut+WU,q=o.R[ci-1],r=R[ci-1];
+  if(q&&q.t===r.t&&q.c===r.c&&q.ca===r.ca&&q.cb===r.cb){
+   const tl=calcR(R.slice(cut),w,t),j=(a,b)=>a.slice(0,ci).concat(b.slice(WU)),BB={};Object.keys(tl.BB).forEach(x=>{BB[x]=j(o.BB[x],tl.BB[x])});
+   const d={...tl,R,c:j(o.c,tl.c),BB,Rs:j(o.Rs,tl.Rs),Rm:j(o.Rm,tl.Rm),AD:j(o.AD,tl.AD),ra:j(o.ra,tl.ra),rb:j(o.rb,tl.rb),E:tl.E?tl.E.map((e,i)=>({...e,v:j(o.E[i].v,e.v)})):null};
+   pdMemo[mk]={ps,d};return d;
+  }
+ }
+ const d=calcR(R,w,t);pdMemo[mk]={ps,d};return d;
+}
+const pdMemo={};
+function calcR(R,w,t){
  const P=params(),c=R.map(x=>x.c),n=c.length-1,BB=bbS(c,P.bb,P.k),Rs=rsiS(c,14),Rm=smaS(Rs,14),AD=adxS(R,14);
  const z=BB.sd[n]?(c[n]-BB.m[n])/BB.sd[n]:0,ra=logr(R.map(x=>x.ca)),rb=logr(R.map(x=>x.cb));
  return{R,c,BB,Rs,Rm,AD,z,rsi:Rs[n],adx:AD[n],price:c[n],ra,rb,corr:corr(ra.slice(-P.cw),rb.slice(-P.cw)),P,t,hb:w?null:hedgeBeta(R),E:w?EMAS.map(([n,col,lw])=>({n,col,lw,v:emaS(c,n)})):null};
@@ -1313,6 +1439,8 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 function cv2(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.font=FONT;return{x,w,h}}
 function tag(x,w,y,t,col,ax){x.fillStyle=col;x.fillRect(w-ax+2,y-8,ax-2,16);x.fillStyle="#0b0e14";x.font="700 10.5px JetBrains Mono,monospace";x.textAlign="left";x.fillText(t,w-ax+5,y+3.5);x.font=FONT}
 
+const BELL_G="#8b96a8",BELL_F="#00e5a8"; // дзвіночок на графіку: сірий — очікує, зелений — спрацювало
+const AL_COL="#40e0d0"; // бірюзовий — стандартний колір ліній сповіщень (⊕ і індикатори) у Парах і Терміналі
 const FONT="11px 'JetBrains Mono',monospace",BOLD="700 12px 'JetBrains Mono',monospace",VAXW=64,AH=22;
 const raf=f=>typeof requestAnimationFrame==="function"?requestAnimationFrame(f):setTimeout(f,16);
 const pl=n=>n%10===1&&n%100!==11?"бар":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"бари":"барів";
@@ -1325,12 +1453,12 @@ function bellIc(x,cx,cy,col){x.save();x.fillStyle=col;x.beginPath();x.arc(cx,cy-
 function lay(h,np=4){const gap=8,sh=Math.round(h*.105),s2=Math.round(sh*.67);return np===1?{gap,hs:[sh],ph:h-AH-gap-sh}:{gap,hs:[sh,sh,s2,s2],ph:h-AH-4*gap-2*sh-2*s2}}
 const clampE=(e,n,len)=>Math.max(Math.ceil(n*.3),Math.min(e,len+Math.floor(n*.7)));
 function vw(k,len,pw){
- const v=view[k]||{},n=Math.max(Math.min(8,len),Math.min(Math.round(v.n||pw/6),len*2));
+ const v=view[k]||{},n=Math.max(Math.min(8,len),Math.min(Math.round(v.n||pw/6),len*2,PD_MAXN));
  const e=clampE(v.follow===false?v.e:len+(v.pad||0),n,len);
  return{n,s:e-n,e};
 }
 function setView(k,len,e,n){
- n=Math.max(Math.min(8,len),Math.min(Math.round(n),len*2));e=Math.round(clampE(e,n,len));
+ n=Math.max(Math.min(8,len),Math.min(Math.round(n),len*2,PD_MAXN));e=Math.round(clampE(e,n,len));
  const o=view[k]||{},t=e>=len?{n,follow:true,pad:e-len}:{n,follow:false,e};
  if(o.auto===false){t.auto=false;t.lo=o.lo;t.hi=o.hi}
  view[k]=t;
@@ -1340,6 +1468,7 @@ function drawChart(cv,d,k){
  const R=d.R,B=d.BB,len=R.length,{n:N,s,e}=vw(k,len,pw),bw=pw/N,s0=Math.max(0,s),e0=Math.min(len,e),Xa=i=>(i-s+.5)*bw;
  const up="#00e5a8",dn="#ff4d6d",muted="#6e7f99",line="#1b2332",txt="#e6edf7",Lb=len-1,bs=k.split("#"),pr=bs[0].split("/"),ttl=bs[1]==="a"?pr[0]+"/USDT":bs[1]==="b"?pr[1]+"/USDT":bs[0];
  const iv=len>1?R[Lb].t-R[Lb-1].t:864e5,tAt=i=>i<0?R[0].t+i*iv:i>=len?R[Lb].t+(i-Lb)*iv:R[i].t;
+ if(s<N*.5)pdOldChk(k,d); // близько до лівого краю — догружаємо старішу історію
  const hv=hov&&hov.k===k&&hov.x>=0&&hov.x<=pw&&hov.y>=0&&hov.y<=h?hov:null;
  const hi_=hv?Math.max(0,Math.min(Lb,Math.floor(hv.x/bw)+s)):Lb;
  let lo=Infinity,hi2=-Infinity;
@@ -1363,13 +1492,14 @@ function drawChart(cv,d,k){
   [[B.u,"#ff4d6d"],[B.m,"#4f7df3"],[B.l,"#00e5a8"]].forEach(([a,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=1.15;ix.forEach((i,j)=>j?x.lineTo(Xa(i),Y(a[i])):x.moveTo(Xa(i),Y(a[i])));x.stroke()});
  }
  // Дзвіночок на лінії BB, для якої ввімкнено сповіщення на цьому таймфреймі
- if(!d.E&&Xa(Lb)>0&&Xa(Lb)<=pw)(ba[k]||[]).filter(q=>q.t===d.t).forEach(q=>{const v=B[q.ln][Lb];if(v!=null)bellIc(x,Math.min(Xa(Lb),pw-10),Y(v)-9,q.ln==="u"?"#ff4d6d":q.ln==="m"?"#4f7df3":"#00e5a8")});
+ if(!d.E&&Xa(Lb)>0&&Xa(Lb)<=pw)(ba[k]||[]).filter(q=>q.t===d.t).forEach(q=>{const v=B[q.ln][Lb];if(v!=null)bellIc(x,Math.min(Xa(Lb),pw-10),Y(v)-9,q.fd?BELL_F:BELL_G)});
  x.lineWidth=1;
  for(let i=s0;i<e0;i++){const r=R[i],col=r.c>=r.o?up:dn;x.strokeStyle=x.fillStyle=col;
   x.beginPath();x.moveTo(Xa(i),Y(r.h));x.lineTo(Xa(i),Y(r.l));x.stroke();
   x.fillRect(Xa(i)-bw*.36,Y(Math.max(r.o,r.c)),bw*.72,Math.max(1.2,Math.abs(Y(r.o)-Y(r.c))))}
  const Lr=R[Lb],ly=Y(Lr.c),lc=Lr.c>=Lr.o?up:dn;
  if(ly>=0&&ly<=ph){x.strokeStyle=lc;x.setLineDash([2,3]);x.beginPath();x.moveTo(0,ly);x.lineTo(pw,ly);x.stroke();x.setLineDash([])}
+ if(s<0&&(pdOldL===k||pdEnd[k+"|"+d.t])){x.fillStyle=muted;x.textAlign="left";x.fillText(pdOldL===k?"Завантаження історії…":"Початок історії на Binance",8,ph-8)}
  x.restore();
  const ls=lines[k];
  if(ls&&ls.length){
@@ -1377,9 +1507,11 @@ function drawChart(cv,d,k){
   ls.forEach(l=>{
    const x0=Xa(t2i(l.t0)),y0=Y(l.p0),x1=Xa(t2i(l.t1)),y1=Y(l.p1);
    x.strokeStyle=l.color;x.lineWidth=l.w;x.setLineDash(l.dash===1?[8,6]:l.dash===2?[2,5]:[]);
+   // Лінія з ⊕ (сповіщення на ціну) малюється разом із входами/виходами нижче: на всю ширину, дзвіночок зліва, ціна на шкалі
+   if(l.pa&&l.p0===l.p1){x.setLineDash([]);if(selLine&&selLine.id===l.id){x.beginPath();x.arc(pw/2,y0,5,0,6.2832);x.fillStyle=css("--card");x.fill();x.strokeStyle=l.color;x.lineWidth=2;x.stroke()}return}
    x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.setLineDash([]);
    if(selLine&&selLine.id===l.id)[[x0,y0],[x1,y1]].forEach(([px,py])=>{x.beginPath();x.arc(px,py,5,0,6.2832);x.fillStyle=css("--card");x.fill();x.strokeStyle=l.color;x.lineWidth=2;x.stroke()});
-   if(l.al)bellIc(x,x1,y1-11,l.color);
+   if(l.al||l.fd)bellIc(x,x1,y1-11,l.al?BELL_G:BELL_F);
   });
   x.restore();
  }
@@ -1388,28 +1520,32 @@ function drawChart(cv,d,k){
  if(q0){
   const sg2=v=>(v>=0?"+":"")+v.toFixed(2)+"%";
   // ref — для подвійного кліку по ціні на шкалі (увімкнути/вимкнути сповіщення)
-  q0.ins.forEach(z=>pdr.push({pr:z.p,col:"#f5a623",dash:[6,4],a:1,lw:1.2,al:z.al,ref:"in|"+z.id}));
-  if(q0.ins.length>1)pdr.push({pr:avgQ(q0,q0.ins),col:"#f5a623",dash:[],a:0.45,lw:2,al:q0.aiAl,ref:"avg|in"});
-  q0.outs.forEach(z=>pdr.push({pr:z.p,col:"#00e5a8",dash:[6,4],a:1,lw:1.2,al:z.al,ref:"out|"+z.id}));
-  if(q0.outs.length>1)pdr.push({pr:avgQ(q0,q0.outs),col:"#00e5a8",dash:[],a:0.45,lw:2,al:q0.aoAl,ref:"avg|out"});
-  if(q0.sl!=null)pdr.push({pr:q0.sl,col:"#ff4d6d",dash:[],a:1,lw:1.2,al:q0.slAl,txt:`Стоп  ${sg2((q0.sl/Lr.c-1)*100)}`,ref:"sl"});
+  q0.ins.forEach(z=>pdr.push({pr:z.p,col:"#f5a623",dash:[6,4],a:1,lw:1.2,al:z.al,fd:z.fd,ref:"in|"+z.id}));
+  if(q0.ins.length>1)pdr.push({pr:avgQ(q0,q0.ins),col:"#f5a623",dash:[],a:0.45,lw:2,al:q0.aiAl,fd:q0.aiFd,ref:"avg|in"});
+  q0.outs.forEach(z=>pdr.push({pr:z.p,col:"#00e5a8",dash:[6,4],a:1,lw:1.2,al:z.al,fd:z.fd,ref:"out|"+z.id}));
+  if(q0.outs.length>1)pdr.push({pr:avgQ(q0,q0.outs),col:"#00e5a8",dash:[],a:0.45,lw:2,al:q0.aoAl,fd:q0.aoFd,ref:"avg|out"});
+  if(q0.sl!=null)pdr.push({pr:q0.sl,col:"#ff4d6d",dash:[],a:1,lw:1.2,al:q0.slAl,fd:q0.slFd,txt:`Стоп  ${sg2((q0.sl/Lr.c-1)*100)}`,ref:"sl"});
  }
+ // Сповіщення на ціну (⊕): лінія як у входу — дзвіночок зліва, ціна на шкалі; подвійний клік по ціні прибирає
+ (lines[k]||[]).forEach(l=>{if(l.pa&&l.p0===l.p1&&(l.al||l.fd))pdr.push({pr:l.p0,col:l.color,dash:[6,4],a:1,lw:1.2,al:l.al,fd:l.fd,ref:"pa|"+l.id})});
  const hsx=k.indexOf("#")<0?(hist[k]||[]).filter(h=>histShow.has(h.id)):[];
  const items=pdr.map(o=>({o,y:Y(o.pr)})).filter(t=>t.y>=0&&t.y<=ph);
+ // Ціни ліній BB на шкалі (лише графік пари): подвійний клік по ціні — сповіщення на цю лінію (таймфрейм графіка)
+ if(!d.E&&k.indexOf("#")<0)[["u","#ff4d6d"],["m","#4f7df3"],["l","#00e5a8"]].forEach(([ln,col])=>{const v=B[ln][Lb];if(v==null)return;const y=Y(v);if(y>=0&&y<=ph)items.push({o:{pr:v,col,a:.9,bb:1,ref:"bb|"+ln},y})});
  if(ly>=0&&ly<=ph)items.push({o:{pr:Lr.c,col:lc,a:1,last:1},y:ly});
  items.sort((a,b)=>a.y-b.y);items.forEach(t=>{t.ty=t.y});
  for(let i=1;i<items.length;i++)if(items[i].ty-items[i-1].ty<17)items[i].ty=items[i-1].ty+17;
  geo[k].tags=items.filter(t=>t.o.ref).map(t=>({ty:t.ty,ref:t.o.ref}));
  let pf=null;
  if(hvA&&hvA.y<=ph+9){let bd=9;items.forEach(t=>{const dd=Math.abs(hvA.y-t.ty);if(dd<=bd){bd=dd;pf=t}})}
- else if(hv&&hv.y<=ph){let bd=6;items.forEach(t=>{if(t.o.last)return;const dd=Math.abs(hv.y-t.y);if(dd<=bd){bd=dd;pf=t}})}
+ else if(hv&&hv.y<=ph){let bd=6;items.forEach(t=>{if(t.o.last||t.o.bb)return;const dd=Math.abs(hv.y-t.y);if(dd<=bd){bd=dd;pf=t}})}
  x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();
  items.forEach(t=>{
-  const o=t.o;if(o.last)return;
+  const o=t.o;if(o.last||o.bb)return; // лінії BB уже намальовані
   x.globalAlpha=(pf&&pf!==t?0.4:1)*o.a;x.strokeStyle=o.col;x.lineWidth=pf===t?2.4:o.lw;x.setLineDash(o.dash);
   x.beginPath();x.moveTo(0,t.y);x.lineTo(pw,t.y);x.stroke();x.setLineDash([]);
   if(o.txt){x.fillStyle=o.col;x.textAlign="right";x.fillText(o.txt,pw-8,t.y+14>ph-2?t.y-5:t.y+14);x.textAlign="left"}
-  if(o.al)bellIc(x,12,t.y-9,o.col);
+  if(o.al||o.fd)bellIc(x,12,t.y-9,o.al?BELL_G:BELL_F);
  });
  x.globalAlpha=1;
  if(hsx.length){
@@ -1431,16 +1567,15 @@ function drawChart(cv,d,k){
  }
  x.restore();
  items.filter(t=>t!==pf).forEach(t=>{x.globalAlpha=(pf?0.3:1)*t.o.a;tag(x,w,t.ty,fmt(t.o.pr),t.o.col,ax)});x.globalAlpha=1;
- if(pf)tag(x,w,pf.ty,fmt(pf.o.pr),pf.o.col,ax);
- const zs=d.c.map((v,i)=>B.sd[i]?(v-B.m[i])/B.sd[i]:null),rc=Array(len).fill(null);
+ if(pf)tag(x,w,pf.ty,fmt(pf.o.pr),pf.o.col,ax); const zs=d.c.map((v,i)=>B.sd[i]?(v-B.m[i])/B.sd[i]:null),rc=Array(len).fill(null);
  const cc=i=>i>=P.cw&&i<=d.ra.length?corr(d.ra.slice(i-P.cw,i),d.rb.slice(i-P.cw,i)):null;
  for(let i=Math.max(s0,P.cw);i<e0;i++)rc[i]=cc(i);
  const vis=a=>a.slice(s0,e0).filter(v=>v!=null),zm=Math.max(3.2,...vis(zs).map(Math.abs)),am=Math.max(40,...vis(d.AD));
  const panesAll=[
-  {lab:[["RSI 14   ",muted],[f2(d.Rs[hi_]),"#a78bfa"],["   ",muted],[f2(d.Rm[hi_]),"#f5a623"]],lo:0,hi:100,ser:[[d.Rs,"#a78bfa"],[d.Rm,"#f5a623"]],g:[[30,"#00e5a8"],[50,line],[70,"#ff4d6d"]],bg:"rgba(167,139,250,.04)"},
-  {lab:[["Z-score   ",muted],[f2(zs[hi_]),"#4f7df3"]],lo:-zm,hi:zm,ser:[[zs,"#4f7df3"]],g:[[0,line],[P.k,"#ff4d6d"],[-P.k,"#00e5a8"]],bg:"rgba(79,125,243,.04)"},
-  {lab:[["ADX 14   ",muted],[f2(d.AD[hi_]),"#fb923c"]],lo:0,hi:am*1.05,ser:[[d.AD,"#fb923c"]],g:[[25,muted]],bg:"rgba(251,146,60,.04)"},
-  {lab:[[`Кореляція (${P.cw})   `,muted],[f2(cc(hi_)),"#00e5a8"]],lo:-1,hi:1,ser:[[rc,"#00e5a8"]],g:[[0,line],[.6,"#f5a623"]],bg:"rgba(0,229,168,.04)"}
+  {ind:"rsi",lab:[["RSI 14   ",muted],[f2(d.Rs[hi_]),"#a78bfa"],["   ",muted],[f2(d.Rm[hi_]),"#f5a623"]],lo:0,hi:100,ser:[[d.Rs,"#a78bfa"],[d.Rm,"#f5a623"]],g:[[30,"#00e5a8"],[50,line],[70,"#ff4d6d"]],bg:"rgba(167,139,250,.04)"},
+  {ind:"z",lab:[["Z-score   ",muted],[f2(zs[hi_]),"#4f7df3"]],lo:-zm,hi:zm,ser:[[zs,"#4f7df3"]],g:[[0,line],[P.k,"#ff4d6d"],[-P.k,"#00e5a8"]],bg:"rgba(79,125,243,.04)"},
+  {ind:"adx",lab:[["ADX 14   ",muted],[f2(d.AD[hi_]),"#fb923c"]],lo:0,hi:am*1.05,ser:[[d.AD,"#fb923c"]],g:[[25,muted]],bg:"rgba(251,146,60,.04)"},
+  {ind:"corr",lab:[[`Кореляція (${P.cw})   `,muted],[f2(cc(hi_)),"#00e5a8"]],lo:-1,hi:1,ser:[[rc,"#00e5a8"]],g:[[0,line],[.6,"#f5a623"]],bg:"rgba(0,229,168,.04)"}
  ];
  const panes=d.E?panesAll.slice(0,1):panesAll; // окремий токен: тільки RSI
  let top=ph+AH+gap;const pt=[];
@@ -1450,6 +1585,10 @@ function drawChart(cv,d,k){
   x.setLineDash([4,4]);
   p.g.forEach(([v,c])=>{x.strokeStyle=c;x.beginPath();x.moveTo(0,Yp(v));x.lineTo(pw,Yp(v));x.stroke();x.fillStyle=muted;x.textAlign="left";x.fillText(String(+v.toFixed(1)),pw+6,Yp(v)+4)});
   x.setLineDash([]);
+  // Рівні сповіщень на індикатор (цей таймфрейм): бірюзова пунктирна лінія з дзвіночком, ціна — на шкалі
+  (ia[k]||[]).filter(a=>a.t===d.t&&a.ind===p.ind).forEach(a=>{const y=Yp(a.lvl);if(y<tp||y>tp+hh)return;
+   x.strokeStyle=AL_COL;x.lineWidth=1.2;x.setLineDash([3,3]);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);
+   bellIc(x,pw-12,y-9,a.fd?BELL_F:BELL_G);x.lineWidth=1});
   const tgs=p.ser.map(([a,c],si)=>{const v=a[Lb];if(v==null)return null;const y=Yp(v);return y>=tp-2&&y<=tp+hh+2?{y,ty:y,v,c,si}:null}).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<tgs.length;i++)if(tgs[i].ty-tgs[i-1].ty<17)tgs[i].ty=tgs[i-1].ty+17;
   let fs=-1;
@@ -1459,9 +1598,12 @@ function drawChart(cv,d,k){
    for(let i=s0;i<e0;i++){const v=a[i];if(v==null)continue;st?x.lineTo(Xa(i),Yp(v)):x.moveTo(Xa(i),Yp(v));st=true}x.stroke();x.globalAlpha=1});
   tgs.filter(t=>t.si!==fs).forEach(t=>{x.globalAlpha=fs<0?1:.3;tag(x,w,t.ty,f2(t.v),t.c,ax)});x.globalAlpha=1;
   tgs.filter(t=>t.si===fs).forEach(t=>tag(x,w,t.ty,f2(t.v),t.c,ax));
+  // Рівень сповіщення на індикатор — ціною на шкалі (подвійний клік по ній прибирає)
+  (ia[k]||[]).filter(a=>a.t===d.t&&a.ind===p.ind).forEach(a=>{const y=Yp(a.lvl);if(y>=tp&&y<=tp+hh)tag(x,w,y,f2(a.lvl),AL_COL,ax)});
   segs(x,6,tp+13,p.lab);
   top+=hh+gap;
  });
+ geo[k].pt=pt;geo[k].t=d.t;
  const c0=R[hi_],cl=c0.c>=c0.o?up:dn,chp=(c0.c/c0.o-1)*100;
  segs(x,8,15,[[ttl,txt,BOLD],[` · ${TFS[d.t]} · Binance Futures`,muted],["   O ",muted],[fmt(c0.o),cl],["  H ",muted],[fmt(c0.h),cl],["  L ",muted],[fmt(c0.l),cl],["  C ",muted],[fmt(c0.c),cl],[`  ${chp>=0?"+":""}${chp.toFixed(2)}%`,cl]]);
  if(d.E)segs(x,8,30,d.E.flatMap(e=>[[`EMA ${e.n} `,muted],[e.v[hi_]==null?"—   ":fmt(e.v[hi_])+"   ",eCol(e)]]));
@@ -1482,6 +1624,10 @@ function drawChart(cv,d,k){
    x.fillStyle="#2d3a52";x.fillRect(w-ax+2,hy-8,ax-2,16);x.fillStyle="#fff";x.textAlign="left";x.fillText(t2,w-ax+5,hy+3.5);
    if(sn){x.beginPath();x.arc(cx,hy,4,0,6.2832);x.fillStyle="#fff";x.fill();x.strokeStyle="#2d3a52";x.stroke()}}
   x.setLineDash([]);
+  // ⊕ біля шкали ціни — сповіщення на цю ціну (клік)
+  if(hv.y<=ph&&!tool&&!entryMode&&!drawing&&!(drag&&drag.k===k)&&!(meas&&meas.k===k&&meas.state==="draw")){
+   const px=pw-12,on=Math.hypot(hv.x-px,hv.y-hy)<=10;geo[k].plus={x:px,y:hy,p:sn?sn.p:pv(hv.y)};
+   x.beginPath();x.arc(px,hy,8,0,6.2832);x.fillStyle=on?"#4f7df3":"#2d3a52";x.fill();x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();x.moveTo(px-4,hy);x.lineTo(px+4,hy);x.moveTo(px,hy-4);x.lineTo(px,hy+4);x.stroke();x.lineWidth=1}
   const tx=fd(tAt(ci),true);x.font="600 10.5px 'JetBrains Mono',monospace";
   const tw=x.measureText(tx).width+12,bx=Math.max(0,Math.min(pw-tw,cx-tw/2));
   x.fillStyle="#2d3a52";x.fillRect(bx,ph+2,tw,17);x.fillStyle="#fff";x.textAlign="center";x.fillText(tx,bx+tw/2,ph+14);x.textAlign="left";x.font=FONT;
@@ -1623,9 +1769,10 @@ function render(){
   let dc=null;
   if(o){
    const ct=ctf[k]&&ctf[k]!==tf?ctf[k]:tf,vm=vmode[k]||"p";dc={};
-   if(vm==="p"){dc.p=ct===tf?d:calcP(p,ct);cache[k]=dc.p}
-   if(vm==="a"||vm==="ab"){dc.a=calcP(p,ct,"a");cache[k+"#a"]=dc.a}
-   if(vm==="b"||vm==="ab"){dc.b=calcP(p,ct,"b");cache[k+"#b"]=dc.b}
+   const hx=XO[p.a+"|"+ct]||XO[p.b+"|"+ct]; // є догружена історія — графік рахуємо з нею
+   if(vm==="p"){dc.p=ct===tf&&!hx?d:calcP(p,ct,undefined,true);cache[k]=dc.p}
+   if(vm==="a"||vm==="ab"){dc.a=calcP(p,ct,"a",true);cache[k+"#a"]=dc.a}
+   if(vm==="b"||vm==="ab"){dc.b=calcP(p,ct,"b",true);cache[k+"#b"]=dc.b}
   }
   return `<div class="item ${o?"open":""}${cl}" data-k="${k}" data-blk="${f}"><div class="rw">${star}<div class="row" role="button" tabindex="0" data-k="${k}" aria-expanded="${o}">
    <span class="pcell"><span><span class="pn">${nm}${isNew?'<span class="nw">Нове</span>':""}</span></span></span>
@@ -1662,7 +1809,11 @@ function flip(k){
  if(ctf[k]){ctf[nk]=ctf[k];delete ctf[k]}
  if(lines[k]){lines[nk]=lines[k].map(l=>({...l,p0:1/l.p0,p1:1/l.p1,alS:undefined}));delete lines[k]}
  ["1d","1w"].forEach(t=>{if(k+"|"+t in sigSt){sigSt[nk+"|"+t]=sigSt[k+"|"+t];delete sigSt[k+"|"+t]}});saveSig();
- if(ba[k]){ba[nk]=ba[k].map(x=>({t:x.t,ln:x.ln==="u"?"l":x.ln==="l"?"u":"m"}));delete ba[k];saveBa()}
+ if(ba[k]){ba[nk]=ba[k].map(x=>({t:x.t,ln:x.ln==="u"?"l":x.ln==="l"?"u":"m",...(x.fd?{fd:x.fd}:{})}));delete ba[k];saveBa()}
+ // Індикатори оберненої пари: RSI ≈ 100−RSI, Z ≈ −Z, ADX і кореляція ті самі; бік значення визначиться заново
+ if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){const cv=a=>({id:a.id,t:a.t,ind:a.ind,lvl:a.ind==="rsi"?iaR("rsi",100-a.lvl):a.ind==="z"?-a.lvl:a.lvl,...(a.fd?{fd:a.fd}:{})});
+  if(ia[k]){ia[nk]=ia[k].map(cv);delete ia[k]}
+  const A=ia[k+"#a"],B=ia[k+"#b"];delete ia[k+"#a"];delete ia[k+"#b"];if(A)ia[nk+"#b"]=A.map(a=>({...a}));if(B)ia[nk+"#a"]=B.map(a=>({...a}));saveIa()}
  bellOpen=null;if(fired[k]){fired[nk]=fired[k];delete fired[k];saveFired()}
  if(jMap[k]){jMap[nk]=jMap[k];delete jMap[k];saveJ()}
  if(forceShow.has(k)){forceShow.delete(k);forceShow.add(nk)}
@@ -1696,7 +1847,13 @@ function placeNow(k,kd){
 // Увімкнути/вимкнути сповіщення на вході, виході чи стопі (дзвіночок на чипі або подвійний клік по ціні на шкалі)
 function togAl(k,kd,id){
  const q=pos[k],cur=curPrice(k);
- if(!q||cur==null){note("Поки немає ціни для цієї пари.");return}
+ if(!q)return;
+ // Вимкнути можна завжди; для ввімкнення потрібна поточна ціна
+ const on=kd==="sl"?q.slAl:((kd==="in"?q.ins:q.outs).find(z=>z.id===id)||{}).al;
+ // Спрацьоване (зелений дзвіночок): перший подвійний клік / ✕ лише прибирає позначку
+ const fdF=kd==="sl"?"slFd":"fd",obj=kd==="sl"?q:(kd==="in"?q.ins:q.outs).find(z=>z.id===id);
+ if(!on&&obj&&obj[fdF]){delete obj[fdF];saveP();return}
+ if(!on&&cur==null){note("Поки немає ціни для цієї пари.");return}
  if(kd==="sl"){if(q.slAl){q.slAl=false;delete q.slS}else if(q.sl!=null){q.slAl=true;q.slS=cur>q.sl?1:-1}}
  else{const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===id);if(it){if(it.al){it.al=false;delete it.alS}else{it.al=true;it.alS=cur>it.p?1:-1}}}
  saveP();if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
@@ -1704,6 +1861,7 @@ function togAl(k,kd,id){
 // Сповіщення на середню ціну входів (w="in") або виходів ("out"), коли їх два й більше. Рівень — поточна середня: додали вхід — бік ціни визначається заново, без спрацювання
 function togAvg(k,w){
  const q=pos[k],f=w==="in"?"ai":"ao";if(!q)return;
+ if(!q[f+"Al"]&&q[f+"Fd"]){delete q[f+"Fd"];saveP();return} // спрацьоване: лише прибрати зелену позначку
  if(q[f+"Al"]){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];saveP();return}
  const arr=w==="in"?q.ins:q.outs,cur=curPrice(k);if(arr.length<2)return;
  if(cur==null){note("Поки немає ціни для цієї пари.");return}
@@ -1721,6 +1879,10 @@ $("list").onclick=e=>{
  else if(Q("[data-bt]")){const[k,t]=Q("[data-bt]").dataset.bt.split("|");bellOpen={k,t}}
  else if(Q("[data-ba]")){const[k,t,l]=Q("[data-ba]").dataset.ba.split("|");toggleBa(k,t,l)}
  else if(Q("[data-avg]")){const[k,w]=Q("[data-avg]").dataset.avg.split("|");togAvg(k,w)}
+ else if(Q("[data-bfd]")){const[k,t,l]=Q("[data-bfd]").dataset.bfd.split("|");ba[k]=(ba[k]||[]).filter(x=>!(x.t===t&&x.ln===l&&x.fd));if(!ba[k].length)delete ba[k];saveBa()}
+ else if(Q("[data-xal]")){const ar=Q("[data-xal]").dataset.xal.split("|");togAl(ar[0],ar[1],ar[2])}
+ else if(Q("[data-lal]")){const[ck,id]=Q("[data-lal]").dataset.lal.split("|"),l=getLine(ck,id);if(l){if(l.pa){lines[ck]=lines[ck].filter(q=>q!==l);if(selLine&&selLine.id===id)selLine=null}else{l.al=false;delete l.alS;delete l.fd}saveL();syncTb()}}
+ else if(Q("[data-iad]")){const[ck,id]=Q("[data-iad]").dataset.iad.split("|");delIa(ck,id)}
  else if(Q(".bpop"))return;
  else if(tl){const k=tl.dataset.tl;cancelDraw();tool=tool===k?null:k;entryMode=null;if(tool)selLine=null}
  else if(vm){cancelDraw();vmode[vm.dataset.k]=vm.dataset.vm;tool=null;entryMode=null;selLine=null}
@@ -1743,8 +1905,8 @@ $("list").onclick=e=>{
  else if(cl){const k=cl.dataset.close;closeTrade(k,curPrice(k))}
  else if(st){const k=st.dataset.star;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];saveF()}
  else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);
-  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
-  ackFired(k);if(ba[k]){delete ba[k];saveBa()}
+  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}${iaOf(k).length?`\n\nБуде вимкнено сповіщень на індикатори: ${iaOf(k).length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
+  ackFired(k);if(ba[k]){delete ba[k];saveBa()}if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){["","#a","#b"].forEach(sf=>{delete ia[k+sf]});saveIa()}
   pairs=pairs.filter(p=>!(p.a===a&&p.b===b));favs=favs.filter(x=>x!==k);newKeys=newKeys.filter(x=>x!==k);delete pos[k];histOpen.delete(k);open.delete(k);delete ctf[k];delete vmode[k];["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});if(selLine&&selLine.k.split("#")[0]===k)selLine=null;save();saveF();saveN();saveL();saveP();syncWS()}
  else if(c){const k=c.dataset.k;ctf[k]=c.dataset.ct;["","#a","#b"].forEach(sf=>{delete view[k+sf]});ensureChart(k);syncWS()}
  else if(r){if(r.dataset.ld)return;toggleRow(r.dataset.k);return}
@@ -1792,6 +1954,17 @@ function syncTb(){
  if($("tbcol").value!==ln.color)$("tbcol").value=ln.color;
  $("tbw").value=String(ln.w);$("tbs").value=String(ln.dash);$("tbpen").style.borderBottomColor=ln.color;$("tba").classList.toggle("on",!!ln.al);
 }
+// ⊕ біля шкали ціни: горизонтальна лінія зі сповіщенням (pa — створено як сповіщення: після спрацювання чи ✕ лінія прибирається)
+function pdPriceAlert(k,p){
+ const cur=curPrice(k);
+ if(cur==null||!fresh()){note("Немає свіжої ціни. Зачекайте, поки вгорі з’явиться «Live».");return}
+ p=+p.toPrecision(6);if((lines[k]||[]).some(l=>l.pa&&l.al&&l.p0===p&&l.p1===p))return; // уже є (подвійний клік)
+ if(p===cur){note("Ціна вже на цьому рівні. Клацніть трохи вище або нижче.");return}
+ const now=Date.now(),l={id:uid(),t0:now-3650*864e5,p0:p,t1:now,p1:p,color:AL_COL,w:1,dash:1,al:true,alS:cur>p?1:-1,pa:1};
+ (lines[k]||(lines[k]=[])).push(l);saveL();dirty=true;render();
+ note(`🔔 Сповіщення на ціну ${fmt(p)} (зараз ${fmt(cur)}). Прибрати — ✕ у кнопці сповіщень пари або виділити лінію й Delete.`);
+ if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».");
+}
 function delSel(){if(!selLine)return;const{k,id}=selLine;lines[k]=(lines[k]||[]).filter(l=>l.id!==id);selLine=null;saveL();syncTb();sched()}
 const selL=()=>selLine&&getLine(selLine.k,selLine.id);
 $("tbcol").addEventListener("input",e=>{const l=selL();if(l){l.color=e.target.value;lineColor=l.color;saveL();syncTb();sched()}});
@@ -1801,7 +1974,7 @@ $("tbd").addEventListener("click",delSel);
 $("tba").addEventListener("click",()=>{
  const l=selL();if(!l)return;const ck=selLine.k;
  if(l.al){l.al=false;delete l.alS}
- else{const cur=curPrice(ck);if(cur==null){note("Поки немає ціни для цієї лінії.");return}l.al=true;l.alS=cur>lineLevel(l,Date.now())?1:-1;if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».")}
+ else{const cur=curPrice(ck);if(cur==null){note("Поки немає ціни для цієї лінії.");return}delete l.fd;l.al=true;l.alS=cur>lineLevel(l,Date.now())?1:-1;if(!tgReady())note("Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».")}
  saveL();syncTb();sched();
 });
 $("tbg").addEventListener("pointerdown",e=>{if(!tbPos)return;tbDrag={dx:e.clientX-tbPos.x,dy:e.clientY-tbPos.y};e.preventDefault()});
@@ -1831,6 +2004,8 @@ LST.addEventListener("pointerdown",e=>{
  const k=cv.dataset.k,d=cache[k],g=geo[k];if(!d||!g)return;
  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,len=d.R.length,pw=g.pw,{n,e:e0}=vw(k,len,pw),inP=y<g.ph&&x<pw;
  const mh=meas&&meas.k===k&&meas.hit,ps=ptAt(k,x,y,e.ctrlKey),yc=Math.max(0,Math.min(g.ph,y));
+ // ⊕ біля шкали ціни — сповіщення на ціну
+ if(e.button===0&&g.plus&&!tool&&!entryMode&&!drawing&&!e.shiftKey&&Math.hypot(x-g.plus.x,y-g.plus.y)<=10){pdPriceAlert(k,g.plus.p);e.preventDefault();return}
  if(drawing&&drawing.k===k){
   const l=getLine(k,drawing.id);
   if(l){l.t1=ps.t;l.p1=e.shiftKey?l.p0:ps.p;const a=lpx(g,l);
@@ -1924,7 +2099,7 @@ addEventListener("pointermove",e=>{
  const cv=chartOf(e.target);
  if(cv&&e.pointerType!=="touch"){
   const r=cv.getBoundingClientRect();hov={k:cv.dataset.k,x:e.clientX-r.left,y:e.clientY-r.top,ctrl:e.ctrlKey};
-  if(!drag&&geo[hov.k]){const g=geo[hov.k];cv.style.cursor=hov.x>=g.pw?(hov.y<g.ph?"ns-resize":"default"):hov.y>=g.ph&&hov.y<g.ph+AH?"ew-resize":(tool===hov.k||(entryMode&&entryMode.k===hov.k)||(meas&&meas.state==="draw"&&meas.k===hov.k))?"crosshair":hitLine(hov.k,hov.x,hov.y)?"pointer":"grab"}
+  if(!drag&&geo[hov.k]){const g=geo[hov.k];cv.style.cursor=hov.x>=g.pw?(hov.y<g.ph?"ns-resize":"default"):hov.y>=g.ph&&hov.y<g.ph+AH?"ew-resize":(tool===hov.k||(entryMode&&entryMode.k===hov.k)||(meas&&meas.state==="draw"&&meas.k===hov.k))?"crosshair":hitLine(hov.k,hov.x,hov.y)||(g.plus&&hov.y<g.ph&&Math.hypot(hov.x-g.plus.x,hov.y-g.plus.y)<=10)?"pointer":"grab"}
  }else hov=null;
  if(drawing){const l=getLine(drawing.k,drawing.id),g=geo[drawing.k],r=chartRect(drawing.k);if(l&&g&&r){const ps=ptAt(drawing.k,e.clientX-r.left,e.clientY-r.top,e.ctrlKey);l.t1=ps.t;l.p1=e.shiftKey?l.p0:ps.p}}
  if(meas&&meas.state==="draw"){const g=geo[meas.k],r=chartRect(meas.k);if(g&&r){const x=e.clientX-r.left,y=Math.max(0,Math.min(g.ph,e.clientY-r.top));meas.i1=Math.floor(x/g.bw)+g.s;meas.p1=ptAt(meas.k,x,y,e.ctrlKey).p}}
@@ -1983,13 +2158,28 @@ LST.addEventListener("dblclick",e=>{
  if(b){if(Date.now()-lastPlace>700){entryMode=null;tool=null;placeNow(b.dataset.en,b.dataset.kind);render()}return}
  const cv=chartOf(e.target);if(!cv)return;
  const k=cv.dataset.k,g=geo[k],r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ // Подвійний клік по панелі індикатора (RSI, Z-score, ADX, кореляція): біля наявного рівня — прибрати сповіщення, інакше — поставити на цьому значенні
+ if(g&&g.pt&&y>g.ph+AH){
+  const q=g.pt.find(q=>y>=q.tp-3&&y<=q.tp+q.hh+3);
+  if(q){
+   const P=q.p,Yp=v=>q.tp+q.hh-(v-P.lo)/(P.hi-P.lo)*q.hh,yy=Math.max(q.tp,Math.min(q.tp+q.hh,y));
+   const near=(ia[k]||[]).filter(a=>a.t===g.t&&a.ind===P.ind).map(a=>({a,dd:Math.abs(Yp(a.lvl)-yy)})).filter(o=>o.dd<=7).sort((a,b)=>a.dd-b.dd)[0];
+   if(near){delIa(k,near.a.id);note(`Сповіщення ${IAN[P.ind]} ${TFS[g.t]} на ${f2(near.a.lvl)} прибрано.`)}
+   else{let v=P.lo+(q.tp+q.hh-yy)/q.hh*(P.hi-P.lo);if(P.ind==="rsi")v=Math.max(0,Math.min(100,v));if(P.ind==="corr")v=Math.max(-1,Math.min(1,v));addIa(k,g.t,P.ind,v)}
+   dirty=true;render();return;
+  }
+ }
  // Подвійний клік по ціні входу, виходу, стопу чи середньої на шкалі — увімкнути/вимкнути сповіщення
  if(g&&x>=g.pw&&y<g.ph&&g.tags&&g.tags.length){
   let th=null,bd=9;g.tags.forEach(t=>{const dd=Math.abs(t.ty-y);if(dd<=bd){bd=dd;th=t}});
   if(th){
    const pa=paxAuto;paxAuto=null;
    if(pa&&pa.k===k&&Date.now()-pa.t<1500&&Math.abs(pa.y-y)<4){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
-   const[kd,id]=th.ref.split("|");if(kd==="avg")togAvg(k,id);else togAl(k,kd,id);dirty=true;render();return;
+   const[kd,id]=th.ref.split("|");
+   if(kd==="pa"){const l=getLine(k,id);if(l){lines[k]=lines[k].filter(q=>q!==l);if(selLine&&selLine.id===id){selLine=null;syncTb()}saveL();note(`Сповіщення на ціну ${fmt(l.p0)} прибрано.`)}}
+   else if(kd==="bb"){const t=g.t||ctf[k]||tf,was=(ba[k]||[]).some(x=>x.t===t&&x.ln===id);toggleBa(k,t,id);
+    note(`${BLN[id]} лінія BB (${TFS[t]}): сповіщення ${was?"вимкнено":"увімкнено — спрацює один раз, коли ціна дійде до лінії"}.`)}
+   else if(kd==="avg")togAvg(k,id);else togAl(k,kd,id);dirty=true;render();return;
   }
  }
  if(g&&x>=g.pw&&y<g.ph){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
@@ -2110,9 +2300,10 @@ function checkLineAlerts(){
  const fire=(key,ck,lab,lvl,pr,dir)=>sendOnce(key,`🔔 ${ttl(ck)}\n${lab} ${fmt(lvl)}: ціна ${fmt(pr)} ${dir>0?"піднялась вище":"опустилась нижче"} лінії`,ttl(ck)+" · "+lab);
  Object.keys(pos).forEach(k=>{
   const q=pos[k],pr=curPrice(k);if(pr==null||!okP(k))return;
-  q.ins.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;changed=true;fire(`ln|${k}|in|${z.id}`,k,"Вхід "+(i+1),z.p,pr,d)}});
-  q.outs.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;changed=true;fire(`ln|${k}|out|${z.id}`,k,"Вихід "+(i+1),z.p,pr,d)}});
-  if(q.slAl&&q.sl!=null){const o={alS:q.slS},d=crossed(o,q.sl,pr);q.slS=d||o.alS;if(d){q.slAl=false;delete q.slS;changed=true;fire(`ln|${k}|sl`,k,"Стоп",q.sl,pr,d)}}
+  // fd / slFd / aiFd / aoFd — час спрацювання (зелений дзвіночок на графіку, поки не приберуть)
+  q.ins.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;z.fd=now;changed=true;fire(`ln|${k}|in|${z.id}`,k,"Вхід "+(i+1),z.p,pr,d)}});
+  q.outs.forEach((z,i)=>{if(!z.al)return;const d=crossed(z,z.p,pr);if(d){z.al=false;delete z.alS;z.fd=now;changed=true;fire(`ln|${k}|out|${z.id}`,k,"Вихід "+(i+1),z.p,pr,d)}});
+  if(q.slAl&&q.sl!=null){const o={alS:q.slS},d=crossed(o,q.sl,pr);q.slS=d||o.alS;if(d){q.slAl=false;delete q.slS;q.slFd=now;changed=true;fire(`ln|${k}|sl`,k,"Стоп",q.sl,pr,d)}}
   // Середня ціна входів/виходів: рівень змінився (додали/прибрали вхід) — лише запам'ятовуємо бік ціни, без спрацювання
   [["ai",q.ins,"Середній вхід"],["ao",q.outs,"Середній вихід"]].forEach(([f,arr,lab])=>{
    if(!q[f+"Al"])return;
@@ -2120,12 +2311,12 @@ function checkLineAlerts(){
    const lv=avgQ(q,arr);
    if(q[f+"L"]==null||Math.abs(q[f+"L"]-lv)>Math.abs(lv)*1e-9){q[f+"L"]=lv;q[f+"S"]=pr>lv?1:pr<lv?-1:(q[f+"S"]||1);changed=true;return}
    const o={alS:q[f+"S"]},d=crossed(o,lv,pr);q[f+"S"]=d||o.alS;
-   if(d){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];changed=true;fire(`ln|${k}|${f}`,k,lab,lv,pr,d)}
+   if(d){q[f+"Al"]=false;delete q[f+"S"];delete q[f+"L"];q[f+"Fd"]=now;changed=true;fire(`ln|${k}|${f}`,k,lab,lv,pr,d)}
   });
  });
  Object.keys(lines).forEach(ck=>{
   const pr=curPrice(ck);if(pr==null||!okP(ck))return;
-  (lines[ck]||[]).forEach(l=>{if(!l.al||(drag&&drag.id===l.id))return;const lv=lineLevel(l,now),d=crossed(l,lv,pr);if(d){l.al=false;delete l.alS;changed=true;fire(`ln|${ck}|L|${l.id}`,ck,"Трендова лінія",lv,pr,d)}});
+  (lines[ck]||[]).forEach(l=>{if(!l.al||(drag&&drag.id===l.id))return;const lv=lineLevel(l,now),d=crossed(l,lv,pr);if(d){l.al=false;delete l.alS;l.fd=now;changed=true;fire(`ln|${ck}|L|${l.id}`,ck,l.pa?"Ціна":"Трендова лінія",lv,pr,d)}});
  });
  if(changed){saveP();saveL();hitRender()}
 }
@@ -2158,7 +2349,7 @@ $("tgtest").onclick=async()=>{
  const me=await tgCall("getMe");
  if(!me.ok){tgStatus("Токен або мережа: "+me.err,true);return}
  tgStatus("Бот @"+me.res.username+" знайдений. Надсилаю тест…");
- const r=await notify("✅ Pairs Desk: тестове сповіщення");
+ const r=await notify("✅ Trading tools: тестове сповіщення");
  if(r.ok)tgStatus("Тест надіслано о "+new Date().toLocaleTimeString("uk-UA")+" (бот @"+me.res.username+")");
 };
 loadTgUI();
@@ -2191,7 +2382,7 @@ $("clr").onclick=()=>{
   const k=p.a+"/"+p.b,q=pos[k],d=calcP(p),sg=!!d&&d.rsi!=null&&((d.z<=-hz&&d.rsi<=rl)||(d.z>=hz&&d.rsi>=rh));
   // Поки дані не завантажились, сигнал невідомий, тому пару лишаємо (крім тікерів, яких на Binance немає)
   const gone=ALLS.length&&(!ALLS.includes(p.a)||!ALLS.includes(p.b)),al=["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al));
-  (favs.includes(k)||q||al||ba[k]||sg||(!d&&!gone)||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
+  (favs.includes(k)||q||al||ba[k]||iaOf(k).length||sg||(!d&&!gone)||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
  });
  const reset=()=>{clearTimeout(clrT);clrArmed=false;b.classList.toggle("arm",false);b.textContent="Очистити пари"};
  if(!drop.length){reset();note("Нічого очищати: усі пари мають позицію, обрані, зі сигналом, зі сповіщенням на лінії або ще завантажуються.");return}
@@ -2246,7 +2437,7 @@ $("dfile").onchange=async()=>{
  const f=$("dfile").files[0];if(!f)return;
  try{
   const j=JSON.parse(await f.text());
-  if(!j||j.app!=="pairs-desk"||!j.data||typeof j.data!=="object")throw new Error("це не файл експорту Pairs Desk");
+  if(!j||j.app!=="pairs-desk"||!j.data||typeof j.data!=="object")throw new Error("це не файл експорту вкладки «Пари»");
   const keys=Object.keys(j.data).filter(k=>k.startsWith("pd3")&&typeof j.data[k]==="string");
   if(!keys.length)throw new Error("у файлі немає даних");
   keys.forEach(k=>{if(k!=="pd3tf"){try{JSON.parse(j.data[k])}catch(e){throw new Error("файл пошкоджено ("+k+")")}}});
@@ -2279,16 +2470,16 @@ $("aexp").onclick=()=>{
 };
 // Перевіряє файл повністю ще до заміни даних; повертає {data, cnt}
 function checkAll(j){
- if(j&&j.app==="pairs-desk")throw new Error("це файл лише Pairs Desk, його імпортують у «Налаштування → Дані»");
+ if(j&&j.app==="pairs-desk")throw new Error("це файл лише вкладки «Пари», його імпортують у «Налаштування → Дані»");
  if(j&&Array.isArray(j.months))throw new Error("це файл лише журналу, його імпортують кнопкою «Імпорт» у журналі");
  const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),bad=k=>{throw new Error("файл пошкоджено ("+k+")")};
  if(!obj(j)||j.app!=="treiding-all"||!obj(j.data))throw new Error("це не файл спільного експорту");
  if(j.v!==1)throw new Error("невідома версія файлу");
  const data={},V={};
  Object.keys(j.data).filter(isAll).forEach(k=>{const v=j.data[k];if(typeof v!=="string")bad(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){bad(k)}}});
- if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних Pairs Desk");
+ if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних вкладки «Пари»");
  ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))bad(k)});
- ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
+ ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3ia","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
  (V.pd3||[]).forEach(p=>{if(!obj(p)||typeof p.a!=="string"||typeof p.b!=="string")bad("pd3")});
  Object.values(V.pd3pos||{}).forEach(q=>{if(!obj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))bad("pd3pos")});
  Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))bad("pd3lines")});
@@ -2328,7 +2519,7 @@ let tgMuted=false;try{tgMuted=localStorage.getItem("pdmute")==="1"}catch(e){}
 function runAlerts(){
  if(passive||frozenStore||tgMuted)return;
  const n=Date.now();flushQ();
- try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}checkLineAlerts()}}catch(e){}
+ try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}try{checkIa()}catch(e){}checkLineAlerts()}}catch(e){}
  try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
 }
 setInterval(()=>{
@@ -2375,7 +2566,7 @@ function tmLoad(){
    d.wide=o.wide?1:0;
    ["ltp","pdp"].forEach(k=>{const p=o[k];if(p&&isFinite(p.x)&&isFinite(p.y))d[k]={x:+p.x,y:+p.y}});
    ["pa","ps"].forEach(k=>{if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))d[k]=o[k]});
-   if(Array.isArray(o.ia))d.ia=o.ia.filter(a=>a&&typeof a.mid==="string"&&/^[es]\d+$/.test(a.ind)&&TM_IV.some(q=>q[0]===a.tf));
+   if(Array.isArray(o.ia))d.ia=o.ia.filter(a=>a&&typeof a.mid==="string"&&(/^[es]\d+$/.test(a.ind)||(a.ind==="rsi"&&typeof a.lvl==="number"&&isFinite(a.lvl)))&&TM_IV.some(q=>q[0]===a.tf));
    if(o.gl&&typeof o.gl==="object"){if(TM_GR.lines.t.some(t=>t[0]===o.gl.lines))d.gl.lines=o.gl.lines;if(TM_GR.pos.t.some(t=>t[0]===o.gl.pos))d.gl.pos=o.gl.pos}
   }}catch(e){}
  return d;
@@ -2648,6 +2839,7 @@ function tmTag(x,w,y,t,col,ax){
 }
 let tmSelM=new Set(),tmBox=null;
 // ---- Сповіщення на EMA/SMA: tm.ia=[{id,mid,sym,ind:"e50"|"s20",tf,alS}] — конкретний ринок і таймфрейм, одноразові ----
+//  на RSI: {…,ind:"rsi",lvl} — подвійний клік по панелі RSI ставить рівень (біля наявного — прибирає)
 let tmTagHit=[],tmIAB=false,tmBells=[],tmPlus=null;
 // Розсуває мітки на шкалі (не менше 17 px одна від одної) і тримає їх у межах [lo, hi]
 function tmSpread(a,lo,hi){
@@ -2659,9 +2851,9 @@ function tmSpread(a,lo,hi){
 function tmPriceAlert(p){
  const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend)return;const pr=tmLast[tmIdOf(m)];
  const tk=tmTick[tmIdOf(m)];if(tk>0)p=+(Math.round(p/tk)*tk).toPrecision(12);
- const l={id:uid(),ty:"hl",t0:Date.now(),p0:p,color:"#f5a623",w:1,dash:1,al:true,pa:1};if(pr!=null)l.alS=pr>p?1:-1;
+ const l={id:uid(),ty:"hl",t0:Date.now(),p0:p,color:AL_COL,w:1,dash:1,al:true,pa:1};if(pr!=null)l.alS=pr>p?1:-1;
  tmAddL(l);tmSaveL();tmAlChanged();
- tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення на ціну ${tmPf(p)}. Подвійний клік по дзвіночку — прибрати.`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady());
+ tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення на ціну ${tmPf(p)}. Подвійний клік по дзвіночку — прибрати.`+(tgReady()?"":" Telegram не налаштовано: Пари → Налаштування → Telegram."),!tgReady());
 }
 // Подвійний клік по дзвіночку прибирає сповіщення (лінію, створену через ⊕, — повністю)
 function tmBellOff(x,y){
@@ -2680,7 +2872,22 @@ function tmAlOff(mid,l){
 }
 function tmAlChanged(){tmSyncLt();tmList();tmApR();tmSched()}
 const tmIA=()=>Array.isArray(tm.ia)?tm.ia:(tm.ia=[]);
-const tmIndN=k=>(k[0]==="e"?"EMA ":"SMA ")+k.slice(1);
+const tmIndN=k=>k==="rsi"?"RSI 14":(k[0]==="e"?"EMA ":"SMA ")+k.slice(1);
+const tmIaN=a=>tmIndN(a.ind)+(a.ind==="rsi"?" "+f2(a.lvl):""); // назва сповіщення з рівнем для RSI
+// Подвійний клік по панелі RSI: біля наявного рівня (≤7 px) — прибрати, інакше — нове сповіщення на цьому значенні
+function tmRsiDbl(y){
+ const g=tmG,rp=g&&g.rp;if(!rp)return false;if(y<rp.tp-3||y>rp.tp+rp.hh+3)return false;
+ const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend)return true;
+ const mid=tmIdOf(m),yy=Math.max(rp.tp,Math.min(rp.tp+rp.hh,y)),Yp=v=>rp.tp+rp.hh-v/100*rp.hh;
+ const near=tmIA().filter(a=>a.mid===mid&&a.ind==="rsi"&&a.tf===tm.iv).map(a=>({a,dd:Math.abs(Yp(a.lvl)-yy)})).filter(o=>o.dd<=7).sort((p,q)=>p.dd-q.dd)[0];
+ if(near){tm.ia=tmIA().filter(a=>a!==near.a);tmSave();tmAlChanged();tmMsg(`Сповіщення ${tmIaN(near.a)} · ${tmTfN(tm.iv)} прибрано.`);return true}
+ const lvl=+Math.max(0,Math.min(100,(rp.tp+rp.hh-yy)/rp.hh*100)).toFixed(2),cur=rp.cur;
+ if(cur==null){tmMsg("Поки немає значення RSI для цього графіка.",true);return true}
+ if(cur===lvl){tmMsg("RSI уже дорівнює цьому рівню. Клацніть трохи вище або нижче.",true);return true}
+ tmIA().push({id:uid(),mid,sym:tm.sym,ind:"rsi",lvl,tf:tm.iv,alS:cur>lvl?1:-1});tmSave();tmAlChanged();
+ tmMsg(`🔔 ${tmDisp(tm.sym)} · RSI 14 · ${tmTfN(tm.iv)}: спрацює один раз, коли RSI перетне ${f2(lvl)} (зараз ${f2(cur)}). Подвійний клік по лінії — прибрати.`+(tgReady()?"":" Telegram не налаштовано: Пари → Налаштування → Telegram."),!tgReady());
+ return true;
+}
 const tmTfN=v=>(TM_IV.find(q=>q[0]===v)||[0,v])[1];
 const TM_INDS=[...EMAS.map(q=>"e"+q[0]),...SMAS.map(q=>"s"+q[0])];
 const TM_BG="#8b96a8",TM_BF="#00e5a8",TM_PK={tp:"Ціль",p0:"Вхід",sl:"Стоп"}; // дзвіночок: сірий — очікує, зелений — спрацювало
@@ -2690,7 +2897,7 @@ function tmIAAdd(ind,tf){
  if(ex&&!ex.fired){tmMsg(`Сповіщення ${tmDisp(tm.sym)} · ${tmIndN(ind)} · ${tmTfN(tf)} уже є.`);return}
  if(ex){delete ex.fired;delete ex.fp;delete ex.fl;delete ex.alS}else tmIA().push({id:uid(),mid,sym:tm.sym,ind,tf});
  tmSave();tmAlChanged();
- tmMsg(`🔔 ${tmDisp(tm.sym)} · ${tmIndN(ind)} · ${tmTfN(tf)}: спрацює один раз, коли ціна перетне лінію.`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady());
+ tmMsg(`🔔 ${tmDisp(tm.sym)} · ${tmIndN(ind)} · ${tmTfN(tf)}: спрацює один раз, коли ціна перетне лінію.`+(tgReady()?"":" Telegram не налаштовано: Пари → Налаштування → Telegram."),!tgReady());
  tmCheckIA();
 }
 // Усі сповіщення термінала: лінії (зокрема ⊕) і EMA/SMA, по всіх токенах
@@ -2722,13 +2929,13 @@ function tmApR(){
   let d,sel="";
   if(o.k==="l"){const l=o.l;d=l.pa?"Ціна "+tmPf(l.p0):TM_ALT[l.ty]+(l.ty==="hl"||l.ty==="hray"?" "+tmPf(l.p0):"")}
   else if(o.k==="p")d=`${o.l.ty==="long"?"Лонг":"Шорт"}: ${TM_PK[o.pk].toLowerCase()} ${tmPf(o.l[o.pk])}`;
-  else{const a=o.a;d=tmIndN(a.ind)+" · "+tmTfN(a.tf);sel=`<select data-iat="${a.id}" aria-label="Таймфрейм">${TM_IV.map(([v,n])=>`<option value="${v}"${v===a.tf?" selected":""}>${n}</option>`).join("")}</select>`}
-  if(o.f){const x=o.k==="l"?o.l:o.k==="p"?o.s:o.a;d+=` · спрацювало ${tmWhen(o.f)}${x.fp!=null?", ціна "+tmPf(x.fp):""}`}
+  else{const a=o.a;d=tmIaN(a)+" · "+tmTfN(a.tf);sel=`<select data-iat="${a.id}" aria-label="Таймфрейм">${TM_IV.map(([v,n])=>`<option value="${v}"${v===a.tf?" selected":""}>${n}</option>`).join("")}</select>`}
+  if(o.f){const x=o.k==="l"?o.l:o.k==="p"?o.s:o.a;d+=` · спрацювало ${tmWhen(o.f)}${x.fp!=null?(o.k==="i"&&o.a.ind==="rsi"?", RSI "+f2(x.fp):", ціна "+tmPf(x.fp)):""}`}
   const key=o.k==="l"?`l|${o.mid}|${o.l.id}`:o.k==="p"?`p|${o.mid}|${o.l.id}|${o.pk}`:`i|${o.a.id}`;
   return `<div class="tmai2${o.f?" f":""}" data-ago="${tmEsc(key)}" data-sym="${tmEsc(sym)}" data-tf="${o.k==="i"?o.a.tf:""}" title="Відкрити графік ${tmEsc(tmDisp(sym))}">${ic}<span><b>${tmEsc(tmDisp(sym))}</b>${o.mid===cur?" · цей графік":""}<small>${tmEsc(d)}</small></span>${sel||"<span></span>"}<button type="button" class="tmadd" data-adel="${tmEsc(key)}" title="Видалити сповіщення" aria-label="Видалити">×</button></div>`;
  };
  P.innerHTML=`<div class="tmah">Нове на EMA/SMA для ${tmEsc(tmDisp(tm.sym))}</div><div class="tmaf"><select id="tmai" aria-label="Індикатор">${TM_INDS.map(k=>`<option value="${k}">${tmIndN(k)}</option>`).join("")}</select><select id="tmatf" aria-label="Таймфрейм">${TM_IV.map(([v,n])=>`<option value="${v}"${v===tm.iv?" selected":""}>${n}</option>`).join("")}</select><button type="button" class="go" id="tmaadd">Додати</button></div>`+
-  `<p>Ще: ⊕ біля шкали — сповіщення на ціну; подвійний клік по ціні EMA/SMA на шкалі; дзвіночок на лінії. Сірий дзвіночок — очікує, зелений ✓ — спрацювало. Клік по рядку — відкрити графік.</p>`+
+  `<p>Ще: ⊕ біля шкали — сповіщення на ціну; подвійний клік по ціні EMA/SMA на шкалі; подвійний клік по панелі RSI — сповіщення на рівень RSI (по лінії ще раз — прибрати); дзвіночок на лінії. Сірий дзвіночок — очікує, зелений ✓ — спрацювало. Клік по рядку — відкрити графік.</p>`+
   (A.length?`<div class="tmah">Усі сповіщення (${A.length})</div><div class="tmal">${A.map(row).join("")}</div>`:"<p>Сповіщень поки немає.</p>");
 }
 async function tmCheckIA(){
@@ -2746,6 +2953,13 @@ async function tmCheckIA(){
    const D=tmK[key];if(!D||D.R.length<2)continue;
    const C=tmCalc(D),L=D.R.length-1,pr=D.R[L].c;tmLast[mid]=pr;
    A.filter(a=>a.mid===mid&&a.tf===tf).forEach(a=>{
+    if(a.ind==="rsi"){ // RSI: значення перетинає рівень
+     const rv=C.Rs[L];if(rv==null||!isFinite(rv))return;
+     const b=a.alS,d=crossed(a,a.lvl,rv);if(a.alS!==b)ch=true;
+     if(d){a.fired=Date.now();a.fp=rv;a.fl=a.lvl;delete a.alS;ch=true;const nm=tmName(mid),lab=`RSI 14 (${tmTfN(tf)})`;
+      tmSend(`ia|${mid}|rsi|${tf}|${a.id}`,`🔔 ${nm} · термінал\n${lab}: значення ${f2(rv)} перетнуло рівень ${f2(a.lvl)} ${d>0?"знизу вгору":"згори вниз"}, ціна ${tmPf(pr)}`,`${nm} · ${lab} · ${f2(a.lvl)}`)}
+     return;
+    }
     const q=(a.ind[0]==="e"?C.E:C.S).find(z=>z.n===+a.ind.slice(1)),lv=q&&q.v[L];if(lv==null)return;
     const b=a.alS,d=crossed(a,lv,pr);if(a.alS!==b)ch=true;
     if(d){a.fired=Date.now();a.fp=pr;a.fl=lv;delete a.alS;ch=true;const nm=tmName(mid),lab=`${tmIndN(a.ind)} (${tmTfN(tf)})`;
@@ -2823,7 +3037,7 @@ function tmDrawC(){
     if(sel&&P.length){x.setLineDash([3,3]);x.lineWidth=1;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);x.strokeRect(Math.min(...xs)-4,Math.min(...ys)-4,Math.max(...xs)-Math.min(...xs)+8,Math.max(...ys)-Math.min(...ys)+8)}
    }else{
     const a=tmLp(l);
-    if(l.ty==="hl"||l.ty==="hray"){const x0=l.ty==="hl"?0:a.x0;x.beginPath();x.moveTo(x0,a.y0);x.lineTo(pw,a.y0);x.stroke();tags.push({y:a.y0,v:l.p0,c:l.color});if(l.al||l.fired){bellIc(x,pw-12,a.y0-9,l.fired?TM_BF:TM_BG);tmBells.push({x:pw-12,y:a.y0-9,id:l.id})}if(sel)hd=[[l.ty==="hl"?pw/2:a.x0,a.y0]]}
+    if(l.ty==="hl"||l.ty==="hray"){const x0=l.ty==="hl"?0:a.x0;x.beginPath();x.moveTo(x0,a.y0);x.lineTo(pw,a.y0);x.stroke();tags.push({y:a.y0,v:l.p0,c:l.color,lid:l.al||l.fired?l.id:null});if(l.al||l.fired){bellIc(x,pw-12,a.y0-9,l.fired?TM_BF:TM_BG);tmBells.push({x:pw-12,y:a.y0-9,id:l.id})}if(sel)hd=[[l.ty==="hl"?pw/2:a.x0,a.y0]]}
     else if(l.ty==="vl"){x.beginPath();x.moveTo(a.x0,0);x.lineTo(a.x0,ph);x.stroke();if(sel)hd=[[a.x0,ph/2]]}
     else if(l.ty==="rect"){const L=Math.min(a.x0,a.x1),T=Math.min(a.y0,a.y1);x.globalAlpha=.12;x.fillRect(L,T,Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0));x.globalAlpha=1;x.strokeRect(L,T,Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0));if(sel)hd=[[a.x0,a.y0],[a.x1,a.y1]]}
     else if(l.ty==="text"){x.setLineDash([]);x.font="600 13px Inter,system-ui,sans-serif";x.fillText(l.txt||"",a.x0,a.y0);l.tw=x.measureText(l.txt||"").width;x.font=FONT;if(sel)x.strokeRect(a.x0-3,a.y0-15,l.tw+6,20)}
@@ -2851,7 +3065,7 @@ function tmDrawC(){
  [...Ss.map(q=>["s",q]),...Es.map(q=>["e",q])].forEach(([k,q])=>{const v=q.v[Lb];if(v!=null)tags.push({y:Y(v),v,c:eCol(q.col),ind:k+q.n,al:(tmIA().filter(a=>a.mid===mid&&a.ind===k+q.n&&a.tf===tm.iv).sort((p,r)=>!!r.fired-!!p.fired)[0]||null)})});
  if(ly>=0&&ly<=ph)tags.push({y:ly,v:Lr.c,c:lc,last:1});
  tmTagHit=[];
- tmSpread(tags.filter(t=>t.y>=0&&t.y<=ph),8,ph-8).forEach(t=>{tmTag(x,w,t.y,tmPf(t.v),t.c,ax);if(t.ind){tmTagHit.push({y:t.y,ind:t.ind});if(t.al){bellIc(x,pw-9,t.y-1,t.al.fired?TM_BF:TM_BG);tmBells.push({x:pw-9,y:t.y-1,ind:t.ind})}}});
+ tmSpread(tags.filter(t=>t.y>=0&&t.y<=ph),8,ph-8).forEach(t=>{tmTag(x,w,t.y,tmPf(t.v),t.c,ax);if(t.lid)tmTagHit.push({y:t.y,lid:t.lid});if(t.ind){tmTagHit.push({y:t.y,ind:t.ind});if(t.al){bellIc(x,pw-9,t.y-1,t.al.fired?TM_BF:TM_BG);tmBells.push({x:pw-9,y:t.y-1,ind:t.ind})}}});
  {const b=document.querySelector('#tmtools [data-tt="af"]');if(b)b.classList.toggle("on",!(vv&&vv.auto===false))}
  // Час
  x.fillStyle=muted;x.textAlign="center";
@@ -2861,13 +3075,19 @@ function tmDrawC(){
  // RSI
  let rp=null;
  if(I.rsi){
-  const tp=ph+AH+gap,hh=rh,Yp=v=>tp+hh-v/100*hh;rp={tp,hh};
+  const tp=ph+AH+gap,hh=rh,Yp=v=>tp+hh-v/100*hh;rp={tp,hh};if(tmG)tmG.rp={tp,hh,cur:C.Rs[Lb]};
   x.fillStyle="rgba(167,139,250,.04)";x.fillRect(0,tp,pw,hh);x.strokeStyle=line;x.strokeRect(.5,tp+.5,pw-1,hh-1);
   x.setLineDash([4,4]);[[30,"#00e5a8"],[50,line],[70,"#ff4d6d"]].forEach(([v,c])=>{x.strokeStyle=c;x.beginPath();x.moveTo(0,Yp(v));x.lineTo(pw,Yp(v));x.stroke();x.fillStyle=muted;x.fillText(String(v),pw+6,Yp(v)+4)});x.setLineDash([]);
+  // Рівні сповіщень на RSI (цей ринок і таймфрейм): бірюзова пунктирна лінія з дзвіночком (зелений — спрацювало); ціна — на шкалі нижче
+  const rsiAl=tmIA().filter(a=>a.ind==="rsi"&&a.mid===tmIdOf(m)&&a.tf===tm.iv);
+  rsiAl.forEach(a=>{const y=Yp(a.lvl),c=a.fired?TM_BF:AL_COL;
+   x.strokeStyle=c;x.lineWidth=1.2;x.setLineDash([3,3]);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.lineWidth=1;
+   bellIc(x,pw-12,y-9,a.fired?TM_BF:TM_BG)});
   x.save();x.beginPath();x.rect(0,tp,pw,hh);x.clip();
   [[C.Rs,"#a78bfa"],[C.Rm,"#f5a623"]].forEach(([a,c])=>{x.beginPath();x.strokeStyle=c;x.lineWidth=1.4;let st=false;for(let i=s0;i<e0;i++){const v=a[i];if(v==null)continue;st?x.lineTo(Xa(i),Yp(v)):x.moveTo(Xa(i),Yp(v));st=true}x.stroke()});
   x.restore();
   tmSpread([[C.Rs,"#a78bfa"],[C.Rm,"#f5a623"]].map(([a,c])=>({v:a[Lb],c})).filter(t=>t.v!=null).map(t=>({...t,y:Yp(t.v)})),tp+8,tp+hh-8).forEach(t=>tmTag(x,w,t.y,t.v.toFixed(2),t.c,ax));
+  rsiAl.forEach(a=>tmTag(x,w,Yp(a.lvl),f2(a.lvl),a.fired?TM_BF:AL_COL,ax)); // ціна сповіщення на шкалі (подвійний клік по ній прибирає)
   segs(x,6,tp+13,[["RSI 14   ",muted],[f2(C.Rs[hi_]),"#a78bfa"],["   ",muted],[f2(C.Rm[hi_]),"#f5a623"]]);
  }
  // Заголовок: OHLC свічки під курсором, значення середніх
@@ -3229,7 +3449,7 @@ function tmUiInit(){
   if(r){if(r.dataset.tf&&r.dataset.tf!==tm.iv){tm.iv=r.dataset.tf;tmCur=""}ap.hidden=true;ab.setAttribute("aria-expanded","false");tmPick(r.dataset.sym)}
  };
  ap.onchange=e=>{const s=e.target.closest("[data-iat]");if(!s)return;const a=tmIA().find(z=>z.id===s.dataset.iat);if(!a)return;
-  if(tmIA().some(z=>z!==a&&z.mid===a.mid&&z.ind===a.ind&&z.tf===s.value)){tmMsg("Таке сповіщення вже є.");tmApR();return}
+  if(tmIA().some(z=>z!==a&&z.mid===a.mid&&z.ind===a.ind&&z.lvl===a.lvl&&z.tf===s.value)){tmMsg("Таке сповіщення вже є.");tmApR();return}
   a.tf=s.value;delete a.alS;delete a.fired;delete a.fp;delete a.fl;tmSave();tmAlChanged()};
  document.addEventListener("pointerdown",e=>{if(!ap.hidden&&!(e.target.closest&&e.target.closest(".tmdd"))){ap.hidden=true;ab.setAttribute("aria-expanded","false")}});
  const ib=$("tmib"),ip=$("tmip");
@@ -3268,7 +3488,7 @@ function tmUiInit(){
   if(s&&(s.al||s.fired)){delete l.pal[k];tmMsg(`Сповіщення «${TM_PK[k]}» вимкнено.`)}
   else{const pr=tmLast[tmMid()];if(pr==null){tmMsg("Поки немає ціни для цього символу.",true);return}
    l.pal=l.pal||{};l.pal[k]={al:true,lvl:l[k],alS:pr>l[k]?1:pr<l[k]?-1:1};
-   tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення, коли ціна дійде до рівня «${TM_PK[k]}» (${tmPf(l[k])}).`+(tgReady()?"":" Telegram не налаштовано: Pairs Desk → Налаштування → Telegram."),!tgReady())}
+   tmMsg(`🔔 ${tmDisp(tm.sym)}: сповіщення, коли ціна дійде до рівня «${TM_PK[k]}» (${tmPf(l[k])}).`+(tgReady()?"":" Telegram не налаштовано: Пари → Налаштування → Telegram."),!tgReady())}
   tmSaveL();tmAlChanged();
  };
  $("tmla").onclick=()=>{
@@ -3276,7 +3496,7 @@ function tmUiInit(){
   if(l.al||l.fired){l.al=false;delete l.alS;delete l.fired;delete l.fp;delete l.fl}
   else{const pr=tmLast[tmMid()];if(pr==null){tmMsg("Поки немає ціни для цього символу.",true);return}
    l.al=true;l.alS=pr>tmLvl(l,Date.now())?1:-1;
-   tmMsg(tgReady()?"Сповіщення ввімкнено. Спрацює один раз, коли ціна перетне лінію.":"Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у Pairs Desk: «Налаштування → Telegram».",!tgReady())}
+   tmMsg(tgReady()?"Сповіщення ввімкнено. Спрацює один раз, коли ціна перетне лінію.":"Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у вкладці «Пари»: «Налаштування → Telegram».",!tgReady())}
   tmSaveL();tmAlChanged();
  };
  // Миша й дотик на графіку
@@ -3368,7 +3588,8 @@ function tmUiInit(){
  cv.addEventListener("dblclick",e=>{
   const g=tmG;if(!g)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=tmVk();
   if(tmBellOff(x,y))return;
-  {const th=x>=g.pw&&y<g.ph?tmTagHit.find(t=>Math.abs(t.y-y)<=8):null;if(th){tmIAAdd(th.ind,tm.iv);return}} // подвійний клік по ціні EMA/SMA на шкалі — сповіщення (один клік тягне шкалу)
+  if(tmRsiDbl(y))return; // подвійний клік по панелі RSI — сповіщення на рівень
+  {const th=x>=g.pw&&y<g.ph?tmTagHit.find(t=>Math.abs(t.y-y)<=8):null;if(th){if(th.lid){const l=tmGetL(th.lid);if(l){const p=l.p0;tmAlOff(tmMid(),l);tmAlChanged();tmMsg(`Сповіщення на ціну ${tmPf(p)} прибрано.`)}}else tmIAAdd(th.ind,tm.iv);return}} // подвійний клік по ціні сповіщення — прибрати; по ціні EMA/SMA на шкалі — сповіщення (один клік тягне шкалу)
   if(x>=g.pw&&y<g.ph){const v=tmView[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
   else if(x<g.pw&&y>=g.ph&&y<g.ph+AH){const o=tmView[k]||{},n={};if(o.auto===false){n.auto=false;n.lo=o.lo;n.hi=o.hi}tmView[k]=n}
   else{const h=tmHit(x,y);if(!h)delete tmView[k];else if(h.l.ty==="long"||h.l.ty==="short"){tmDrag=null;tmPdOpen(h.l)}}
@@ -3439,10 +3660,11 @@ function tmPick(s){
 //  2 с — ціни всіх ф'ючерсів Binance легким запитом ticker/price (вага 2);
 //  5 с — спот Binance, Bybit, Hyperliquid (токени HL, NASDAQ, SP500);
 //  15 с — DVOL (Deribit дає погодинні дані); 60 с — важкий ticker/24hr (вага 40): обсяги й зміна за 24 год для пошуку.
-let tmAtF=0,tmAt5=0,tmAtD=0;
+let tmAtF=0,tmAt5=0,tmAtD=0,tmFullTry=0;
 async function tmPoll(force){
  const now=Date.now();if(tmBusy||(!force&&now-tmAtF<1900))return;
- const full=force||!tmAt||now-tmAt>=60000,mid=full||now-tmAt5>=5000,dvN=full||now-tmAtD>=15000;
+ // Важкий запит не вдався — не повторюємо його кожні 2 с (ризик бану Binance): наступна спроба через 15 с (поки даних ще немає) або 60 с
+ const full=(force&&now-tmFullTry>=5000)||now-Math.max(tmAt,tmFullTry)>=(tmAt?60000:15000),mid=full||now-tmAt5>=5000,dvN=full||now-tmAtD>=15000;
  tmBusy=true;tmAtF=now;
  try{
   if(!full){
@@ -3453,12 +3675,12 @@ async function tmPoll(force){
   if(!mid)throw 0; // далі — лише раз на 5 с
   tmAt5=now;
   let m=tmFut;
-  if(full){const a=await bget("/fapi/v1/ticker/24hr");m={};
+  if(full){tmFullTry=now;const a=await bget("/fapi/v1/ticker/24hr");m={};
    a.forEach(t=>{if(t&&t.symbol)m[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume||0}});tmFut=m;tmAt=Date.now()}
   // Чого немає на ф'ючерсах Binance — шукаємо на споті Binance, далі на ф'ючерсах Bybit (неіснуючі не перепитуємо)
   const all=[...new Set(tm.g.flatMap(g=>g.s).concat([tm.sym]))],sp=new Set(),byS=new Set();
   all.forEach(s=>{let q=s.match(/^BINANCE:([A-Z0-9]+)$/);if(q){sp.add(q[1]);return}q=s.match(/^BYBIT:([A-Z0-9]+)\.P$/);if(q){byS.add(q[1]);return}
-   if(s.includes(":")||TM_IDX[s]||TM_DVS[s])return;const b=tmBase(s);if(!m[b]&&!m["1000"+b]&&!(tmNo[b]&&tmNoBy[b])){sp.add(b);byS.add(b)}});
+   if(s.includes(":")||TM_IDX[s]||TM_DVS[s]||!tmAt)return;/* поки немає списку ф'ючерсів — не шукаємо все підряд на споті й Bybit */const b=tmBase(s);if(!m[b]&&!m["1000"+b]&&!(tmNo[b]&&tmNoBy[b])){sp.add(b);byS.add(b)}});
   await Promise.all([...new Set([...sp,...byS])].map(async b=>{
    if(sp.has(b)&&!tmNo[b]){try{const r=await fetch("https://api.binance.com/api/v3/ticker/24hr?symbol="+b);
     if(r.ok){const t=await r.json();tmSpot[b]={p:+t.lastPrice,c:+t.priceChangePercent}}else if(r.status===400)tmNo[b]=1}catch(e){}}
@@ -3515,7 +3737,7 @@ const tabWrite=()=>{try{localStorage.setItem("pdtab",JSON.stringify({id:tabId,t:
 function goPassive(){
  if(passive)return;passive=frozenStore=true;clearTimeout(wt);if(ws){ws.onclose=null;ws.onmessage=null;ws.close()}
  const o=document.createElement("div");o.id="tabov";o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center";
- o.innerHTML='<b>Pairs Desk уже відкрито в іншій вкладці</b><span>Щоб дані не перезаписувались, а сповіщення не дублювались, працює лише одна вкладка.</span><button class="go" type="button" style="max-width:260px">Працювати тут</button>';
+ o.innerHTML='<b>Trading tools уже відкрито в іншій вкладці</b><span>Щоб дані не перезаписувались, а сповіщення не дублювались, працює лише одна вкладка.</span><button class="go" type="button" style="max-width:260px">Працювати тут</button>';
  o.querySelector("button").onclick=()=>{try{sessionStorage.setItem("pdtake","1")}catch(e){}location.reload()};
  document.body.appendChild(o);
 }
@@ -3536,8 +3758,8 @@ if(!passive){try{const sv=JSON.parse(localStorage.getItem("pd3view")||'""');if(s
 // ---------- Хмара: вхід і синхронізація через Firebase (проєкт desk-db0db) ----------
 // Синхронізуються pd3*, tj-v2, tj-hide, крім SKIP (токен Telegram pd3tg — НІКОЛИ; черги й стан перевірок сповіщень; вигляд екрана).
 // Firestore: users/{uid}/kv/{ключ} = {v: рядок, del, t: час збереження, dev}; users/{uid}/meta/guard = «я живий» сторожа.
-// Конфлікт: перемагає пізніше збереження (t). Без входу чи без мережі сторінка працює з localStorage, як раніше.
-// Свої службові ключі (не синхронізуються й не експортуються): pdsync (стан), pddev (id пристрою), pdmute, pdsyncbak, pdalive2, pdgwarn.
+// Конфлікт: зміни обох пристроїв зливаються по полях відносно спільної попередньої версії (pdsyncbase); без неї — перемагає пізніше збереження (t). Без входу чи без мережі сторінка працює з localStorage, як раніше.
+// Свої службові ключі (не синхронізуються й не експортуються): pdsync (стан), pdsyncbase (база для злиття), pddev (id пристрою), pdmute, pdsyncbak, pdalive2, pdgwarn.
 const FB="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 const CFG={apiKey:"AIzaSyDTCmWri8brj3wl1Q-kLO815da8DD7qlhM",authDomain:"desk-db0db.firebaseapp.com",projectId:"desk-db0db",appId:"1:775029903439:web:40f154d47f0c80693bda3a"};
 const SKIP=new Set(["pd3tg","pd3q","pd3jq","pd3sig","pd3day","pd3view","pd3ctb","pd3sec","pd3col","pd3tf"]);
@@ -3548,6 +3770,42 @@ const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v
 const newSt=()=>({uid:null,h:{},t:{},d:{}});
 let st;try{st=JSON.parse(lsG("pdsync")||"null")}catch(e){}if(!st||typeof st!=="object"||!st.h)st=newSt();
 const saveSt=()=>lsS("pdsync",JSON.stringify(st));
+// ---- Злиття змін двох пристроїв (напр., сторож вимкнув спрацьоване сповіщення, а на ПК тим часом додали вхід) ----
+// bs (pdsyncbase, лише в цьому браузері) — для кожного ключа остання версія, що точно була і тут, і в хмарі.
+// Зміни відносно неї з обох боків поєднуються по полях; елементи списків — за id; видалене з будь-якого боку лишається видаленим;
+// якщо одне й те саме поле змінили обидва — лишається версія цього пристрою.
+let bs={};try{const b=JSON.parse(lsG("pdsyncbase")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))bs=b}catch(e){}
+const saveBs=()=>lsS("pdsyncbase",JSON.stringify(bs));
+// Після оновлення сторінки бази ще немає: беремо поточне значення, якщо воно вже збережене в хмарі
+if(st.uid){Object.keys(st.h).forEach(k=>{if(!(k in bs)&&!st.d[k]){const v=lsG(k);if(h53(v)===st.h[k])bs[k]=v}});saveBs()}
+const pj=s=>{if(s==null)return{ok:true,v:undefined};try{return{ok:true,v:JSON.parse(s)}}catch(e){return{ok:false}}};
+const isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x),jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// «Ім'я» елемента списку: id; пара a/b; сповіщення BB (t+лінія); список термінала (назва); рядок чи число — саме значення
+const idOf=x=>typeof x==="string"||typeof x==="number"?"v:"+x:isO(x)?(x.id!=null?"i:"+x.id:typeof x.a==="string"&&typeof x.b==="string"?"p:"+x.a+"/"+x.b:x.t!=null&&typeof x.ln==="string"?"b:"+x.t+"|"+x.ln:typeof x.n==="string"&&Array.isArray(x.s)?"g:"+x.n:null):null;
+const idsOk=a=>{const s=a.map(idOf);return s.every(x=>x!=null)&&new Set(s).size===s.length};
+function m3(b,l,r){
+ if(jeq(l,r))return l;if(jeq(l,b))return r;if(jeq(r,b))return l;
+ if(isO(l)&&isO(r)){
+  const B=isO(b)?b:{},o={};
+  new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{
+   const inL=k in l,inR=k in r,inB=k in B;
+   if(inL&&inR)o[k]=m3(B[k],l[k],r[k]);
+   else if(inL){if(!inB)o[k]=l[k]} // є в базі, а там видалили — видалено
+   else if(!inB)o[k]=r[k];
+  });
+  return o;
+ }
+ if(Array.isArray(l)&&Array.isArray(r)){
+  const bb=Array.isArray(b)?b:[];
+  if(idsOk(bb)&&idsOk(l)&&idsOk(r)){
+   const mb=new Map(bb.map(x=>[idOf(x),x])),ml=new Map(l.map(x=>[idOf(x),x])),mr=new Map(r.map(x=>[idOf(x),x])),out=[];
+   l.forEach(x=>{const i=idOf(x);if(mr.has(i))out.push(m3(mb.get(i),x,mr.get(i)));else if(!mb.has(i))out.push(x)});
+   r.forEach(x=>{const i=idOf(x);if(!ml.has(i)&&!mb.has(i))out.push(x)});
+   return out;
+  }
+ }
+ return l; // одне й те саме змінено з обох боків — лишається версія цього пристрою
+}
 let dev=lsG("pddev");if(!dev){dev=Math.random().toString(36).slice(2,10);lsS("pddev",dev)}
 const devName=(/iPhone|iPad/.test(navigator.userAgent)?"iPhone/iPad":/Android/.test(navigator.userAgent)?"Android":/Windows/.test(navigator.userAgent)?"Windows":/Mac/.test(navigator.userAgent)?"Mac":"інший")+" · "+dev.slice(0,4);
 const localSync=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSync(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
@@ -3593,13 +3851,14 @@ function scan(){
  if(Object.keys(st.d).length&&(now-lastChg>=3000||now-lastPush>=15000))push();
 }
 async function push(){
- if(pushing||!user||!DB)return;const ks=Object.keys(st.d);if(!ks.length)return;
- pushing=true;const uid=user.uid,was={};
+ // Ключ, для якого з хмари прийшла нова версія і чекає злиття, не надсилаємо — інакше він затре чужу зміну
+ if(pushing||!user||!DB)return;const ks=Object.keys(st.d).filter(k=>!(inbox[k]&&k in bs));if(!ks.length)return;
+ pushing=true;const uid=user.uid,was={},sent={};
  try{
   const b=F.writeBatch(DB);
-  ks.forEach(k=>{const v=lsG(k);was[k]=st.h[k];b.set(F.doc(DB,"users",uid,"kv",k),{v:v==null?"":v,del:v==null,t:st.t[k]||Date.now(),dev})});
+  ks.forEach(k=>{const v=lsG(k);was[k]=st.h[k];sent[k]=v;b.set(F.doc(DB,"users",uid,"kv",k),{v:v==null?"":v,del:v==null,t:st.t[k]||Date.now(),dev})});
   await b.commit();
-  if(user&&user.uid===uid){ks.forEach(k=>{if(st.h[k]===was[k])delete st.d[k]});saveSt()}
+  if(user&&user.uid===uid){ks.forEach(k=>{if(st.h[k]===was[k])delete st.d[k];bs[k]=sent[k]});saveSt();saveBs()}
   lastPush=Date.now();err="";
  }catch(e){err="не вдалося зберегти в хмару ("+(e.code||e.message)+")";lastPush=Date.now()}
  finally{pushing=false;show()}
@@ -3609,8 +3868,13 @@ function onKV(snap){
  snap.docChanges().forEach(c=>{
   if(c.type==="removed"||c.doc.metadata.hasPendingWrites)return;
   const k=c.doc.id,x=c.doc.data();if(!isSync(k)||!x||typeof x.t!=="number")return;
-  const hv=x.del?null:h53(String(x.v)),old=k in st.h?st.h[k]:null;
-  if(hv===old){if(!st.d[k]&&(st.t[k]||0)<x.t){st.t[k]=x.t;saveSt()}delete inbox[k];return}
+  const rv=x.del?null:String(x.v),hv=x.del?null:h53(rv),old=k in st.h?st.h[k]:null;
+  if(hv===old){if(!st.d[k]&&(st.t[k]||0)<x.t){st.t[k]=x.t;saveSt()}if(bs[k]!==rv){bs[k]=rv;saveBs()}delete inbox[k];return}
+  if(k in bs){
+   // У хмарі та сама версія, що й база: нова зміна лише тут — надішлемо її
+   if(rv===bs[k]){if(!st.d[k]){st.d[k]=1;st.t[k]=Math.max(Date.now(),x.t+1);saveSt()}delete inbox[k];return}
+   inbox[k]=x;return; // змінилось у хмарі — зіллємо з місцевими змінами (applyIn)
+  }
   // у цьому браузері збережено пізніше: хмара має отримати нашу версію (напр., інший пристрій був без мережі й записав старішу)
   if((st.t[k]||0)>=x.t){if((st.t[k]||0)>x.t&&!st.d[k]){st.d[k]=1;saveSt()}delete inbox[k];return}
   inbox[k]=x;
@@ -3620,12 +3884,21 @@ function onKV(snap){
 ["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,()=>{lastInput=Date.now()},true));
 const jf=$c("jframe");if(jf)jf.addEventListener("load",()=>{try{["pointerdown","keydown","wheel","touchstart"].forEach(e=>jf.contentWindow.addEventListener(e,()=>{lastInput=Date.now()},true))}catch(e){}});
 function applyIn(){
- Object.keys(inbox).forEach(k=>{if((st.t[k]||0)>=inbox[k].t)delete inbox[k]}); // тут уже збережено новіше
+ Object.keys(inbox).forEach(k=>{if(!(k in bs)&&(st.t[k]||0)>=inbox[k].t)delete inbox[k]}); // тут уже збережено новіше (ключі без бази)
  const ks=Object.keys(inbox);if(!ks.length||frozenStore||passive)return;
  if(!(document.hidden||Date.now()-lastInput>20000))return; // користувач працює — чекаємо 20 с тиші
  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
- ks.forEach(k=>{const x=inbox[k];try{if(x.del)localStorage.removeItem(k);else localStorage.setItem(k,String(x.v))}catch(e){}st.h[k]=x.del?null:h53(String(x.v));st.t[k]=x.t;delete st.d[k]});
- saveSt();try{sessionStorage.setItem("pdsyncmsg",ks.length+"")}catch(e){}
+ const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+ ks.forEach(k=>{const x=inbox[k],rv=x.del?null:String(x.v),lv=lsG(k);
+  if(k in bs&&lv!==bs[k]&&lv!==rv){
+   // Змінено і тут, і в хмарі: зливаємо; не JSON чи видалений ключ — лишається новіша версія
+   const B=pj(bs[k]),L=pj(lv),R=pj(rv);
+   const mv=B.ok&&L.ok&&R.ok&&L.v!==undefined&&R.v!==undefined?JSON.stringify(m3(B.v,L.v,R.v)):((st.t[k]||0)>=x.t?lv:rv);
+   put(k,mv);st.h[k]=mv==null?null:h53(mv);bs[k]=rv;
+   if(mv!==rv){st.d[k]=1;st.t[k]=Math.max(Date.now(),x.t+1)}else{delete st.d[k];st.t[k]=x.t}
+  }else{put(k,rv);st.h[k]=rv==null?null:h53(rv);st.t[k]=x.t;delete st.d[k];bs[k]=rv}
+ });
+ saveSt();saveBs();try{sessionStorage.setItem("pdsyncmsg",ks.length+"")}catch(e){}
  location.reload();
 }
 setInterval(()=>{scan();applyIn();show()},2000);
@@ -3642,17 +3915,17 @@ async function firstLogin(u){
   frozenStore=true;
   Object.keys(L).forEach(k=>{if(!(k in R)||R[k].del)try{localStorage.removeItem(k)}catch(e){}});
   st={uid:u.uid,h:{},t:{},d:{}};
-  Object.keys(R).forEach(k=>{const x=R[k];if(!x.del)try{localStorage.setItem(k,String(x.v))}catch(e){}st.h[k]=x.del?null:h53(String(x.v));st.t[k]=x.t});
-  saveSt();try{sessionStorage.setItem("pdsyncmsg","1")}catch(e){}location.reload();return false;
+  bs={};Object.keys(R).forEach(k=>{const x=R[k];if(!x.del)try{localStorage.setItem(k,String(x.v))}catch(e){}st.h[k]=x.del?null:h53(String(x.v));st.t[k]=x.t;bs[k]=x.del?null:String(x.v)});
+  saveSt();saveBs();try{sessionStorage.setItem("pdsyncmsg","1")}catch(e){}location.reload();return false;
  };
  const upload=()=>{
-  st={uid:u.uid,h:{},t:{},d:{}};
+  st={uid:u.uid,h:{},t:{},d:{}};bs={};saveBs(); // база з'явиться після першого надсилання
   Object.keys(L).forEach(k=>{st.h[k]=h53(L[k]);st.t[k]=now;st.d[k]=1});
   rk.forEach(k=>{if(!(k in L)){st.h[k]=null;st.t[k]=now;st.d[k]=1}});
   saveSt();return true;
  };
  if(!rk.length)return upload();
- if(same||!Object.keys(L).length){if(same){st={uid:u.uid,h:{},t:{},d:{}};rk.forEach(k=>{st.h[k]=h53(L[k]);st.t[k]=R[k].t});saveSt();return true}return take()}
+ if(same||!Object.keys(L).length){if(same){st={uid:u.uid,h:{},t:{},d:{}};bs={};rk.forEach(k=>{st.h[k]=h53(L[k]);st.t[k]=R[k].t;bs[k]=L[k]});saveSt();saveBs();return true}return take()}
  if(confirm(`У хмарі вже є дані (останнє збереження ${tm(rt)}).\n\nОК — завантажити дані з хмари на цей пристрій (поточні дані цього браузера замінюються; їх копія лишиться в браузері).\nСкасувати — інші варіанти.`))return take();
  if(confirm("Замінити дані в хмарі даними ЦЬОГО пристрою?\n\nОК — так, у хмарі будуть дані цього браузера.\nСкасувати — вийти з акаунта, нічого не змінюючи."))return upload();
  await F.signOut(A);return false;
@@ -3697,7 +3970,7 @@ async function auth(kind){
 $c("clog").onclick=()=>auth("in");$c("creg").onclick=()=>auth("reg");
 $c("cpw").addEventListener("keydown",e=>{if(e.key==="Enter")auth("in")});
 $c("crst").onclick=async()=>{const em=$c("cem").value.trim();if(!em){say("Спершу впишіть пошту");return}try{await F.sendPasswordResetEmail(A,em);say("Лист для зміни пароля надіслано на "+em)}catch(e){say("Не вдалося: "+aMsg(e))}};
-$c("cout").onclick=async()=>{if(!confirm("Вийти з акаунта? Дані на цьому пристрої залишаться, але більше не синхронізуватимуться."))return;try{scan();await push()}catch(e){}st=newSt();saveSt();await F.signOut(A)};
+$c("cout").onclick=async()=>{if(!confirm("Вийти з акаунта? Дані на цьому пристрої залишаться, але більше не синхронізуватимуться."))return;try{scan();await push()}catch(e){}st=newSt();saveSt();bs={};saveBs();await F.signOut(A)};
 $c("cmute").onchange=e=>{tgMuted=e.target.checked;lsS("pdmute",tgMuted?"1":"0");show()};
 show();
 // --- завантаження Firebase (якщо немає мережі — повтор щохвилини) ---
