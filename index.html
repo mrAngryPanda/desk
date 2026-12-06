@@ -597,6 +597,14 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
      <div class="sh2">Що надсилати: лінії</div>
      <p>Сповіщення для входу, виходу, стопу й трендових ліній вмикаються дзвіночком біля лінії. Вхід, вихід, стоп і середня ціна — ще й подвійним кліком по їхній ціні на шкалі праворуч (так само вимикаються). Сповіщення на середню ціну входів чи виходів (коли їх два й більше) є також у кнопці-дзвіночку пари, розділ «Середня ціна позиції». Сповіщення одноразове: після спрацювання дзвіночок вимикається сам. Щоб отримати ще раз, увімкніть його знову.</p>
     </div></details>
+    <details class="acc" data-sec="bx"><summary>Binance (ордери)</summary><div class="accb">
+     <label class="chk"><input type="checkbox" id="bxon"> Увімкнути ордери на Binance на цьому пристрої</label>
+     <div><label for="bxurl">Адреса програми</label><input id="bxurl" type="text" autocomplete="off" placeholder="http://127.0.0.1:8899"></div>
+     <div><label for="bxtok">Код програми</label><input id="bxtok" type="password" autocomplete="off" placeholder="з файлу «код-для-сайту.txt»"></div>
+     <div><button class="go alt" id="bxtest" type="button">Перевірити звʼязок</button></div>
+     <p id="bxst"></p>
+     <p>Ордери йдуть через програму «Binance для сайту» (папка Проєкт\Binance, запуск — файл «Запуск …cmd»). Ключ Binance лежить лише в програмі, сайт його не бачить. Ці налаштування зберігаються лише в цьому браузері: у хмару й експорт не потрапляють. Плече й режим маржі ставте на самому Binance.</p>
+    </div></details>
     <details class="acc" data-sec="data"><summary>Дані</summary><div class="accb">
      <div><button class="go alt" id="dexp" type="button">Експортувати дані</button></div>
      <div><button class="go alt" id="dimp" type="button">Імпортувати дані</button><input type="file" id="dfile" accept=".json,application/json" hidden></div>
@@ -983,10 +991,12 @@ const avgQ=(q,a)=>a.length?px(q,avgP(oz(q,a))):null;
 const pctQ=(q,out)=>(px(q,out)/avgP(oz(q,q.ins))-1)*100*(q.inv?-sideOf(q):sideOf(q));
 const sumW=a=>a.reduce((s,z)=>s+(z.w||1),0);
 const restOf=q=>{const r=sumW(q.ins)-sumW(q.outs);return r>.001?r:0};
+// Ручний вихід, як і вихід Binance: частка від ЗАЛИШКУ позиції (×1/2 = половина того, що ще відкрито)
+const outBase=q=>restOf(q)||sumW(q.ins)||1;
 function tradeRes(q,cur){const r=restOf(q);if(r&&cur==null)return null;return pctQ(q,avgQ(q,r?[...q.outs,{p:cur,w:r}]:q.outs))}
 const fresh=()=>!!(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS);
 try{fixSides()}catch(e){}
-const tidy=k=>{const q=pos[k];if(q&&!q.ins.length&&!q.outs.length&&q.sl==null)delete pos[k]};
+const tidy=k=>{const q=pos[k];if(q&&!q.ins.length&&!q.outs.length&&q.sl==null&&!(q.bxAdj&&q.bxAdj.length))delete pos[k]};
 try{const f=JSON.parse(localStorage.getItem("pd3ctb")||"null");if(f&&typeof f.x==="number")ctbPos=f}catch(e){}
 const saveC=()=>{try{lsSet("pd3ctb",JSON.stringify(ctbPos))}catch(e){}};
 // ---------- Автозапис пари в журнал при першому вході ----------
@@ -1658,7 +1668,8 @@ function renderHist(){
  rows.sort((a,b)=>b.h.t1-a.h.t1);
  const fa=(h,a)=>a.length?fmt(avgQ(h,a)):"—",sgn=v=>(v>=0?"+":"")+v.toFixed(2)+"%",col=v=>v>=0?"var(--long)":"var(--short)";
  const tot=rows.reduce((t,r)=>t+(r.h.res||0),0),wins=rows.filter(r=>r.h.res>=0).length;
- $("hlist").innerHTML=rows.length?`<div class="hsum">Угод: <b>${rows.length}</b> · прибуткових: <b>${wins}</b> · сума результатів: <b style="color:${col(tot)}">${sgn(tot)}</b> · клік по угоді відкриває пару з лініями входів і виходів</div><div class="hrow hh hm"><span>Пара</span><span>Період</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span></div>${rows.map(({k,h})=>`<div class="hrow hm" data-ho="${k}|${h.id}" role="button" tabindex="0" title="Показати на графіку"><span><b>${k}</b></span><span>${fd(h.t0,true)} → ${fd(h.t1,true)}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length}× ${fa(h,h.outs)}</span><b style="color:${col(h.res)}">${sgn(h.res)}</b></div>`).join("")}`:'<div class="empty" style="padding:24px">Угод ще немає. Додайте вхід і вихід у меню пари та натисніть «Закрити угоду».</div>';
+ const ud=v=>v==null?"":` · ${v>=0?"+":"−"}${Math.abs(v).toFixed(2)} $`,uRows=rows.filter(r=>r.h.usd!=null),uTot=uRows.reduce((t,r)=>t+r.h.usd,0);
+ $("hlist").innerHTML=rows.length?`<div class="hsum">Угод: <b>${rows.length}</b> · прибуткових: <b>${wins}</b> · сума результатів: <b style="color:${col(tot)}">${sgn(tot)}</b>${uRows.length?` · у $ (угоди Binance): <b style="color:${col(uTot)}">${ud(uTot).slice(3)}</b>`:""} · клік по угоді відкриває пару з лініями входів і виходів</div><div class="hrow hh hm"><span>Пара</span><span>Період</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span></div>${rows.map(({k,h})=>`<div class="hrow hm" data-ho="${k}|${h.id}" role="button" tabindex="0" title="Показати на графіку"><span><b>${k}</b></span><span>${fd(h.t0,true)} → ${fd(h.t1,true)}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length}× ${fa(h,h.outs)}</span><b style="color:${col(h.res)}">${sgn(h.res)}${ud(h.usd)}</b></div>`).join("")}`:'<div class="empty" style="padding:24px">Угод ще немає. Додайте вхід і вихід у меню пари та натисніть «Закрити угоду».</div>';
 }
 function openTrade(k,id){
  const[a,b]=k.split("/");
@@ -1679,6 +1690,7 @@ function addTyped(k,kd){
 }
 function closeTrade(k,cur){
  const q=pos[k];if(!q||!q.ins.length)return;
+ if(typeof bxCloseGuard==="function"&&!bxCloseGuard(k))return;
  const rest=restOf(q),now=Date.now(),tot=sumW(q.ins);
  if(rest){
   if(cur==null||!fresh()){note("Немає свіжої ціни, тому решту позиції закрити не можна. Додайте вихід вручну або зачекайте на «Live».");return}
@@ -1686,7 +1698,8 @@ function closeTrade(k,cur){
  }
  const res=tradeRes(q,cur),tIn=Math.min(now,...q.ins.map(z=>z.t));
  const outs=(rest?[...q.outs,{id:uid(),p:cur,t:now,w:rest}]:q.outs).map(z=>z.t<tIn?{...z,t:now}:z);
- (hist[k]=hist[k]||[]).unshift({id:uid(),ins:q.ins,outs,sl:q.sl,side:sideOf(q),inv:!!q.inv,t0:tIn,t1:Math.max(...outs.map(z=>z.t)),res});
+ const usd=typeof bxPnl==="function"?bxPnl(q):null; // результат у $ — лише для угод з ордерами Binance, закритих повністю
+ (hist[k]=hist[k]||[]).unshift({id:uid(),ins:q.ins,outs,sl:q.sl,side:sideOf(q),inv:!!q.inv,t0:tIn,t1:Math.max(...outs.map(z=>z.t)),res,...(usd!=null?{usd}:{})});
  delete pos[k];delete jMap[k];jQ.forEach(x=>{if(x.k===k)x.done=1});saveJ();saveP();saveH();
 }
 function histPanel(k,cur){
@@ -1694,7 +1707,7 @@ function histPanel(k,cur){
  if(q&&q.ins.length){rows.push({id:"act",act:1,lab:"Відкрита",ins:q.ins,outs:q.outs,side:sideOf(q),inv:q.inv,res:tradeRes(q,cur)})}
  (hist[k]||[]).forEach(h=>rows.push({...h,lab:fd(h.t0,true)+" → "+fd(h.t1,true)}));
  if(!rows.length)return `<div class="hist"><div class="empty" style="padding:18px">Угод ще немає. Додайте вхід і вихід, потім натисніть «Закрити угоду».</div></div>`;
- return `<div class="hist"><div class="hrow hh"><span>Угода</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span><span></span></div>${rows.map(h=>`<div class="hrow${h.act||histShow.has(h.id)?" on":""}"${h.act?"":` data-hs="${k}|${h.id}" title="Показати на графіку"`}><span>${h.lab}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length?h.outs.length+"× "+fa(h,h.outs):"—"}</span><b style="color:${h.res==null?"inherit":h.res>=0?"var(--long)":"var(--short)"}">${h.res==null?"—":(h.res>=0?"+":"")+h.res.toFixed(2)+"%"}</b><span>${h.act?"":`<button data-hdel="${k}|${h.id}" type="button" aria-label="Видалити з історії">✕</button>`}</span></div>`).join("")}</div>`;
+ return `<div class="hist"><div class="hrow hh"><span>Угода</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span><span></span></div>${rows.map(h=>`<div class="hrow${h.act||histShow.has(h.id)?" on":""}"${h.act?"":` data-hs="${k}|${h.id}" title="Показати на графіку"`}><span>${h.lab}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length?h.outs.length+"× "+fa(h,h.outs):"—"}</span><b style="color:${h.res==null?"inherit":h.res>=0?"var(--long)":"var(--short)"}">${h.res==null?"—":(h.res>=0?"+":"")+h.res.toFixed(2)+"%"}${h.usd!=null?` · ${h.usd>=0?"+":"−"}${Math.abs(h.usd).toFixed(2)} $`:""}</b><span>${h.act?"":`<button data-hdel="${k}|${h.id}" type="button" aria-label="Видалити з історії">✕</button>`}</span></div>`).join("")}</div>`;
 }
 function detail(p,D,k){
  const ct=ctf[k]||tf,vm=vmode[k]||"p",q=pos[k],ins=q?q.ins:[],outs=q?q.outs:[],hl=hist[k]||[];
@@ -1703,13 +1716,16 @@ function detail(p,D,k){
  const ctl=`<div class="tabs"><span class="hint">Колесо — масштаб · Перетягування — зсув (з вимкненим «A» — у всі боки) · Шкали — розтягування · Ctrl — магніт · Shift+клік — лінійка · Подвійний клік — скинути масштаб · Подвійний клік по ціні входу/виходу/стопу/середньої на шкалі — сповіщення</span><button class="del" data-k="${k}" type="button">Видалити пару</button></div>`;
  const on=kd=>entryMode&&entryMode.k===k&&entryMode.kind===kd?" on":"";
  const WO=[[.25,"1/4"],[1/3,"1/3"],[.5,"1/2"],[1,"1"]];
- const wsel=(attr,cur)=>`<select class="wsel" ${attr} title="Розмір відносно першого (перший = 1)">${WO.map(([v,l])=>`<option value="${v}"${Math.abs(v-cur)<1e-3?" selected":""}>×${l}</option>`).join("")}</select>`;
- const grp=(kd,lab,tt)=>`<span class="pg"><button class="rz${on(kd)}" data-en="${k}" data-kind="${kd}" type="button" title="${tt}">${lab}</button>${wsel(`data-wsel="${kd}" data-k="${k}"`,newW[k+"|"+kd]||1)}</span>`;
- const chip=(cls,lab,z,i,kd)=>`<span class="chip ${cls}">${lab} ${i+1}: ${fmt(z.p)}${wsel(`data-wchip="${k}|${kd}|${z.id}"`,z.w||1)}<button class="albt${z.al?" on":""}" data-al="${k}|${kd}|${z.id}" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-rm="${k}|${kd}|${z.id}" type="button" aria-label="Прибрати">✕</button></span>`;
+ // Якщо розмір не з переліку (напр., вхід/вихід з Binance) — показуємо справжнє число, а не перший пункт списку
+ // Вихід: розмір = частка від усієї позиції (суми всіх входів); вхід: відносно першого входу
+ const OT="Частка від усієї позиції (суми всіх входів): ×1/2 — половина всього, ×1 — усе",totIn=sumW(ins)||1;
+ const wsel=(attr,cur,tt)=>{const hit=WO.some(([v])=>Math.abs(v-cur)<1e-3);return `<select class="wsel" ${attr} title="${tt||"Розмір відносно першого входу (перший = 1)"}">${hit?"":`<option value="${cur}" selected>×${+(+cur).toFixed(3)}</option>`}${WO.map(([v,l])=>`<option value="${v}"${Math.abs(v-cur)<1e-3?" selected":""}>×${l}</option>`).join("")}</select>`};
+ const grp=(kd,lab,tt)=>`<span class="pg"><button class="rz${on(kd)}" data-en="${k}" data-kind="${kd}" type="button" title="${tt}">${lab}</button>${wsel(`data-wsel="${kd}" data-k="${k}"`,newW[k+"|"+kd]||1,kd==="out"?"Частка від залишку позиції (як вихід Binance): ×1/2 — половина того, що ще відкрито, ×1 — усе":"")}</span>`;
+ const chip=(cls,lab,z,i,kd)=>`<span class="chip ${cls}">${lab} ${i+1}: ${fmt(z.p)}${kd==="out"?wsel(`data-wchip="${k}|${kd}|${z.id}"`,(z.w||1)/totIn,OT):wsel(`data-wchip="${k}|${kd}|${z.id}"`,z.w||1)}<button class="albt${z.al?" on":""}" data-al="${k}|${kd}|${z.id}" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-rm="${k}|${kd}|${z.id}" type="button" aria-label="Прибрати">✕</button></span>`;
  const chips=vm==="p"&&(ins.length||outs.length||(q&&q.sl!=null))?`<div class="chips">${ins.map((z,i)=>chip("in","Вх",z,i,"in")).join("")}${outs.map((z,i)=>chip("out","Вих",z,i,"out")).join("")}${q&&q.sl!=null?`<span class="chip sl">Стоп: ${fmt(q.sl)}<button class="albt${q.slAl?" on":""}" data-al="${k}|sl" type="button" title="Сповіщення в Telegram при перетині лінії (одноразове: після спрацювання вимикається)" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v.7A6 6 0 0 1 18 9.6V14l2 3H4l2-3V9.6A6 6 0 0 1 11 3.7V3a1 1 0 0 1 1-1zm0 20a2.5 2.5 0 0 1-2.45-2h4.9A2.5 2.5 0 0 1 12 22z"/></svg></button><button data-slc="${k}" type="button" aria-label="Прибрати стоп">✕</button></span>`:""}</div>`:"";
  const flipBtn=`<button class="rz" data-sw="${k}" type="button" title="Поміняти місцями">⇄ ${p.b}/${p.a}</button>`;
  const rb=`<div class="rblk">${tfseg}${flipBtn}${vseg}${chips}</div>`;
- const pb=vm==="p"?`<div class="tabs pb">${grp("in","Вхід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого входу")}${grp("out","Вихід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого виходу")}<span class="pg"><button class="rz${on("sl")}" data-en="${k}" data-kind="sl" type="button" title="Клацніть по графіку; подвійний клік по кнопці — за поточною ціною">Стоп</button></span><button class="rz${histOpen.has(k)?" on":""}" data-hist="${k}" type="button">Історія (${hl.length})</button>${bellHTML(k,ct)}${q?`<button class="rz" data-side="${k}" type="button" title="Напрям угоди. Визначається за першим стопом, натисніть, щоб змінити">Напрям: ${sideOf(q)>0?"Long":"Short"}</button>`:""}${ins.length?`<button class="rz" data-close="${k}" type="button" title="Перенести угоду в історію">Закрити угоду</button>`:""}${rb}</div>`:`<div class="tabs pb">${rb}</div>`;
+ const pb=vm==="p"?`<div class="tabs pb">${grp("in","Вхід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — розмір відносно першого входу")}${grp("out","Вихід","Клацніть по графіку; подвійний клік по кнопці — за поточною ціною. Список поруч — частка від залишку позиції")}<span class="pg"><button class="rz${on("sl")}" data-en="${k}" data-kind="sl" type="button" title="Клацніть по графіку; подвійний клік по кнопці — за поточною ціною">Стоп</button></span><button class="rz${histOpen.has(k)?" on":""}" data-hist="${k}" type="button">Історія (${hl.length})</button>${bellHTML(k,ct)}${ins.length?`<button class="rz" data-close="${k}" type="button" title="Перенести угоду в історію">Закрити угоду</button>`:`<button class="rz" type="button" tabindex="-1" aria-hidden="true" disabled style="visibility:hidden">Закрити угоду</button>`}${typeof bxUI==="function"?bxUI(k,p):""}${rb}</div>`:`<div class="tabs pb">${rb}</div>`;
  const hp=vm==="p"&&histOpen.has(k)?histPanel(k,D.p?D.p.price:null):"";
  const need=vm==="p"?["p"]:vm==="a"?["a"]:vm==="b"?["b"]:["a","b"];
  if(need.some(x=>!D[x]))return `<div class="det">${ctl}${pb}${hp}<div class="empty">${bad.has(p.a+"|"+ct)||bad.has(p.b+"|"+ct)?"Немає даних на ф'ючерсах Binance для цього таймфрейма":"Завантаження…"}</div></div>`;
@@ -1821,7 +1837,7 @@ function flip(k){
  ["","#a","#b"].forEach(sf=>{const v0=view[k+sf];if(v0){const v1={...v0};if(sf===""){v1.auto=true;delete v1.lo;delete v1.hi}view[nk+sw2[sf]]=v1;delete view[k+sf]}});
  if(vmode[k]){vmode[nk]=vmode[k]==="a"?"b":vmode[k]==="b"?"a":vmode[k];delete vmode[k]}
  const inv=a=>a.map(z=>({...z,p:1/z.p,alS:z.alS?-z.alS:z.alS}));
- if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,aiAl:q.aiAl,aoAl:q.aoAl,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv}}else o[x]=pos[x]});pos=o;saveP()}
+ if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,aiAl:q.aiAl,aoAl:q.aoAl,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv,...(q.bxAdj?{bxAdj:q.bxAdj}:{})}}else o[x]=pos[x]});pos=o;saveP()}
  if(hist[k]){hist[nk]=hist[k].map(h=>({...h,ins:inv(h.ins),outs:inv(h.outs),sl:h.sl?1/h.sl:null,side:-h.side,inv:!h.inv}));delete hist[k];saveH()}
  if(histOpen.has(k)){histOpen.delete(k);histOpen.add(nk)}
  if(selLine&&selLine.k.split("#")[0]===k)selLine=null;
@@ -1840,7 +1856,7 @@ function placeNow(k,kd){
  if(cp==null||!fresh()){note("Немає свіжої ціни. Зачекайте, поки вгорі з’явиться «Live», або клацніть ціну на графіку.");lastPlace=Date.now();return}
  const pr=+cp.toPrecision(6),q=posOf(k);
  if(kd==="in")q.ins.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|in"]||1});
- else if(kd==="out")q.outs.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|out"]||1});
+ else if(kd==="out")q.outs.push({id:uid(),p:pr,t:Date.now(),w:(newW[k+"|out"]||1)*outBase(q)});
  else{q.sl=pr;delete q.slS}
  saveP();lastPlace=Date.now();
 }
@@ -2025,7 +2041,7 @@ LST.addEventListener("pointerdown",e=>{
  if(entryMode&&entryMode.k===k&&inP&&e.button===0){
   const q=posOf(k),kd=entryMode.kind,pr=+ps.p.toPrecision(6),ct=Math.min(Date.now(),g.i2t(Math.round(ps.f)));
   if(kd==="in")q.ins.push({id:uid(),p:pr,t:ct,w:newW[k+"|in"]||1});
-  else if(kd==="out")q.outs.push({id:uid(),p:pr,t:q.ins.some(z=>z.t>ct)?Date.now():ct,w:newW[k+"|out"]||1});
+  else if(kd==="out")q.outs.push({id:uid(),p:pr,t:q.ins.some(z=>z.t>ct)?Date.now():ct,w:(newW[k+"|out"]||1)*outBase(q)});
   else{q.sl=pr;delete q.slS}
   saveP();entryMode=null;dirty=true;sched();return;
  }
@@ -2201,7 +2217,7 @@ addEventListener("keydown",e=>{
 LST.addEventListener("change",e=>{
  const t=e.target.closest&&e.target.closest("[data-wsel],[data-wchip]");if(!t)return;
  if(t.dataset.wsel)newW[t.dataset.k+"|"+t.dataset.wsel]=+t.value;
- else{const[k,kd,id]=t.dataset.wchip.split("|"),q=pos[k];if(q){const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===id);if(it){it.w=+t.value;saveP()}}}
+ else{const[k,kd,id]=t.dataset.wchip.split("|"),q=pos[k];if(q){const it=(kd==="in"?q.ins:q.outs).find(z=>z.id===id);if(it){it.w=kd==="out"?+t.value*(sumW(q.ins)||1):+t.value;saveP()}}}
  if(t.blur)t.blur();dirty=true;sched();
 });
 addEventListener("keyup",e=>{if(e.key==="Control"&&hov){hov.ctrl=false;sched()}});
@@ -3753,6 +3769,463 @@ addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 let take=false;try{take=sessionStorage.getItem("pdtake")==="1";sessionStorage.removeItem("pdtake")}catch(e){}
 if(take)tabWrite();else beat();
 if(!passive){try{const sv=JSON.parse(localStorage.getItem("pd3view")||'""');if(sv==="journal"||sv==="terminal")showView(sv)}catch(e){}loadU().then(()=>{cA.fix();cB.fix()});setInterval(()=>{if(!passive)loadU()},300000);syncAll()}
+</script>
+<!-- BINANCE: ордери з вкладки «Пари» -->
+<style>
+.bxw{position:relative;margin-left:120px}
+@media (max-width:820px){.bxw{margin-left:0}}
+.rz.bxb{color:#f0b90b;white-space:nowrap;min-width:92px}
+.rz.bxb.bxhas{border-color:#f0b90b}
+.bxpop{position:absolute;z-index:60;top:calc(100% + 6px);left:50%;right:auto;transform:translateX(-50%);width:min(400px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line-hi,#2d3a52);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:10px 12px;display:flex;flex-direction:column;gap:9px;font:12px var(--sans);color:var(--text);cursor:default}
+@media (max-width:600px){.bxpop{position:fixed;left:16px;right:16px;top:auto;width:auto;transform:none}}
+.bxrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.bxrow .rz{white-space:nowrap}
+.bxf{display:flex;flex-direction:column;gap:3px;font:600 10.5px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.bxhint{font:11px var(--sans);color:var(--muted);align-self:center}
+.bxsep{border-top:1px solid var(--line);margin:0 -12px;height:0}
+.bxlink{background:none;border:0;padding:0;color:var(--muted);font:11px var(--sans);text-decoration:underline;cursor:pointer;text-align:left}
+.bxlink:hover{color:var(--text)}
+.bxbtns .go{width:auto;min-width:110px;padding-left:16px;padding-right:16px}
+.bxpop input.bxin{width:110px;min-width:0;flex:none;font:600 12px var(--mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+.rz.bxL{color:var(--long)}.rz.bxS{color:var(--short)}
+.rz[disabled]{opacity:.45;cursor:wait}
+.bxnet{font:600 11px var(--mono);color:var(--muted);white-space:nowrap}
+#bxm{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#bxm[hidden]{display:none}
+.bxbox{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line-hi,#2d3a52);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.7);padding:16px 18px;color:var(--text);font:13px/1.45 var(--sans)}
+.bxbox h3{margin:0 0 8px;font:700 15px var(--sans)}
+.bxbox p{margin:6px 0}
+.bxbox .bxwarn{color:#ffb020}.bxbox .bxerr{color:var(--short);font-weight:600}.bxbox .bxok{color:var(--long);font-weight:600}
+.bxbox .bxreal{display:inline-block;background:var(--short);color:#fff;border-radius:4px;padding:1px 7px;font-weight:700}
+.bxbox .bxtest{display:inline-block;background:#2a6bd8;color:#fff;border-radius:4px;padding:1px 7px;font-weight:700}
+.bxpos{border-top:1px solid var(--line);padding-top:8px}
+.bxph{font:600 10.5px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.bxph span{text-transform:none;font-weight:400;margin-left:4px}
+.bxpt{width:100%;border-collapse:collapse;font:11.5px var(--mono);margin-bottom:4px}
+.bxpt th{font:600 10px var(--sans);color:var(--muted);text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}
+.bxpt td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+.bxpt .bxsub,.bxpt th .bxsub{color:var(--muted);font-size:10.5px;font-weight:400}
+.bxup{color:var(--long)}.bxdn{color:var(--short)}.bxe{color:var(--short)}
+.bxt{width:100%;border-collapse:collapse;margin:8px 0;font:12px var(--mono)}
+.bxt th,.bxt td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}
+.bxt th{font:600 10.5px var(--sans);color:var(--muted);text-transform:uppercase}
+.bxbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.bxbtns .bxred{background:var(--short);border-color:var(--short);color:#fff}
+</style>
+<script>
+// Ордери Binance Futures з вкладки «Пари» через програму-посередник (Проєкт\Binance\binance-helper.ps1).
+// Налаштування й код програми — лише в цьому браузері: localStorage "pdbx" (не pd3*: не синхронізується з хмарою й не експортується).
+// Записи: у вході/виході pos[k] поле bx={legs:[{s,side,q,p,oid}],usd,net}; ноги, що не ввійшли у вхід/вихід (виконалась лише одна нога), — pos[k].bxAdj.
+// Скільки відкрито на біржі за записами сайту — сума всіх ніг (bxNet). Вихід закриває частку від цього reduce-only.
+let bxCfg={on:false,url:"http://127.0.0.1:8899",tok:"",amt:{},sep:{},amtA:{},amtB:{},frac:{},last:""};
+try{const f=JSON.parse(localStorage.getItem("pdbx")||"null");if(f&&typeof f==="object"&&!Array.isArray(f))bxCfg={...bxCfg,...f}}catch(e){}
+["amt","sep","amtA","amtB","frac"].forEach(x=>{if(!bxCfg[x]||typeof bxCfg[x]!=="object")bxCfg[x]={}});
+let bxOpenK=null; // для якої пари відкрите меню Binance
+const bxSave=()=>{try{localStorage.setItem("pdbx",JSON.stringify(bxCfg))}catch(e){}};
+let bxBusy=false;
+const bxEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bxSym=t=>t+"USDT",bxTk=s=>s.replace(/USDT$/,"");
+const bxCid=()=>"pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const bxNum=v=>{const n=+v;return isFinite(n)?n:0};
+const bxNf=(v,d)=>{const n=+v;if(!isFinite(n))return "—";const a=Math.abs(n);return n.toLocaleString("uk-UA",{maximumFractionDigits:d!=null?d:a>=100?2:a>=1?4:8})};
+function bxDec(step){const s=String(step);if(/e-/i.test(s))return +s.split(/e-/i)[1];return (s.split(".")[1]||"").replace(/0+$/,"").length}
+function bxFloor(x,step){const st=+step;if(!(st>0)||!(x>0))return "0";const n=Math.floor(x/st+1e-9);return (n*st).toFixed(bxDec(step))}
+const bxRefresh=()=>{dirty=true;try{if(!editing())render()}catch(e){}};
+function bxReady(){
+ if(!bxCfg.on){note("Ордери Binance вимкнені: «Налаштування → Binance».");return false}
+ if(passive||frozenStore){note("Ця вкладка зараз неактивна (сторінка відкрита ще десь) — ордери звідси не відправляються.");return false}
+ if(!bxCfg.tok){note("Вставте код програми в «Налаштування → Binance».");return false}
+ if(bxBusy){note("Binance: попередня дія ще виконується.");return false}
+ return true;
+}
+async function bxApi(op,extra,ms){
+ const url=(bxCfg.url||"http://127.0.0.1:8899").trim().replace(/\/+$/,"")+"/api";
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||20000);let r;
+ try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tok:bxCfg.tok||"",op,...(extra||{})}),signal:ac.signal})}
+ catch(e){const er=new Error(e&&e.name==="AbortError"?"програма не відповіла вчасно":"програма не відповідає. Перевірте, що вікно «Binance для сайту» відкрите, і адресу в «Налаштування → Binance»");er.net=true;throw er}
+ finally{clearTimeout(tm)}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(r.status===401)throw new Error("програма не прийняла код. Вставте код з файлу «код-для-сайту.txt» у «Налаштування → Binance»");
+ if(r.status===403)throw new Error("програма відхилила запит з цієї сторінки");
+ if(!j)throw new Error("дивна відповідь програми (HTTP "+r.status+")");
+ return j;
+}
+// Вікно: повертає v натиснутої кнопки або null (Escape)
+function bxModal(html,btns){return new Promise(res=>{
+ let m=document.getElementById("bxm");if(!m){m=document.createElement("div");m.id="bxm";document.body.appendChild(m)}
+ m.innerHTML=`<div class="bxbox" role="dialog" aria-modal="true">${html}<div class="bxbtns">${btns.map((b,i)=>`<button type="button" class="go${b.alt?" alt":""}${b.red?" bxred":""}" data-i="${i}">${bxEsc(b.t)}</button>`).join("")}</div></div>`;
+ m.hidden=false;
+ const kd=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();done(null)}};
+ const done=v=>{m.hidden=true;m.innerHTML="";m.onclick=null;removeEventListener("keydown",kd,true);res(v)};
+ addEventListener("keydown",kd,true);
+ m.onclick=e=>{const b=e.target.closest&&e.target.closest("button[data-i]");if(b)done(btns[+b.dataset.i].v)};
+ const fi=btns.findIndex(b=>b.f),fb=m.querySelectorAll("button[data-i]")[fi<0?0:fi];if(fb)fb.focus();
+})}
+const bxNetTag=n=>n==="real"?`<span class="bxreal">РЕАЛЬНИЙ рахунок</span>`:`<span class="bxtest">TESTNET</span>`;
+// Усі ноги пари на біржі за записами сайту
+function bxLegsOf(q){const out=[];if(!q)return out;[...(q.ins||[]),...(q.outs||[])].forEach(z=>{if(z&&z.bx&&Array.isArray(z.bx.legs))out.push(...z.bx.legs)});(q.bxAdj||[]).forEach(l=>out.push(l));return out}
+function bxNet(k){const m={};bxLegsOf(pos[k]).forEach(l=>{m[l.s]=(m[l.s]||0)+bxNum(l.q)*(l.side==="BUY"?1:-1)});Object.keys(m).forEach(s=>{if(Math.abs(m[s])<1e-9)delete m[s]});return m}
+function bxCloseGuard(k){
+ const n=bxNet(k),s=Object.keys(n);if(!s.length)return true;
+ return confirm(`За записами сайту на Binance ще відкрито: ${s.map(x=>`${bxTk(x)} ${n[x]>0?"+":""}${bxNf(n[x])}`).join(", ")}.\n\n«Закрити угоду» лише переносить угоду в історію на сайті. На Binance нічого не закриється.\n\nПеренести в історію?`);
+}
+// Меню по центру кнопки; якщо вилазить за край екрана — зсуваємо всередину
+let bxPopDx=0; // зсув меню (px); меню перемальовується з цінами, тому зсув пам'ятаємо і вписуємо в HTML
+function bxFit(){document.querySelectorAll(".bxpop").forEach(p=>{if(getComputedStyle(p).position==="fixed")return;const m=parseFloat(p.style.marginLeft)||0,r=p.getBoundingClientRect(),L=r.left-m,R=r.right-m,W=document.documentElement.clientWidth;let d=0;if(L<8)d=8-L;else if(R>W-8)d=W-8-R;d=Math.round(d);if(d!==m){bxPopDx=d;p.style.marginLeft=d+"px"}})}
+addEventListener("resize",()=>{if(bxOpenK)setTimeout(bxFit,0)});
+setInterval(()=>{if(bxOpenK&&!document.hidden)bxRefresh()},5000); // щоб позиції біржі оновлювались, навіть коли ціни стоять
+// Справжні позиції на біржі по двох токенах пари (лише читання). Оновлюються, поки меню відкрите (раз на 5 с).
+const bxPos={}; // k -> {t, rows, err, busy}
+async function bxPosLoad(k,p){
+ const c=bxPos[k]||(bxPos[k]={t:0,rows:null,err:""});if(c.busy)return;c.busy=true;
+ const syms=[bxSym(p.a),bxSym(p.b)];
+ try{
+  let j=await bxApi("positions",{symbols:syms},15000),rows;
+  if(j&&!j.ok&&/невідома команда/.test(j.err||"")){ // стара програма: беремо з «info»
+   j=await bxApi("info",{symbols:syms},20000);if(!j.ok)throw new Error(j.err||"помилка");
+   rows=[];syms.forEach(s=>{const e=j.symbols&&j.symbols[s];(e&&e.pos||[]).forEach(x=>{if(Math.abs(bxNum(x.amt))>1e-12){const mk=bxNum(e.price);rows.push({s,side:x.side,amt:x.amt,entry:x.entry,mark:mk,upnl:(mk-bxNum(x.entry))*bxNum(x.amt),lev:x.lev,mt:x.mt,old:1})}})});
+  }else{if(!j.ok)throw new Error(j.err||"помилка");rows=(j.rows||[]).filter(r=>syms.includes(r.s));c.err=j.err||""}
+  c.rows=rows;if(!j.err)c.err="";
+ }catch(e){c.err=e.message}
+ c.t=Date.now();c.busy=false;if(bxOpenK===k)bxRefresh();
+}
+function bxPosHTML(k,p){
+ const c=bxPos[k];
+ if(!bxCfg.tok)return `<div class="bxpos"><div class="bxph">Зараз на Binance</div><div class="bxnet">Вставте код програми в «Налаштування → Binance».</div></div>`;
+ if(!c||!c.rows&&!c.err)return `<div class="bxpos"><div class="bxph">Зараз на Binance</div><div class="bxnet">Завантажую…</div></div>`;
+ if(!c.rows)return `<div class="bxpos"><div class="bxph">Зараз на Binance</div><div class="bxnet bxe">Не вдалося отримати позиції: ${bxEsc(c.err)}</div></div>`;
+ const tm=new Date(c.t).toLocaleTimeString("uk-UA");
+ if(!c.rows.length)return `<div class="bxpos"><div class="bxph">Зараз на Binance <span>${tm}</span></div><div class="bxnet">Відкритих позицій по ${bxEsc(p.a)} і ${bxEsc(p.b)} немає.</div></div>`;
+ let tot=0,totN=0;
+ const tr=c.rows.map(r=>{
+  const a=bxNum(r.amt),en=bxNum(r.entry),mk=bxNum(r.mark),pl=bxNum(r.upnl),lev=bxNum(r.lev)||1,lg=r.side==="LONG"||(r.side!=="SHORT"&&a>0);
+  const nt=Math.abs(r.notional!=null&&bxNum(r.notional)?bxNum(r.notional):a*mk),mg=Math.abs(a)*en/lev,roi=mg>0?pl/mg*100:0;tot+=pl;totN+=nt;
+  const cl=pl>0?"bxup":pl<0?"bxdn":"";
+  return `<tr><td><b>${bxEsc(bxTk(r.s))}</b> <span class="${lg?"bxup":"bxdn"}">${lg?"Long":"Short"}</span><div class="bxsub">×${bxEsc(r.lev||"?")} ${r.mt?bxEsc(String(r.mt).toLowerCase()==="isolated"?"isolated":"cross"):""}</div></td><td>${bxNf(Math.abs(a))}<div class="bxsub">${bxNf(nt,2)} $</div></td><td>${bxNf(en)}<div class="bxsub">${bxNf(mk)}</div></td><td class="${cl}">${pl>0?"+":""}${bxNf(pl,2)} $<div class="bxsub">${roi>0?"+":""}${bxNf(roi,2)}%</div></td></tr>`;
+ }).join("");
+ const liq=c.rows.filter(r=>bxNum(r.liq)>0).map(r=>`${bxEsc(bxTk(r.s))} ${bxNf(r.liq)}`).join(" · ");
+ return `<div class="bxpos"><div class="bxph">Зараз на Binance <span>${tm}</span></div>
+  <table class="bxpt"><thead><tr><th>Токен</th><th>Кількість<div class="bxsub">сума</div></th><th>Вхід<div class="bxsub">ціна зараз</div></th><th>PnL<div class="bxsub">ROI</div></th></tr></thead><tbody>${tr}</tbody></table>
+  <div class="bxnet">Разом: <b class="${tot>0?"bxup":tot<0?"bxdn":""}">${tot>0?"+":""}${bxNf(tot,2)} $</b> · обсяг ${bxNf(totN,2)} $${liq?` · ліквідація: ${liq}`:""}${c.err?` <span class="bxe">(${bxEsc(c.err)})</span>`:""}</div></div>`;
+}
+// Кнопка «Binance ▾» на панелі пари і її меню. Не залежить від ручних «Вхід/Вихід»: стан — лише з ордерів біржі (bxNet).
+function bxUI(k,p){
+ if(!bxCfg.on)return "";
+ const net=bxNet(k),ns=Object.keys(net),op=bxOpenK===k,sep=!!bxCfg.sep[k],dis=bxBusy?" disabled":"";
+ const btn=`<button class="rz bxb${op?" on":""}${ns.length?" bxhas":""}" data-bxtg="${k}" type="button" aria-expanded="${op}" title="Ордери на Binance${ns.length?" · за записами сайту є відкрита позиція":""}">Binance ▾</button>`;
+ if(!op)return `<span class="pg bxw">${btn}</span>`;
+ setTimeout(bxFit,0);
+ {const c=bxPos[k];if(bxCfg.tok&&(!c||!c.busy&&Date.now()-c.t>5000))setTimeout(()=>bxPosLoad(k,p),0)}
+ const inp=(f,v,lab)=>`<label class="bxf">${lab}<input class="bxin" type="number" min="0" step="any" inputmode="decimal" data-bxamt="${k}|${f}" value="${bxEsc(v)}" placeholder="$"></label>`;
+ const amt=bxCfg.amt[k]!=null?bxCfg.amt[k]:(bxCfg.last||"");
+ const fr=String(bxCfg.frac[k]||"0.5"),fo=[["0.25","1/4"],["0.3333333333","1/3"],["0.5","1/2"],["1","усе"]];
+ const pop=`<div class="bxpop" style="margin-left:${bxPopDx}px" role="dialog" aria-label="Binance ${bxEsc(k)}">
+  <div class="bxrow">${sep?inp("a",bxCfg.amtA[k]||"",bxEsc(p.a)+", $")+inp("b",bxCfg.amtB[k]||"",bxEsc(p.b)+", $"):inp("s",amt,"На кожну ногу, $")}<button class="rz" data-bxsep="${k}" type="button" title="«на ногу» — одна сума для кожної ноги (кількості підбираються, щоб у доларах було однаково). «окремо» — своя сума для ${bxEsc(p.a)} і для ${bxEsc(p.b)}">${sep?"окремо":"на ногу"}</button></div>
+  <div class="bxrow"><button class="rz bxL" data-bxo="${k}" type="button"${dis}>${bxBusy?"Виконується…":"Відкрити позицію"}</button><span class="bxhint">купити ${bxEsc(p.a)}, продати ${bxEsc(p.b)}</span></div>
+  <div class="bxsep"></div>
+  ${ns.length?`<div class="bxrow"><select class="wsel" data-bxf="${k}" title="Яку частку позиції на Binance закрити">${fo.map(([v,l])=>`<option value="${v}"${v===fr?" selected":""}>${l}</option>`).join("")}</select><button class="rz" data-bxx="${k}" type="button"${dis} title="Закрити вибрану частку обох ніг ринковими ордерами reduce-only">${bxBusy?"…":"Вихід"}</button></div>
+  <div class="bxnet">На Binance (за записами сайту): ${ns.map(s=>`${bxTk(s)} ${net[s]>0?"+":""}${bxNf(net[s])}`).join(" · ")}</div>`:`<div class="bxnet">На Binance за записами сайту позиції по цій парі немає.</div>`}
+  ${bxPosHTML(k,p)}
+  <button class="bxlink" data-bxsync="${k}" type="button"${dis} title="Подивитись позиції ${bxEsc(p.a)} і ${bxEsc(p.b)} на Binance і, якщо записи сайту інші, виправити записи (на Binance нічого не змінюється)">Звірити з Binance</button>
+ </div>`;
+ return `<span class="pg bxw">${btn}${pop}</span>`;
+}
+// Відправити ордери (1–2 одночасно) і з'ясувати результат кожного: ok / fail / unknown
+// Binance часто відповідає на ринковий ордер статусом NEW (ще виконується, executedQty 0) — такий ордер треба допитати, а не вважати невиконаним
+const bxLive=st=>st==="NEW"||st==="PARTIALLY_FILLED"||st==="PENDING_NEW";
+// Виконано, але без ціни (avgPrice 0) — теж допитуємо: програма бере ціну з угод ордера
+function bxLegRes(o,ord){
+ const ex=bxNum(ord.executedQty);if(bxLive(ord.status))return{o,state:"pending",ord};
+ if(!(ex>0))return{o,state:"fail",err:`ордер ${ord.status||"?"}, нічого не виконано`};
+ const p=bxNum(ord.avgPrice)||bxNum(ord.cumQuote)/ex,part=ex+1e-12<bxNum(o.quantity);
+ if(!(p>0))return{o,state:"pending",ord,noprice:true,ex,part};
+ return{o,state:"ok",ord,ex,p,fee:bxNum(ord.fee),part};
+}
+async function bxFind(o,why){
+ let last=null,nf=false;
+ // Біржа «не бачить» ордер — це ще НЕ означає, що він не виконався: після обриву зв'язку ордер може з'явитись пізніше.
+ // Тому такий ордер ніколи не вважаємо невиконаним (інакше «Повторити» могло б відкрити ногу двічі) — лише «НЕВІДОМО».
+ for(let i=0;i<8;i++){
+  await new Promise(r=>setTimeout(r,i?1500:600));
+  try{const j=await bxApi("query",{symbol:o.symbol,cid:o.cid},15000);
+   if(j.ok&&j.found&&j.order){const r=bxLegRes(o,j.order);if(r.state==="pending"){last=r;continue}return r}
+   if(j.ok&&!j.found)nf=true;
+  }catch(e){}
+ }
+ // виконано, але біржа так і не дала ціну — беремо ціну перед ордером (приблизно)
+ if(last&&last.noprice&&bxNum(o.est)>0)return{o,state:"ok",ord:last.ord,ex:last.ex,p:bxNum(o.est),approx:true,part:last.part};
+ if(nf&&!last)return{o,state:"unknown",nf:true,err:"біржа поки не бачить цей ордер. Можливо, він не дійшов, а можливо, з'явиться пізніше"+(why?` (${why})`:"")};
+ return{o,state:"unknown",err:why||"немає відповіді"};
+}
+async function bxExec(list){
+ let res=null,why=null;
+ try{const j=await bxApi("orders",{list},45000);if(!j.ok)return list.map(o=>({o,state:"fail",err:j.err||"програма відмовила",pre:true}));res=j.results||[]}
+ catch(e){why=e.message}
+ const out=[];
+ for(const o of list){
+  const r=res&&res.find(x=>x.cid===o.cid);
+  if(r&&r.ok&&r.order){const x=bxLegRes(o,r.order);out.push(x.state==="pending"?await bxFind(o,x.noprice?"біржа не віддала ціну виконання":"біржа ще виконує ордер"):x);continue}
+  // Відмова біржі — точно невиконано; але «стан невідомий» (-1000…-1008, тайм-аут, 5xx) — ордер міг пройти, тож допитуємо
+  if(r&&!r.ok&&!r.unknown&&!/-100[0-8]\b|unknown|time ?out|timed out|\b50[0-4]\b/i.test(r.err||"")){out.push({o,state:"fail",err:r.err||"помилка"});continue}
+  out.push(await bxFind(o,why||(r&&r.err)));
+ }
+ return out;
+}
+const bxAct=(o)=>`${o.side==="BUY"?"купити":"продати"}${o.reduce?" (закриття)":""}`;
+const bxRow=x=>`<tr><td>${bxEsc(bxTk(x.o.symbol))}</td><td>${bxAct(x.o)}</td><td>${x.state==="ok"?`<span class="bxok">виконано ${bxNf(x.ex)} за ${bxNf(x.p)}</span>${x.part?` <span class="bxwarn">(частково з ${bxNf(x.o.quantity)})</span>`:""}`:x.state==="unknown"?`<span class="bxwarn">НЕВІДОМО: ${bxEsc(x.err)}</span>`:`<span class="bxerr">НЕ виконано: ${bxEsc(x.err)}</span>`}</td></tr>`;
+const bxTbl=out=>`<table class="bxt"><tr><th>Токен</th><th>Дія</th><th>Результат</th></tr>${out.map(bxRow).join("")}</table>`;
+const bxLeg=(x,t)=>({s:x.o.symbol,side:x.o.side,q:String(x.ord.executedQty),p:x.p,oid:x.ord.orderId,t,...(x.fee?{fee:x.fee}:{}),...(x.approx?{approx:1}:{})});
+// Результат у $ за всіма ногами пари на біржі (продали − купили − комісія); лише коли все закрито
+function bxPnl(q){const L=bxLegsOf(q);if(!L.length)return null;const m={};let c=0;L.forEach(l=>{const v=bxNum(l.q)*bxNum(l.p);c+=l.side==="SELL"?v:-v;c-=bxNum(l.fee);m[l.s]=(m[l.s]||0)+bxNum(l.q)*(l.side==="BUY"?1:-1)});if(Object.values(m).some(v=>Math.abs(v)>1e-9))return null;return +c.toFixed(2)}
+function bxAdj(k,legs){const q=posOf(k);q.bxAdj=(q.bxAdj||[]).concat(legs);saveP()}
+// Записати вхід або вихід у «Пари»: ціна пари = середня ціна A / середня ціна B з біржі
+function bxRecord(k,kind,dir,out,meta){
+ const[a,b]=k.split("/"),A=out.find(x=>x.o.symbol===bxSym(a)),B=out.find(x=>x.o.symbol===bxSym(b)),t=Date.now();
+ const legs=out.map(x=>bxLeg(x,t));
+ if(!A||!B||!(A.p>0)||!(B.p>0)){bxAdj(k,legs);return null}
+ const q=posOf(k),p=+(A.p/B.p).toPrecision(6),usd=+out.reduce((s,x)=>s+x.ex*x.p,0).toFixed(2),bx={legs,usd,net:meta.net};
+ if(kind==="in"){
+  // розмір відносно першого входу через Binance (ручні входи не враховуються)
+  let w=1;const f=q.ins.find(z=>z.bx&&z.bx.usd>0);if(f)w=+(usd/f.bx.usd).toFixed(4);
+  if(!q.ins.length){q.side=1;q.sideSet=true} // працюємо лише в Long
+  q.ins.push({id:uid(),p,t,w,bx});
+ }else{
+  // Частка рахується лише від входів через Binance (ручні «Вхід» не впливають)
+  const sw=a=>a.filter(z=>z.bx).reduce((s,z)=>s+(z.w||1),0),bxRest=sw(q.ins)-sw(q.outs),rest=bxRest>1e-6?bxRest:restOf(q);
+  let w=meta.f>=0.999?rest:+(rest*meta.f).toFixed(4);if(!(w>0))w=+(meta.f.toFixed(4));
+  bx.f=+meta.f.toFixed(4);
+  q.outs.push({id:uid(),p,t,w,bx});
+ }
+ saveP();dirty=true;try{sched()}catch(e){}return p;
+}
+// Після відправки: усе виконалось — записати; частково — вирішує користувач
+async function bxAfter(k,kind,dir,out,meta){
+ const nm=kind==="in"?"Вхід":"Вихід";
+ for(;;){
+  const ok=out.filter(x=>x.state==="ok"),bad=out.filter(x=>x.state!=="ok"),unk=bad.filter(x=>x.state==="unknown"),fl=bad.filter(x=>x.state==="fail");
+  if(!bad.length){
+   const p=bxRecord(k,kind,dir,out,meta);
+   // Позицію на біржі закрито повністю — угода сама йде в історію (% і $)
+   let closed=null;
+   if(kind==="out"&&p!=null&&!Object.keys(bxNet(k)).length&&pos[k]&&pos[k].ins.length){const n0=(hist[k]||[]).length;closeTrade(k,curPrice(k));if((hist[k]||[]).length>n0)closed=hist[k][0]}
+   const usdS=v=>(v>=0?"+":"−")+bxNf(Math.abs(v),2)+" $";
+   note(`Binance: ${nm.toLowerCase()} виконано${p!=null?`, записано ціну пари ${fmt(p)}`:""}${closed?`. Угоду перенесено в історію: ${closed.res>=0?"+":""}${closed.res.toFixed(2)}%${closed.usd!=null?" · "+usdS(closed.usd):""}`:""}.`);
+   const extra=(closed?`<p class="${closed.res>=0?"bxok":"bxerr"}">Позицію на Binance закрито повністю. Угоду перенесено в історію: ${closed.res>=0?"+":""}${closed.res.toFixed(2)}%${closed.usd!=null?` · ${usdS(closed.usd)} (з комісією біржі)`:""}.</p>`:"")+(out.some(x=>x.approx)?`<p class="bxwarn">Біржа не віддала ціну виконання для ${out.filter(x=>x.approx).map(x=>bxEsc(bxTk(x.o.symbol))).join(", ")} — записано ціну перед ордером (приблизно).</p>`:"");
+   await bxModal(`<h3>✅ ${nm} виконано · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(out)}${p!=null?`<p>У «Пари» записано ${kind==="in"?"вхід":"вихід"} за ціною пари <b>${fmt(p)}</b> (середня ціна ${bxEsc(k.split("/")[0])} / середня ціна ${bxEsc(k.split("/")[1])}).</p>`:`<p class="bxwarn">Ціну пари не записано: виконалась лише одна нога. Ноги збережено в записах сайту, «Вихід» їх врахує.</p>`}${out.some(x=>x.part)?`<p class="bxwarn">Частина ордера не виконалась (мало ліквідності?). Записано те, що виконалось насправді.</p>`:""}${extra}`,[{t:"OK",v:1,f:1}]);
+   return;
+  }
+  if(!ok.length&&!unk.length){
+   note(`Binance: ${nm.toLowerCase()} не виконано.`);
+   await bxModal(`<h3>❌ ${nm} не виконано · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(out)}<p>${fl.some(x=>x.pre)?"Програма не відправила ордери на біржу.":"Жоден ордер не виконався."} На Binance нічого не змінилось, у «Пари» нічого не записано.</p>`,[{t:"OK",v:1,f:1}]);
+   return;
+  }
+  // Частково або невідомо — сигнал і вибір користувача
+  note(`⚠ Binance: ${nm.toLowerCase()} виконано лише частково! Потрібне ваше рішення.`);
+  const btns=[];
+  if(unk.length)btns.push({t:"Перевірити ще раз",v:"recheck"});
+  if(fl.length)btns.push({t:fl.length>1?"Повторити ноги, що не пройшли":"Повторити ногу, що не пройшла",v:"retry"});
+  if(kind==="in"&&ok.length)btns.push({t:ok.length>1?"Закрити виконані ноги":"Закрити виконану ногу",v:"close",red:true});
+  btns.push({t:"Нічого не робити",v:"none",alt:true,f:true});
+  const ch=await bxModal(`<h3 class="bxerr">⚠ ${nm}: виконано не все · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(out)}<p class="bxwarn">Пара зараз <b>не збалансована</b>: ${kind==="in"?"відкрито лише частину ніг":"закрито лише частину ніг"}.${unk.length?" Для ордерів «НЕВІДОМО» біржа ще не відповіла — перевірте їх на Binance, перш ніж повторювати.":""}</p><p>Що робити далі, вирішуєте ви:</p><p>${fl.length?"• <b>Повторити</b> — ще раз ринковий ордер для ноги, що не пройшла.<br>":""}${kind==="in"&&ok.length?"• <b>Закрити виконані</b> — ринковий reduce-only ордер, щоб прибрати те, що встигло відкритись.<br>":""}• <b>Нічого не робити</b> — сайт запам'ятає, що виконалось (вхід/вихід у «Пари» не запишеться), далі дієте самі на Binance.</p>`,btns);
+  if(ch==="recheck"){for(let i=0;i<out.length;i++)if(out[i].state==="unknown")out[i]=await bxFind(out[i].o,out[i].err);continue}
+  if(ch==="retry"){
+   const list=fl.map(x=>({...x.o,cid:bxCid()}));note("Binance: повторюю…");
+   const r=await bxExec(list);out=out.map(x=>{if(x.state!=="fail")return x;const n=r.find(y=>y.o.symbol===x.o.symbol);return n||x});continue}
+  if(ch==="close"){
+   const t=Date.now(),open=ok.map(x=>bxLeg(x,t));
+   const list=ok.map(x=>({symbol:x.o.symbol,side:x.o.side==="BUY"?"SELL":"BUY",quantity:String(x.ord.executedQty),reduce:true,cid:bxCid(),est:x.p}));
+   note("Binance: закриваю виконані ноги…");
+   const r=await bxExec(list),closed=r.filter(x=>x.state==="ok");
+   bxAdj(k,open.concat(closed.map(x=>bxLeg(x,Date.now()))));
+   const left=r.filter(x=>x.state!=="ok");
+   note(left.length?"⚠ Binance: виконані ноги закрито не всі — перевірте на Binance.":"Binance: виконані ноги закрито, вхід не записано.");
+   await bxModal(`<h3>${left.length?"⚠ Закрито не все":"Виконані ноги закрито"} · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(r)}<p>${left.length?`<span class="bxerr">Не закрилось: ${left.map(x=>bxEsc(bxTk(x.o.symbol))).join(", ")}. Закрийте вручну на Binance або кнопкою «Вихід».</span>`:"Пара на Binance повернулась до стану до входу (з урахуванням комісії й проковзування)."} Вхід у «Пари» не записано.</p>`,[{t:"OK",v:1,f:1}]);
+   return;
+  }
+  // нічого не робити: що виконалось — у записи сайту (bxAdj), щоб «Вихід» знав реальний стан біржі
+  if(ok.length)bxAdj(k,ok.map(x=>bxLeg(x,Date.now())));
+  note(`⚠ Binance: ${nm.toLowerCase()} виконано частково. ${unk.length?"Є ордери з невідомим результатом — перевірте на Binance.":""}`);
+  return;
+ }
+}
+// Підготовка: стан рахунку + дані символів через програму
+async function bxPrep(syms){
+ note("Binance: перевіряю рахунок і символи…");
+ const st=await bxApi("status");if(!st.ok)throw new Error("Binance не прийняв запит: "+(st.err||"помилка"));
+ const inf=await bxApi("info",{symbols:syms});if(!inf.ok)throw new Error(inf.err||"помилка даних символів");
+ return{st,inf:inf.symbols||{}};
+}
+const bxPosAmt=(i,dual,long)=>{const a=(i&&i.pos)||[];if(dual){const r=a.find(x=>x.side===(long?"LONG":"SHORT"));return r?bxNum(r.amt):0}const r=a.find(x=>x.side==="BOTH")||a[0];return r?bxNum(r.amt):0};
+const bxLev=i=>{const r=i&&i.pos&&i.pos[0];return r?`${bxEsc(r.lev)}× ${r.mt==="isolated"?"isolated":"cross"}`:"—"};
+const bxHave=(i,dual)=>{const a=((i&&i.pos)||[]).filter(x=>bxNum(x.amt));return a.length?a.map(x=>`${bxNum(x.amt)>0?"+":""}${bxNf(x.amt)}${dual?" "+x.side:""}`).join(", "):"—"};
+// Кількість до найближчого кроку біржі
+function bxNear(x,step){const st=+step;if(!(st>0)||!(x>0))return "0";return (Math.round(x/st)*st).toFixed(bxDec(step))}
+// Не менше мінімуму біржі (якщо округлення трохи опустило нижче)
+function bxAtMin(qs,i,pr){const st=bxNum(i.step),need=Math.max(bxNum(i.minQty),pr>0?bxNum(i.minNotional)/pr:0);return +qs+1e-12<need&&st>0?(Math.ceil(need/st-1e-9)*st).toFixed(bxDec(i.step)):qs}
+const bxAmt=v=>parseFloat(String(v==null?"":v).replace(",","."));
+// Відкрити позицію Long: купити A, продати B
+async function bxOpen(k){
+ if(!bxReady())return;
+ const[a,b]=k.split("/"),sA=bxSym(a),sB=bxSym(b),sep=!!bxCfg.sep[k];
+ const one=bxAmt(bxCfg.amt[k]!=null&&bxCfg.amt[k]!==""?bxCfg.amt[k]:bxCfg.last);
+ const tA=sep?bxAmt(bxCfg.amtA[k]):one,tB=sep?bxAmt(bxCfg.amtB[k]):one;
+ if(!(tA>0)||!(tB>0)){note(sep?`Binance: вкажіть суму в $ і для ${a}, і для ${b}.`:"Binance: вкажіть суму в $ на кожну ногу.");return}
+ bxBusy=true;bxRefresh();
+ try{
+  const{st,inf}=await bxPrep([sA,sB]);
+  const errs=[],L={[sA]:{s:sA,side:"BUY",t:tA},[sB]:{s:sB,side:"SELL",t:tB}};
+  Object.values(L).forEach(l=>{
+   const i=inf[l.s];l.i=i;
+   if(!i||i.missing){errs.push(`${bxTk(l.s)}: немає на ф'ючерсах Binance${st.net==="testnet"?" Testnet":""}`);return}
+   if(i.status!=="TRADING"){errs.push(`${bxTk(l.s)}: зараз не торгується (${bxEsc(i.status)})`);return}
+   l.pr=bxNum(i.price);if(!(l.pr>0)){errs.push(`${bxTk(l.s)}: немає ціни`);return}
+   const mn=Math.max(bxNum(i.minNotional),bxNum(i.minQty)*l.pr);
+   if(l.t<mn*0.98)errs.push(`${bxTk(l.s)}: ${bxNf(l.t,2)} $ — замало. Мінімум ≈ ${bxNf(mn*1.05,2)} $`);
+  });
+  if(!errs.length){
+   const A=L[sA],B=L[sB];
+   if(sep){[A,B].forEach(l=>{l.qs=bxAtMin(bxNear(l.t/l.pr,l.i.step),l.i,l.pr)})}
+   else{
+    // Однакова сума: спершу нога з грубішим кроком (у $), друга підганяється під її суму в $
+    const u=l=>bxNum(l.i.step)*l.pr,[c,f]=u(A)>=u(B)?[A,B]:[B,A];
+    c.qs=bxAtMin(bxNear(c.t/c.pr,c.i.step),c.i,c.pr);
+    f.qs=bxAtMin(bxNear((+c.qs)*c.pr/f.pr,f.i.step),f.i,f.pr);
+   }
+   [A,B].forEach(l=>{const qn=+l.qs;
+    if(!(qn>0)){errs.push(`${bxTk(l.s)}: кількість 0`);return}
+    if(bxNum(l.i.maxQty)&&qn>bxNum(l.i.maxQty))errs.push(`${bxTk(l.s)}: кількість ${l.qs} більша за максимум ринкового ордера (${bxEsc(l.i.maxQty)})`);
+    if(qn*l.pr>bxNum(st.maxUsd))errs.push(`${bxTk(l.s)}: ≈ ${bxNf(qn*l.pr,2)} $ більше за ліміт програми ${bxNf(st.maxUsd)} $ (змінюється в «Запуск …cmd»)`);
+   });
+  }
+  if(errs.length){note("Binance: ордери не відправлено.");await bxModal(`<h3>Ордери не відправлено · ${bxEsc(k)} ${bxNetTag(st.net)}</h3>${errs.map(e=>`<p class="bxerr">${e}</p>`).join("")}`,[{t:"OK",v:1,f:1}]);return}
+  const legs=[L[sA],L[sB]];
+  const tot=legs.reduce((s,l)=>s+(+l.qs)*l.pr,0),levs=new Set(legs.map(l=>bxLev(l.i)));
+  const warn=[];
+  // Пару перевернули (⇄) після входу: «Відкрити» купить A і продасть B — це протилежний бік до вже відкритої позиції
+  {const q0=pos[k],n0=bxNet(k);if(q0&&q0.inv&&(Object.keys(n0).length||q0.ins.length))warn.push(`<b>Пару перевернуто (⇄) після входу.</b> Відкрита угода — у протилежний бік (${bxEsc(b)}/${bxEsc(a)}). Ці ордери (купити ${bxEsc(a)}, продати ${bxEsc(b)}) ${Object.keys(n0).length?"підуть <b>проти</b> вже відкритої позиції на Binance":"підуть у протилежний бік до угоди"}, а вхід у «Пари» запишеться з неправильним напрямком. Якщо хотіли додати до позиції — скасуйте й поверніть пару кнопкою ⇄.`)}
+  if(levs.size>1)warn.push("Плече або режим маржі на ногах різні.");
+  if(legs.some(l=>bxPosAmt(l.i,st.dual,true)||bxPosAmt(l.i,st.dual,false)))warn.push("На Binance вже є позиція в одному з цих токенів (колонка «Вже є»). Нові ордери додадуться до неї.");
+  if(st.usdt!=null&&tot>bxNum(st.usdt)*levMin(legs))warn.push("Можливо, не вистачить маржі (доступно "+bxNf(st.usdt,2)+" USDT).");
+  const ch=await bxModal(`<h3>Відкрити позицію Long ${bxEsc(k)} · ${bxNetTag(st.net)}</h3>
+   <p>Два ринкові ордери одночасно. ${sep?`Суми окремо: <b>${bxEsc(a)} ${bxNf(tA,2)} $</b>, <b>${bxEsc(b)} ${bxNf(tB,2)} $</b>.`:`На кожну ногу: <b>${bxNf(one,2)} $</b>.`}</p>
+   <table class="bxt"><tr><th>Токен</th><th>Дія</th><th>Кількість</th><th>Ціна зараз</th><th>≈ $</th><th>Плече</th><th>Вже є</th></tr>${legs.map(l=>`<tr><td>${bxEsc(bxTk(l.s))}</td><td class="${l.side==="BUY"?"bxok":"bxerr"}">${l.side==="BUY"?"Купити (Long)":"Продати (Short)"}</td><td>${bxEsc(l.qs)}</td><td>${bxNf(l.pr)}</td><td>${bxNf((+l.qs)*l.pr,2)}</td><td>${bxLev(l.i)}</td><td>${bxHave(l.i,st.dual)}</td></tr>`).join("")}</table>
+   <p>Разом ≈ <b>${bxNf(tot,2)} $</b>. Кількість підігнано під крок біржі${sep?"":", щоб суми ніг у $ були якомога ближчі"}; ціна виконання може трохи відрізнятись (ринковий ордер). Режим позицій: ${st.dual?"Hedge":"One-way"}. Доступно: ${st.usdt!=null?bxNf(st.usdt,2)+" USDT":"—"}.</p>
+   ${warn.map(w=>`<p class="bxwarn">⚠ ${w}</p>`).join("")}`,
+   [{t:"Скасувати",v:false,alt:true,f:true},{t:st.net==="real"?"Відкрити (РЕАЛЬНІ гроші)":"Відкрити (Testnet)",v:true,red:st.net==="real"}]);
+  if(!ch){note("Binance: скасовано.");return}
+  if(!sep){bxCfg.last=String(one);bxSave()}
+  bxClosePop();note("Binance: відправляю ордери…");
+  const out=await bxExec(legs.map(l=>({symbol:l.s,side:l.side,quantity:l.qs,cid:bxCid(),est:l.pr})));
+  await bxAfter(k,"in",1,out,{net:st.net});
+ }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p><p>Якщо помилка сталась до вікна підтвердження — ордери не відправлялись.</p>`,[{t:"OK",v:1,f:1}])}
+ finally{bxBusy=false;bxRefresh()}
+}
+const levMin=legs=>{let m=Infinity;legs.forEach(l=>{const r=l.i&&l.i.pos&&l.i.pos[0];const v=r?bxNum(r.lev):0;if(v>0&&v<m)m=v});return isFinite(m)?m:1};
+async function bxExit(k){
+ if(!bxReady())return;
+ const net=bxNet(k),syms=Object.keys(net);if(!syms.length){note("Binance: за записами сайту на біржі нічого не відкрито.");return}
+ const f=Math.min(1,Math.max(0,+(bxCfg.frac[k]||0.5))),fl=f>=0.999?"усе":f>0.49&&f<0.51?"1/2":f>0.33&&f<0.34?"1/3":"1/4";
+ bxBusy=true;bxRefresh();
+ try{
+  const{st,inf}=await bxPrep(syms);
+  const legs=[],errs=[],warn=[];
+  syms.forEach(s=>{
+   const i=inf[s],n=net[s],long=n>0;
+   if(!i||i.missing){errs.push(`${bxTk(s)}: немає на ф'ючерсах Binance`);return}
+   let qs=f>=0.999?bxFloor(Math.abs(n)+1e-12,i.step):bxFloor(Math.abs(n)*f,i.step);
+   const ex=bxPosAmt(i,st.dual,long);
+   if(!ex||(ex>0)!==long){errs.push(`${bxTk(s)}: на Binance немає позиції ${long?"Long":"Short"} (сайт думає, що відкрито ${long?"+":""}${bxNf(n)}). Перевірте на Binance.`);return}
+   if(Math.abs(ex)+1e-12<+qs){warn.push(`${bxTk(s)}: на Binance відкрито ${bxNf(ex)}, менше ніж на сайті — закриється не більше ${bxNf(Math.abs(ex))}.`);qs=bxFloor(Math.abs(ex)+1e-12,i.step)}
+   if(!(+qs>0)||+qs<bxNum(i.minQty)){errs.push(`${bxTk(s)}: частка ${fl} — це ${qs}, менше за мінімум ${bxEsc(i.minQty)}. Оберіть більшу частку.`);return}
+   legs.push({s,side:long?"SELL":"BUY",qs,pr:bxNum(i.price),i,n});
+  });
+  if(errs.length){note("Binance: вихід не відправлено.");await bxModal(`<h3>Вихід не відправлено · ${bxEsc(k)} ${bxNetTag(st.net)}</h3>${errs.map(e=>`<p class="bxerr">${e}</p>`).join("")}`,[{t:"OK",v:1,f:1}]);return}
+  if(legs.length<2)warn.push("За записами сайту на біржі лише одна нога — ціну пари не буде записано, лише закриття ноги.");
+  const ch=await bxModal(`<h3>Вихід ${fl} · ${bxEsc(k)} · ${bxNetTag(st.net)}</h3>
+   <p>Ринкові ордери <b>reduce-only</b> (лише зменшують позицію), одночасно.</p>
+   <table class="bxt"><tr><th>Токен</th><th>Дія</th><th>Кількість</th><th>З відкритих</th><th>Ціна зараз</th><th>≈ $</th></tr>${legs.map(l=>`<tr><td>${bxEsc(bxTk(l.s))}</td><td>${l.side==="BUY"?"Купити (закрити Short)":"Продати (закрити Long)"}</td><td>${bxEsc(l.qs)}</td><td>${bxNf(Math.abs(l.n))}</td><td>${bxNf(l.pr)}</td><td>${bxNf((+l.qs)*l.pr,2)}</td></tr>`).join("")}</table>
+   ${warn.map(w=>`<p class="bxwarn">⚠ ${w}</p>`).join("")}`,
+   [{t:"Скасувати",v:false,alt:true,f:true},{t:st.net==="real"?"Закрити (РЕАЛЬНІ гроші)":"Закрити (Testnet)",v:true,red:st.net==="real"}]);
+  if(!ch){note("Binance: скасовано.");return}
+  bxClosePop();note("Binance: відправляю ордери на закриття…");
+  const out=await bxExec(legs.map(l=>({symbol:l.s,side:l.side,quantity:l.qs,reduce:true,cid:bxCid(),est:l.pr})));
+  await bxAfter(k,"out",0,out,{net:st.net,f});
+ }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p><p>Якщо помилка сталась до вікна підтвердження — ордери не відправлялись.</p>`,[{t:"OK",v:1,f:1}])}
+ finally{bxBusy=false;bxRefresh()}
+}
+// Кнопки в парі (перехоплюються до загального обробника списку)
+// Звірити з Binance: підігнати записи сайту під реальні позиції токенів пари (на біржі нічого не змінюється)
+async function bxSyncEx(k){
+ if(!bxReady())return;
+ const[a,b]=k.split("/"),syms=[bxSym(a),bxSym(b)],net=bxNet(k);
+ bxBusy=true;bxRefresh();
+ try{
+  const{st,inf}=await bxPrep(syms);
+  const rows=syms.map(s=>{const i=inf[s];const ex=i&&!i.missing?(st.dual?bxPosAmt(i,true,true)+bxPosAmt(i,true,false):bxPosAmt(i,false,true)):0;const site=net[s]||0;const r=(i&&i.pos||[]).find(x=>bxNum(x.amt)),e=r?bxNum(r.entry):0;return{s,ex,site,d:ex-site,ep:e>0?e:bxNum(i&&i.price)}});
+  const diff=rows.filter(r=>Math.abs(r.d)>1e-9);
+  const tbl=`<table class="bxt"><tr><th>Токен</th><th>На Binance</th><th>За записами сайту</th></tr>${rows.map(r=>`<tr><td>${bxEsc(bxTk(r.s))}</td><td>${r.ex>0?"+":""}${bxNf(r.ex)}</td><td${Math.abs(r.d)>1e-9?' class="bxwarn"':""}>${r.site>0?"+":""}${bxNf(r.site)}</td></tr>`).join("")}</table>`;
+  // Long пари на біржі є, а входу з Binance у «Пари» немає (напр., біржа не дала ціну) — можна записати вхід за середніми цінами позицій
+  const q0=pos[k],canRec=rows[0].ex>0&&rows[1].ex<0&&rows[0].ep>0&&rows[1].ep>0&&!(q0&&q0.ins.some(z=>z.bx));
+  if(!diff.length&&!canRec){await bxModal(`<h3>Звірено · ${bxEsc(k)} ${bxNetTag(st.net)}</h3>${tbl}<p class="bxok">Записи сайту збігаються з Binance.</p>`,[{t:"OK",v:1,f:1}]);return}
+  const btns=[{t:"Скасувати",v:false,alt:true,f:true}];
+  if(diff.length)btns.push({t:"Виправити записи",v:"fix"});
+  if(canRec)btns.push({t:diff.length?"Виправити й записати вхід":"Записати вхід за цінами Binance",v:"rec"});
+  const ch=await bxModal(`<h3>Звірити з Binance · ${bxEsc(k)} ${bxNetTag(st.net)}</h3>${tbl}
+   ${diff.length?`<p class="bxwarn">Записи сайту відрізняються від Binance.</p><p>«Виправити записи» — сайт запам'ятає позиції як на Binance (для «Виходу»). На Binance нічого не зміниться. Увага: якщо цей токен є ще в іншій парі, на Binance це одна спільна позиція.</p>`:""}
+   ${canRec?`<p>Входу з Binance у «Пари» для цієї позиції немає. «Записати вхід» — додасть вхід (з лінією на графіку) за середніми цінами позицій на Binance: ${bxEsc(a)} ${bxNf(rows[0].ep)} / ${bxEsc(b)} ${bxNf(rows[1].ep)} = <b>${fmt(rows[0].ep/rows[1].ep)}</b>.</p>`:""}`,btns);
+  if(!ch)return;
+  const t=Date.now();
+  if(diff.length)bxAdj(k,diff.map(r=>({s:r.s,side:r.d>0?"BUY":"SELL",q:String(+Math.abs(r.d).toFixed(10)),p:r.ep,fix:1,t})));
+  if(ch==="rec"){
+   const q=posOf(k),ep={};rows.forEach(r=>ep[r.s]=r.ep);
+   (q.bxAdj||[]).forEach(l=>{if(!(bxNum(l.p)>0)&&ep[l.s])l.p=ep[l.s]}); // ноги без ціни — ціна з біржі
+   const usd=+(rows[0].ex*rows[0].ep+Math.abs(rows[1].ex)*rows[1].ep).toFixed(2);
+   let w=1;if(q.ins.length){const f=q.ins[0];w=f.bx&&f.bx.usd>0?+(usd/f.bx.usd).toFixed(4):1}
+   if(!q.ins.length){q.side=1;q.sideSet=true}
+   q.ins.push({id:uid(),p:+(rows[0].ep/rows[1].ep).toPrecision(6),t,w,bx:{legs:[],usd,net:st.net,fromEx:1}});
+   saveP();try{sched()}catch(e){}
+  }
+  note(ch==="rec"?"Binance: вхід записано за цінами Binance.":"Binance: записи сайту звірено з біржею.");
+ }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p>`,[{t:"OK",v:1,f:1}])}
+ finally{bxBusy=false;bxRefresh()}
+}
+LST.addEventListener("click",e=>{
+ const t=e.target.closest&&e.target.closest("[data-bxtg],[data-bxo],[data-bxx],[data-bxsep],[data-bxsync]");
+ if(!t){if(e.target.closest&&e.target.closest(".bxpop"))e.stopPropagation();return}
+ e.stopPropagation();e.preventDefault();
+ if(t.dataset.bxtg){const k=t.dataset.bxtg;if(bxOpenK===k){bxClosePop();return}bxOpenK=k;if(bxPos[k])bxPos[k].t=0;render();return}
+ if(t.dataset.bxsep){const k=t.dataset.bxsep;bxCfg.sep[k]=!bxCfg.sep[k];bxSave();render();return}
+ if(t.dataset.bxo){bxOpen(t.dataset.bxo);return}
+ if(t.dataset.bxx){bxExit(t.dataset.bxx);return}
+ if(t.dataset.bxsync){bxSyncEx(t.dataset.bxsync)}
+},true);
+// Меню закривається кліком поза ним або Escape (не під час вікна підтвердження)
+// Закриваємо одразу (прибираємо меню зі сторінки), не чекаючи перемальовування списку
+function bxClosePop(){
+ if(!bxOpenK)return;bxOpenK=null;
+ document.querySelectorAll(".bxpop").forEach(p=>{const a=document.activeElement;if(a&&p.contains(a)&&a.blur)a.blur();p.remove()});
+ document.querySelectorAll(".bxb.on").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-expanded","false")});
+ dirty=true;
+}
+document.addEventListener("pointerdown",e=>{if(bxOpenK&&e.target&&e.target.closest&&!e.target.closest(".bxw")&&!e.target.closest("#bxm"))bxClosePop()},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&bxOpenK&&!(document.getElementById("bxm")&&!document.getElementById("bxm").hidden))bxClosePop()});
+LST.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bxamt!=null){const[k,f]=t.dataset.bxamt.split("|");(f==="a"?bxCfg.amtA:f==="b"?bxCfg.amtB:bxCfg.amt)[k]=t.value;bxSave()}});
+LST.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bxf){bxCfg.frac[t.dataset.bxf]=t.value;bxSave();if(t.blur)t.blur()}});
+LST.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.dataset&&t.dataset.bxamt!=null&&t.blur)t.blur()});
+// Налаштування → Binance
+(function(){
+ const on=$("bxon"),url=$("bxurl"),tok=$("bxtok"),st=$("bxst");if(!on)return;
+ on.checked=!!bxCfg.on;url.value=bxCfg.url||"";tok.value=bxCfg.tok||"";
+ const say=(t,c)=>{st.textContent=t;st.style.color=c||""};
+ on.addEventListener("change",()=>{bxCfg.on=on.checked;bxSave();dirty=true});
+ url.addEventListener("change",()=>{bxCfg.url=url.value.trim()||"http://127.0.0.1:8899";bxSave()});
+ tok.addEventListener("change",()=>{bxCfg.tok=tok.value.trim();bxSave()});
+ $("bxtest").addEventListener("click",async()=>{
+  bxCfg.url=url.value.trim()||"http://127.0.0.1:8899";bxCfg.tok=tok.value.trim();bxSave();say("Перевіряю…");
+  try{const s=await bxApi("status");if(!s.ok){say("Програма працює, але Binance відповів помилкою: "+(s.err||"?"),"var(--short)");return}
+   say(`✅ Звʼязок є: ${s.net==="real"?"РЕАЛЬНИЙ рахунок":"TESTNET"} · режим позицій ${s.dual?"Hedge":"One-way"} · доступно ${s.usdt!=null?bxNf(s.usdt,2):"—"} USDT · ліміт ордера ${bxNf(s.maxUsd)} $`,"var(--long)")}
+  catch(e){say("❌ "+e.message,"var(--short)")}
+ });
+})();
 </script>
 <script type="module">
 // ---------- Хмара: вхід і синхронізація через Firebase (проєкт desk-db0db) ----------
