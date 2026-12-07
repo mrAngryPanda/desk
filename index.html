@@ -2509,27 +2509,27 @@ document.querySelectorAll("details.acc").forEach(d=>{
 });
 let clrArmed=false,clrT=null,clrSet=new Set();
 $("clr").onclick=()=>{
- const b=$("clr"),hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65,keep=[],drop=[];
+ // Лишаються лише відкриті позиції (є вхід або, за записами сайту, позиція на Binance) і обрані ★; решта видаляється разом зі своїми сповіщеннями
+ const b=$("clr"),keep=[],drop=[];
  pairs.forEach(p=>{
-  const k=p.a+"/"+p.b,q=pos[k],d=calcP(p),sg=!!d&&d.rsi!=null&&((d.z<=-hz&&d.rsi<=rl)||(d.z>=hz&&d.rsi>=rh));
-  // Поки дані не завантажились, сигнал невідомий, тому пару лишаємо (крім тікерів, яких на Binance немає)
-  const gone=ALLS.length&&(!ALLS.includes(p.a)||!ALLS.includes(p.b)),al=["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al));
-  (favs.includes(k)||q||al||ba[k]||iaOf(k).length||sg||(!d&&!gone)||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
+  const k=p.a+"/"+p.b,q=pos[k],isOpen=!!q&&(q.ins.length>0||(typeof bxNet==="function"&&Object.keys(bxNet(k)).length>0));
+  (favs.includes(k)||isOpen||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
  });
  const reset=()=>{clearTimeout(clrT);clrArmed=false;b.classList.toggle("arm",false);b.textContent="Очистити пари"};
- if(!drop.length){reset();note("Нічого очищати: усі пари мають позицію, обрані, зі сигналом, зі сповіщенням на лінії або ще завантажуються.");return}
- if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
+ if(!drop.length){reset();note("Нічого очищати: залишились лише відкриті позиції та обрані.");return}
+ if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;{const na=drop.filter(p=>{const k=p.a+"/"+p.b;return ba[k]||iaOf(k).length||["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al))}).length;note(`Буде видалено ${drop.length} пар (усі, крім відкритих позицій і обраних ★)${na?`, з них ${na} зі сповіщеннями — вони теж зникнуть`:""}. Натисніть ще раз, щоб підтвердити.`)}clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
  reset();
  drop.forEach(p=>{
   const k=p.a+"/"+p.b;ackFired(k);delete pos[k];open.delete(k);delete ctf[k];delete vmode[k];histOpen.delete(k);forceShow.delete(k);
+  delete ba[k];["","#a","#b"].forEach(sf=>{delete ia[k+sf]}); // сповіщення видаленої пари більше не спрацьовують
   ["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});
   if(selLine&&selLine.k.split("#")[0]===k)selLine=null;if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
  });
  const gone=new Set(drop.map(p=>p.a+"/"+p.b));
  pairs=keep;newKeys=newKeys.filter(x=>!gone.has(x));frozen=null;
- save();saveN();saveL();saveP();syncWS();dirty=true;
+ save();saveN();saveL();saveP();saveBa();saveIa();syncWS();dirty=true;
  const pw2=n=>n%10===1&&n%100!==11?"пару":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"пари":"пар";
- note(`Видалено ${drop.length} ${pw2(drop.length)}. Залишено ${keep.length}: відкриті, обрані та зі сигналом.`);
+ note(`Видалено ${drop.length} ${pw2(drop.length)}. Залишено ${keep.length}: відкриті позиції та обрані.`);
 };
 const hpop=$("hpop"),hbtn=$("hbtn");
 const apop=$("apop"),abtn=$("abtn");
