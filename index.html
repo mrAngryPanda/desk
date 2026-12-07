@@ -548,7 +548,7 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
  <button class="swp" id="swp" type="button" aria-label="Поміняти активи місцями" title="Поміняти місцями">⇄</button>
  <div><label for="ib">Актив B</label><div class="cb" id="cbB"><input type="text" id="ib" autocomplete="off" placeholder="Пошук…"><div class="cbl" hidden></div></div></div>
  <div><button class="go alt" id="addb" type="button">Додати пару</button></div>
- <div><button class="go alt" id="scan" type="button" title="Додає до 8 пар із кореляцією не нижче порогу з налаштувань">Автопідбір пар</button></div>
+ <div><button class="go alt" id="scan" type="button" title="Додає нові пари (кількість і топ токенів — у «Налаштування → Підбір пар») з кореляцією не нижче порогу">Автопідбір пар</button></div>
  <div><button class="go alt" id="clr" type="button" title="Видаляє всі пари, крім відкритих позицій, обраних і тих, що мають дзвіночок">Очистити пари</button></div>
 </section>
 <div class="tbar">
@@ -563,7 +563,9 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
     </div></details>
     <details class="acc" data-sec="pick"><summary>Підбір пар</summary><div class="accb">
      <div><label for="cmin">Мін. кореляція</label><input id="cmin" type="number" value="0.8" min="-1" max="1" step="0.05"></div>
-     <p>Автопідбір бере до 8 пар із кореляцією не нижче порогу, серед токенів, що пройшли фільтр і не виключені.</p>
+     <div><label for="ptop">Скільки токенів брати (топ за капіталізацією)</label><input id="ptop" type="number" value="50" min="5" max="250" step="5"></div>
+     <div><label for="pmax">Скільки пар додавати за раз</label><input id="pmax" type="number" value="8" min="1" max="50" step="1"></div>
+     <p>Автопідбір бере топ токенів за капіталізацією (що пройшли фільтр і не виключені), складає з них усі пари і додає ті, у яких кореляція не нижче порогу і найбільше відхилення (Z). Пари, що вже є у списку, пропускаються й ліміт не займають.</p>
      <div class="sh2">Фільтр FDV і MCap</div>
      <div><label for="fdv">Мін. FDV, $ млн</label><input id="fdv" type="number" value="50" min="0" step="10"></div>
      <div><label for="mc">Мін. MCap, $ млн</label><input id="mc" type="number" value="0" min="0" step="10"></div>
@@ -1932,13 +1934,17 @@ $("list").onclick=e=>{
 const has=(a,b)=>pairs.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
 $("addb").onclick=()=>{const a=cA.get(),b=cB.get();if(!a||!b||a===b)return;if(has(a,b)){note(`Пара ${a}/${b} (або ${b}/${a}) уже є у списку.`);return}pairs.push({a,b,m:1});const nk=a+"/"+b;newKeys=[nk,...newKeys.filter(x=>x!==nk)];seen.delete(nk);saveN();saveS();save();syncAll();dirty=true};
 $("scan").onclick=async()=>{
- const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,20).map(u=>u.sym);
+ // Налаштування «Підбір пар»: скільки токенів (топ за капіталізацією) і скільки пар додати
+ const nInt=(id,def,lo,hi)=>{const v=parseInt($(id).value,10);return Math.min(hi,Math.max(lo,isNaN(v)?def:v))};
+ const NT=nInt("ptop",50,5,250),NP=nInt("pmax",8,1,50);
+ const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,NT).map(u=>u.sym);
  note("Сканування "+top.length+" токенів…");await Promise.all(top.map(s=>ensure(s,tf)));
   const cmv=parseFloat($("cmin").value),cm=isNaN(cmv)?0.8:cmv,out=[];
- for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const p={a:top[i],b:top[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
+ // Пари, що вже є у списку (у будь-якому порядку), пропускаємо одразу — вони не займають місце в ліміті
+ for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){if(has(top[i],top[j]))continue;const p={a:top[i],b:top[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
  out.sort((x,y)=>Math.abs(y.d.z)-Math.abs(x.d.z));
- const added=[];out.slice(0,8).forEach(o=>{if(!has(o.p.a,o.p.b)){pairs.push(o.p);added.push(o.p.a+"/"+o.p.b)}});const n=added.length;if(n){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
- save();syncAll();dirty=true;note(n?`Додано ${n} пар з кореляцією ≥ ${cm} та найбільшим відхиленням.`:`Нових пар із кореляцією ≥ ${cm} не знайдено.`);
+ const added=[];out.slice(0,NP).forEach(o=>{pairs.push(o.p);added.push(o.p.a+"/"+o.p.b)});const n=added.length;if(n){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
+ save();syncAll();dirty=true;note(n?`Додано ${n} пар (з ${top.length} токенів) з кореляцією ≥ ${cm} та найбільшим відхиленням.`:`Нових пар із кореляцією ≥ ${cm} серед ${top.length} токенів не знайдено.`);
 };
 $("swp").onclick=()=>{const a=cA.get(),b=cB.get();cA.set(b);cB.set(a)};
 const LST=$("list"),ptrs=new Map(),TB=$("tb");
@@ -2430,7 +2436,7 @@ $("hlist").addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||
 ["fdv","mc"].forEach(id=>$(id).addEventListener("input",()=>{cA.fix();cB.fix();dirty=true}));
 addEventListener("resize",()=>{dirty=true});
 // Числові налаштування: зберігаються в браузері, щоб потрапляти в експорт
-const CFG_IDS=["bb","k","cw","fdv","mc","cmin","hz","rl","rh"];
+const CFG_IDS=["bb","k","cw","fdv","mc","cmin","ptop","pmax","hz","rl","rh"];
 try{const f=JSON.parse(localStorage.getItem("pd3cfg")||"{}");if(f&&typeof f==="object")CFG_IDS.forEach(id=>{if(f[id]!=null&&f[id]!=="")$(id).value=f[id]})}catch(e){}
 const saveCfg=()=>{try{const o={};CFG_IDS.forEach(id=>o[id]=$(id).value);lsSet("pd3cfg",JSON.stringify(o))}catch(e){}};
 CFG_IDS.forEach(id=>$(id).addEventListener("input",saveCfg));
