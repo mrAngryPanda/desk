@@ -566,6 +566,12 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
      <div><label for="ptop">Скільки токенів брати (топ за капіталізацією)</label><input id="ptop" type="number" value="50" min="5" max="250" step="5"></div>
      <div><label for="pmax">Скільки пар додавати за раз</label><input id="pmax" type="number" value="8" min="1" max="50" step="1"></div>
      <p>Автопідбір бере топ токенів за капіталізацією (що пройшли фільтр і не виключені), складає з них усі пари і додає ті, у яких кореляція не нижче порогу і найбільше відхилення (Z). Пари, що вже є у списку, пропускаються й ліміт не займають.</p>
+     <div class="sh2">Розумний підбір по секторах <span class="cnt" id="scn">0</span></div>
+     <label class="chk"><input type="checkbox" id="smon"> Шукати пари всередині секторів (CoinGecko)</label>
+     <p>Коли увімкнено, «Автопідбір пар» складає пари лише з токенів одного сектору: для кожного вибраного сектору — топ токенів сектору за капіталізацією (поле «Скільки токенів») і до «Скільки пар» нових пар на кожен сектор. У списку такі пари стоять окремими розділами за секторами.</p>
+     <div class="addrow"><input id="sci" type="text" autocomplete="off" list="scdl" placeholder="Сектор, напр. Layer 1, DeFi, Meme"><button class="go alt" id="sca" type="button">Додати сектор</button></div>
+     <datalist id="scdl"></datalist>
+     <div class="chips" id="scl"></div>
      <div class="sh2">Фільтр FDV і MCap</div>
      <div><label for="fdv">Мін. FDV, $ млн</label><input id="fdv" type="number" value="50" min="0" step="10"></div>
      <div><label for="mc">Мін. MCap, $ млн</label><input id="mc" type="number" value="0" min="0" step="10"></div>
@@ -619,7 +625,15 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
    <button class="ddb ico" id="hbtn" type="button" aria-expanded="false" aria-controls="hpop" aria-label="Історія угод" title="Історія угод"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v13a3 3 0 0 1-3 3H8a2 2 0 0 1-2-2z"/><path d="M6 4a2 2 0 0 0-2 2v1h2"/><path d="M9 9h6M9 12.5h6M9 16h3.5"/></svg></button>
    <div class="pop wide" id="hpop" hidden><div id="hlist"></div></div>
   </div>
+  <div class="psrch"><input id="psq" type="search" autocomplete="off" spellcheck="false" placeholder="Пошук пари: ETH, eth btc…" aria-label="Пошук пари за токенами" title="Показати лише пари з цими токенами (кілька — через пробіл або /). Esc — очистити"></div>
 </div>
+<style>
+.psrch{display:flex;align-items:center}
+.psrch input{width:220px;height:34px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:600 12.5px var(--mono);padding:0 10px;outline:none}
+.psrch input:focus{border-color:var(--line-hi,#2d3a52)}
+.psrch input.on{border-color:#f0b90b}
+@media (max-width:600px){.psrch input{width:150px}}
+</style>
 <p class="note" id="note"></p>
 
 <section class="list" id="list"></section>
@@ -1750,29 +1764,43 @@ function drawOpen(){
  document.querySelectorAll("canvas[data-k]").forEach(cv=>{const d=cache[cv.dataset.k];if(d)drawChart(cv,d,cv.dataset.k)});
 }
 
+// Пошук пари: слова з поля (через пробіл, кому або /), у нижньому регістрі. Не зберігається між перезапусками
+// Розумний підбір по секторах: pd3sect = {on, cats:[{id,n}]}; пари з нього мають cat (id сектору) і cn (назва)
+let sect={on:false,cats:[]};
+try{const f=JSON.parse(localStorage.getItem("pd3sect")||"null");if(f&&typeof f==="object"){sect.on=!!f.on;if(Array.isArray(f.cats))sect.cats=f.cats.filter(c=>c&&c.id)}}catch(e){}
+const secEsc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const psQ=()=>{const el=document.getElementById("psq");return el?el.value.toLowerCase().split(/[\s,\/]+/).filter(Boolean):[]};
 function render(){
  const K0=p=>p.a+"/"+p.b,find=k=>pairs.find(q=>K0(q)===k);
  const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;
  const sigOf=d=>!d||d.rsi==null?null:d.z<=-hz&&d.rsi<=rl?"l":d.z>=hz&&d.rsi>=rh?"s":null;
  const mkr=(p,f)=>{const k=K0(p),d=calcP(p),q=pos[k],ai=q&&q.ins.length?avgP(q.ins):null;return{p,k,d,chg:dayChg(p),f,sg:sigOf(d),ent:d&&ai>0?pctQ(q,d.price):null}};
- const er=[];Object.keys(pos).forEach(k=>{if(pos[k].ins.length){const p=find(k);if(p)er.push(mkr(p,"e"))}});
- const inE=new Set(er.map(r=>r.k)),fr=[];favs.forEach(k=>{const p=find(k);if(p&&!inE.has(k))fr.push(mkr(p,"f"))});
+ // Пошук пари за токенами (поле біля кнопки історії): кожне слово має бути в одному з токенів пари
+ const sq=psQ(),sOk=p=>!sq.length||sq.every(w=>p.a.toLowerCase().includes(w)||p.b.toLowerCase().includes(w));
+ const er=[];Object.keys(pos).forEach(k=>{if(pos[k].ins.length){const p=find(k);if(p&&sOk(p))er.push(mkr(p,"e"))}});
+ const inE=new Set(er.map(r=>r.k)),fr=[];favs.forEach(k=>{const p=find(k);if(p&&!inE.has(k)&&sOk(p))fr.push(mkr(p,"f"))});
  const taken=new Set([...er,...fr].map(r=>r.k)),cand=[];let hidden=0;
- pairs.forEach(p=>{if(taken.has(K0(p)))return;if(!p.m&&(!pass(p.a)||!pass(p.b))&&!forceShow.has(K0(p))){hidden++;return}cand.push(mkr(p,"r"))});
- const natural=r=>r.sg?"s":(newKeys.includes(r.k)&&(!seen.has(r.k)||r.k===hoverKey))?"n":"r",fz=open.size&&frozen?frozen:null;
+ pairs.forEach(p=>{if(taken.has(K0(p))||!sOk(p))return;if(!p.m&&(!pass(p.a)||!pass(p.b))&&!forceShow.has(K0(p))){hidden++;return}cand.push(mkr(p,"r"))});
+ // Пара сектору завжди у своєму розділі (сигнал видно дзвіночком біля назви)
+ const natural=r=>r.p.cat?"c":r.sg?"s":(newKeys.includes(r.k)&&(!seen.has(r.k)||r.k===hoverKey))?"n":"r",fz=open.size&&frozen?frozen:null;
  cand.forEach(r=>{r.f=fz&&fz.blk[r.k]?fz.blk[r.k]:natural(r)});
  const sg=cand.filter(r=>r.f==="s").sort((a,b)=>Math.abs(b.d?b.d.z:0)-Math.abs(a.d?a.d.z:0));
  const nw=cand.filter(r=>r.f==="n").sort((a,b)=>newKeys.indexOf(a.k)-newKeys.indexOf(b.k));
  const rows=cand.filter(r=>r.f==="r");
+ // Пари з розумного підбору — окремі розділи за секторами (порядок — як у налаштуваннях, далі решта)
+ const cmap=new Map();sect.cats.forEach(c=>cmap.set(c.id,{n:c.n,a:[]}));
+ cand.filter(r=>r.f==="c").forEach(r=>{const id=r.p.cat||"?";if(!cmap.has(id))cmap.set(id,{n:r.p.cn||id,a:[]});cmap.get(id).a.push(r)});
+ const cgr=[...cmap.entries()].filter(([,v])=>v.a.length),cs=cgr.flatMap(([,v])=>v.a);
  if(sort.k){
   const val=r=>({pair:r.k,ent:r.ent,price:r.d&&r.d.price,chg:r.chg,z:r.d&&Math.abs(r.d.z),rsi:r.d&&r.d.rsi,adx:r.d&&r.d.adx,corr:r.d&&r.d.corr})[sort.k];
-  rows.sort((x,y)=>{const a=val(x),b=val(y);if(a==null)return 1;if(b==null)return-1;
-   return typeof a==="string"?a.localeCompare(b)*sort.d:(a-b)*sort.d});
+  const srt=(x,y)=>{const a=val(x),b=val(y);if(a==null)return 1;if(b==null)return-1;
+   return typeof a==="string"?a.localeCompare(b)*sort.d:(a-b)*sort.d};
+  rows.sort(srt);cgr.forEach(([,v])=>v.a.sort(srt));
  }
- if(fz){const bi=(a,b)=>{const x=fz.idx[a.k],y=fz.idx[b.k];return(x==null?1e9:x)-(y==null?1e9:y)};sg.sort(bi);nw.sort(bi);rows.sort(bi)}
+ if(fz){const bi=(a,b)=>{const x=fz.idx[a.k],y=fz.idx[b.k];return(x==null?1e9:x)-(y==null?1e9:y)};sg.sort(bi);nw.sort(bi);rows.sort(bi);cgr.forEach(([,v])=>v.a.sort(bi))}
  if(!open.size)frozen=null;
- else if(!frozen){frozen={blk:{},idx:{}};let n=0;[...sg,...nw,...rows].forEach(r=>{frozen.blk[r.k]=r.f;frozen.idx[r.k]=n++})}
- const total=er.length+fr.length+sg.length+nw.length+rows.length;
+ else if(!frozen){frozen={blk:{},idx:{}};let n=0;[...sg,...nw,...cs,...rows].forEach(r=>{frozen.blk[r.k]=r.f;frozen.idx[r.k]=n++})}
+ const total=er.length+fr.length+sg.length+nw.length+cs.length+rows.length;
  const H=[["pair","Пара"],["ent","Від входу"],["price","Ціна"],["chg","Зміна 1д"],["z","Z-score"],["rsi","RSI"],["adx","ADX"],["corr","Кореляція"]];
  const head=`<div class="cols">${H.map(([k,l])=>`<button class="sh ${sort.k===k?"on":""}" data-s="${k}" type="button" ${k==="z"?'title="Сортування за модулем"':k==="chg"?'title="Зміна співвідношення від відкриття поточної денної свічки"':k==="ent"?'title="Зміна ціни пари від середньої точки входу (з урахуванням напрямку)"':""}>${l}${sort.k===k?(sort.d>0?" ▲":" ▼"):""}</button>`).join("")}<span></span></div>`;
  const rowHTML=(r,cl)=>{
@@ -1801,7 +1829,7 @@ function render(){
    <span class="v" data-l="RSI" style="color:${rc}">${d.rsi==null?"—":d.rsi.toFixed(0)}</span>
    <span class="v" data-l="ADX">${d.adx==null?"—":d.adx.toFixed(0)}</span>
    <span class="v" data-l="Кореляція">${f2(d.corr)}</span><span class="chev" aria-hidden="true">▾</span></div></div>${o?detail(p,dc,k):""}</div>`};
- const BL=[["e",er,"el","Відкриті позиції"],["f",fr,"fl","Обрані"],["s",sg,"sl",""],["n",nw,"nl",""],["r",rows,"",""]];
+ const BL=[["e",er,"el","Відкриті позиції"],["f",fr,"fl","Обрані"],["s",sg,"sl",""],["n",nw,"nl",""],...cgr.map(([id,v])=>["c:"+id,v.a,"fl",secEsc(v.n)]),["r",rows,"",cgr.length&&rows.length?"Інші пари":""]];
  const body=BL.map(([key,arr,sc,title],bi)=>{
   if(!arr.length)return "";
   const later=BL.slice(bi+1).some(x=>x[1].length),col=!!title&&collapsed.has(key);
@@ -1809,7 +1837,7 @@ function render(){
   if(col)return hd;
   return hd+arr.map((r,i)=>rowHTML(r,i===arr.length-1&&later&&sc?" "+sc:"")).join("");
  }).join("");
- $("list").style.setProperty("--nw",Math.max(7,...[...er,...fr,...sg,...nw,...rows].map(r=>r.k.length))+"ch");$("list").innerHTML=total?head+body:'<div class="empty">Немає пар, що відповідають фільтру. Змініть FDV/MCap або додайте пару.</div>';
+ $("list").style.setProperty("--nw",Math.max(7,...[...er,...fr,...sg,...nw,...cs,...rows].map(r=>r.k.length))+"ch");$("list").innerHTML=total?head+body:sq.length?`<div class="empty">Немає пар з «${sq.join(" ").replace(/[&<>"]/g,"")}». Очистіть пошук (Esc) або додайте пару.</div>`:'<div class="empty">Немає пар, що відповідають фільтру. Змініть FDV/MCap або додайте пару.</div>';
  if(hasCG&&Date.now()-msgT>6000)$("note").textContent=hidden?`Приховано фільтром FDV/MCap: ${hidden} пар (обрані ★ і пари з входом показуються завжди).`:"";
  drawOpen();syncTb();
 }
@@ -1933,10 +1961,13 @@ $("list").onclick=e=>{
 };
 const has=(a,b)=>pairs.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
 $("addb").onclick=()=>{const a=cA.get(),b=cB.get();if(!a||!b||a===b)return;if(has(a,b)){note(`Пара ${a}/${b} (або ${b}/${a}) уже є у списку.`);return}pairs.push({a,b,m:1});const nk=a+"/"+b;newKeys=[nk,...newKeys.filter(x=>x!==nk)];seen.delete(nk);saveN();saveS();save();syncAll();dirty=true};
+let scanBusy=false;
 $("scan").onclick=async()=>{
  // Налаштування «Підбір пар»: скільки токенів (топ за капіталізацією) і скільки пар додати
  const nInt=(id,def,lo,hi)=>{const v=parseInt($(id).value,10);return Math.min(hi,Math.max(lo,isNaN(v)?def:v))};
  const NT=nInt("ptop",50,5,250),NP=nInt("pmax",8,1,50);
+ if(sect.on){if(scanBusy){note("Розумний підбір уже йде…");return}scanBusy=true;const b=$("scan");b.disabled=true;
+  try{const v=parseFloat($("cmin").value);await smartScan(NT,NP,isNaN(v)?0.8:v)}catch(e){note("Розумний підбір: "+e.message)}finally{scanBusy=false;b.disabled=false}return}
  const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,NT).map(u=>u.sym);
  note("Сканування "+top.length+" токенів…");await Promise.all(top.map(s=>ensure(s,tf)));
   const cmv=parseFloat($("cmin").value),cm=isNaN(cmv)?0.8:cmv,out=[];
@@ -2391,6 +2422,85 @@ $("exa").onclick=addExcl;
 $("exi").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addExcl()}});
 $("exl").onclick=e=>{const b=e.target.closest&&e.target.closest("[data-ex]");if(!b)return;excl.delete(b.dataset.ex);saveExcl();renderExcl()};
 renderExcl();
+// ---- Розумний підбір по секторах (категорії CoinGecko) ----
+// pd3sect = {on, cats:[{id,n}]} — синхронізується й експортується (pd3*). Список усіх категорій — кеш «pdcgcat» лише в цьому браузері
+// (sect, secEsc — оголошено вище, перед render)
+const saveSect=()=>{try{lsSet("pd3sect",JSON.stringify(sect))}catch(e){}};
+let cgCats=null;
+async function loadCgCats(){
+ if(cgCats)return cgCats;
+ try{const c=JSON.parse(localStorage.getItem("pdcgcat")||"null");if(c&&Array.isArray(c.l)&&Date.now()-c.t<7*864e5){cgCats=c.l;return cgCats}}catch(e){}
+ const r=await fetch("https://api.coingecko.com/api/v3/coins/categories/list"+(CG_KEY?"?x_cg_demo_api_key="+CG_KEY:""));
+ if(!r.ok)throw new Error(r.status===429?"CoinGecko: забагато запитів, спробуйте за хвилину":"CoinGecko не відповів (HTTP "+r.status+")");
+ const j=await r.json();cgCats=(Array.isArray(j)?j:[]).map(c=>[c.category_id,c.name]).filter(c=>c[0]&&c[1]);
+ try{localStorage.setItem("pdcgcat",JSON.stringify({t:Date.now(),l:cgCats}))}catch(e){}
+ return cgCats;
+}
+function renderSect(){
+ $("smon").checked=sect.on;$("scn").textContent=String(sect.cats.length);
+ $("scl").innerHTML=sect.cats.map(c=>`<span class="chip">${secEsc(c.n)}<button data-sc="${secEsc(c.id)}" type="button" aria-label="Прибрати сектор ${secEsc(c.n)}">✕</button></span>`).join("")||'<span class="hint">Сектори не вибрано</span>';
+}
+async function addSect(){
+ const v=($("sci").value||"").trim();if(!v)return;
+ let L;try{L=await loadCgCats()}catch(e){note(e.message);return}
+ const lv=v.toLowerCase(),c=L.find(x=>x[1].toLowerCase()===lv||x[0]===lv)||L.filter(x=>x[1].toLowerCase().includes(lv)).sort((a,b)=>a[1].length-b[1].length)[0];
+ if(!c){note(`Сектор «${v}» на CoinGecko не знайдено. Почніть вводити назву і виберіть зі списку.`);return}
+ if(!sect.cats.some(x=>x.id===c[0])){sect.cats.push({id:c[0],n:c[1]});saveSect()}
+ $("sci").value="";renderSect();note(`Сектор «${c[1]}» додано.`);
+}
+$("sca").onclick=addSect;
+$("sci").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSect()}});
+$("sci").addEventListener("focus",async()=>{if($("scdl").options.length)return;try{const L=await loadCgCats();$("scdl").innerHTML=L.map(c=>`<option value="${secEsc(c[1])}">`).join("")}catch(e){note(e.message)}});
+$("scl").onclick=e=>{const b=e.target.closest&&e.target.closest("[data-sc]");if(!b)return;sect.cats=sect.cats.filter(c=>c.id!==b.dataset.sc);saveSect();renderSect()};
+$("smon").addEventListener("change",()=>{sect.on=$("smon").checked;saveSect();renderSect()});
+renderSect();
+// Підбір: для кожного сектору — топ токенів сектору (ф'ючерси Binance, фільтри FDV/MCap і виключення), пари всередині сектору
+const scanW={"1h":10,"4h":5,"1d":2,"1w":2},scanLog=[];
+async function scanEnsure(syms){
+ // Не більше ~1200 ваги Binance за хвилину (половина ліміту), щоб не зачепити живі ціни й сповіщення
+ for(const s of syms){
+  if(K[s+"|"+tf]&&K[s+"|"+tf].length){await ensure(s,tf);continue}
+  const w=scanW[tf]||5;
+  for(;;){const now=Date.now();while(scanLog.length&&now-scanLog[0][0]>60000)scanLog.shift();if(scanLog.reduce((a,x)=>a+x[1],0)+w<=1200)break;await new Promise(r=>setTimeout(r,1000))}
+  scanLog.push([Date.now(),w]);ensure(s,tf);
+ }
+ await Promise.all(syms.map(s=>LD[s+"|"+tf]||Promise.resolve()));
+}
+async function cgCatTop(id,n){
+ const u=`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=${encodeURIComponent(id)}&order=market_cap_desc&per_page=${n}&page=1`+(CG_KEY?"&x_cg_demo_api_key="+CG_KEY:"");
+ for(let i=0;i<2;i++){
+  const r=await fetch(u);
+  if(r.ok)return await r.json();
+  if(r.status===429&&!i){note("CoinGecko просить паузу (ліміт запитів) — чекаю 30 с…");await new Promise(x=>setTimeout(x,30000));continue}
+  throw new Error("CoinGecko HTTP "+r.status);
+ }
+}
+async function smartScan(NT,NP,cm){
+ if(!sect.cats.length){note("Розумний підбір увімкнено, але сектори не вибрано: «Налаштування → Підбір пар».");return}
+ const fdvMin=(+$("fdv").value||0)*1e6,mcMin=(+$("mc").value||0)*1e6,added=[],rep=[];
+ for(let ci=0;ci<sect.cats.length;ci++){
+  const c=sect.cats[ci];note(`Сектор ${ci+1}/${sect.cats.length}: ${c.n}…`);
+  let list;try{list=await cgCatTop(c.id,NT)}catch(e){rep.push(`${c.n}: ${e.message}`);continue}
+  const seenS=new Set(),toks=[];
+  (list||[]).forEach(x=>{const cs=String(x.symbol||"").toUpperCase(),s=avail?(cg2f[cs]||cs):cs;
+   if(STABLE.has(cs)||excl.has(s)||seenS.has(s)||(avail&&!avail.has(s)))return;
+   const mc=x.market_cap||0,fdv=x.fully_diluted_valuation||mc;if(fdv<fdvMin||mc<mcMin)return;
+   seenS.add(s);toks.push(s)});
+  if(toks.length<2){rep.push(`${c.n}: на ф'ючерсах Binance замало токенів (${toks.length})`);continue}
+  await scanEnsure(toks);
+  const out=[];
+  for(let i=0;i<toks.length;i++){for(let j=i+1;j<toks.length;j++){if(has(toks[i],toks[j]))continue;const p={a:toks[i],b:toks[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
+   if(i%10===9)await new Promise(r=>setTimeout(r,0))}
+  out.sort((x,y)=>Math.abs(y.d.z)-Math.abs(x.d.z));
+  const got=out.slice(0,NP);got.forEach(o=>{pairs.push({...o.p,m:1,cat:c.id,cn:c.n});added.push(o.p.a+"/"+o.p.b)});
+  rep.push(`${c.n}: +${got.length} (з ${toks.length} токенів)`);
+  save();dirty=true;
+  if(ci<sect.cats.length-1)await new Promise(r=>setTimeout(r,2500)); // CoinGecko без ключа дає мало запитів на хвилину
+ }
+ if(added.length){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
+ save();syncAll();dirty=true;
+ note(`Розумний підбір: додано ${added.length} пар. `+rep.join(" · "));
+}
 let secOpen=null;try{secOpen=JSON.parse(localStorage.getItem("pd3sec")||"null")}catch(e){}
 if(!Array.isArray(secOpen))secOpen=["ind"];
 document.querySelectorAll("details.acc").forEach(d=>{
@@ -2430,6 +2540,8 @@ ddb.onclick=()=>toggleDD(pop,ddb,loadTgUI);
 hbtn.onclick=()=>toggleDD(hpop,hbtn,()=>{renderHist();placeHist()});
 document.addEventListener("click",e=>{if(!e.target.closest(".dd"))closeDD()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
+// Пошук пари: список фільтрується одразу під час набору; Esc — очистити
+{const ps=$("psq");if(ps){const go=()=>{ps.classList.toggle("on",!!ps.value.trim());render()};ps.addEventListener("input",go);ps.addEventListener("keydown",e=>{if(e.key==="Escape"&&ps.value){ps.value="";go();e.stopPropagation()}})}}
 $("hlist").onclick=e=>{const r=e.target.closest&&e.target.closest("[data-ho]");if(!r)return;const[k,id]=r.dataset.ho.split("|");openTrade(k,id)};
 $("hlist").addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.dataset&&t.dataset.ho){e.preventDefault();const[k,id]=t.dataset.ho.split("|");openTrade(k,id)}});
 ["bb","k","cw","hz","rl","rh"].forEach(id=>$(id).addEventListener("input",()=>{dirty=true;if(id==="bb"||id==="k"){Object.values(ba).forEach(a=>a.forEach(x=>{delete x.s}));saveBa()}}));
