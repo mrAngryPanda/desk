@@ -976,7 +976,7 @@ let frozenStore=false,passive=false;
 const lsSet=(k,v)=>{if(!frozenStore)localStorage.setItem(k,v)};
 let hi=0,U=[],UM={},ALLS=[],hasCG=false,tf="1d",K={},LD={},bad=new Set(),dirty=true,lastMsg=0,ws,wt,curS="";
 let pairs=[{a:"BTC",b:"ETH"},{a:"SOL",b:"AVAX"},{a:"LINK",b:"UNI"},{a:"ADA",b:"DOT"}];
-let sort={k:"z",d:-1},favs=[],newKeys=[],hov=null,meas=null,lines={},selLine=null,tool=null,tbPos=null,lineColor="#4f7df3",hoverKey=null,frozen=null,ctlHover=false,drawing=null,lastPlace=0,pos={},hist={},entryMode=null,ctbPos=null,ctbDrag=null;const seen=new Set(),geo={},vmode={},histOpen=new Set(),histShow=new Set(),newW={},collapsed=new Set(),forceShow=new Set(),refreshing=new Set();let pendingFit=null;const open=new Set(),ctf={},cache={},view={};
+let sort={k:"z",d:-1},favs=[],newKeys=[],hov=null,meas=null,lines={},selLine=null,tool=null,tbPos=null,lineColor="#4f7df3",hoverKey=null,frozen=null,lastSnap=null,ctlHover=false,drawing=null,lastPlace=0,pos={},hist={},entryMode=null,ctbPos=null,ctbDrag=null;const seen=new Set(),geo={},vmode={},histOpen=new Set(),histShow=new Set(),newW={},collapsed=new Set(),forceShow=new Set(),refreshing=new Set();let pendingFit=null;const open=new Set(),ctf={},cache={},view={};
 try{const p=JSON.parse(localStorage.getItem("pd3")||"null");if(Array.isArray(p))pairs=p}catch(e){}
 try{const t=localStorage.getItem("pd3tf");if(TFS[t])tf=t}catch(e){}
 try{const f=JSON.parse(localStorage.getItem("pd3fav")||"[]");if(Array.isArray(f))favs=f}catch(e){}
@@ -1782,7 +1782,7 @@ function render(){
  const taken=new Set([...er,...fr].map(r=>r.k)),cand=[];let hidden=0;
  pairs.forEach(p=>{if(taken.has(K0(p))||!sOk(p))return;if(!p.m&&(!pass(p.a)||!pass(p.b))&&!forceShow.has(K0(p))){hidden++;return}cand.push(mkr(p,"r"))});
  // Пара сектору завжди у своєму розділі (сигнал видно дзвіночком біля назви)
- const natural=r=>r.p.cat?"c":r.sg?"s":(newKeys.includes(r.k)&&(!seen.has(r.k)||r.k===hoverKey))?"n":"r",fz=open.size&&frozen?frozen:null;
+ const natural=r=>r.p.cat?"c":r.sg?"s":(newKeys.includes(r.k)&&!seen.has(r.k))?"n":"r",hold=open.size||hoverKey,fz=hold?(frozen||lastSnap):null;
  cand.forEach(r=>{r.f=fz&&fz.blk[r.k]?fz.blk[r.k]:natural(r)});
  const sg=cand.filter(r=>r.f==="s").sort((a,b)=>Math.abs(b.d?b.d.z:0)-Math.abs(a.d?a.d.z:0));
  const nw=cand.filter(r=>r.f==="n").sort((a,b)=>newKeys.indexOf(a.k)-newKeys.indexOf(b.k));
@@ -1795,11 +1795,14 @@ function render(){
   const val=r=>({pair:r.k,ent:r.ent,price:r.d&&r.d.price,chg:r.chg,z:r.d&&Math.abs(r.d.z),rsi:r.d&&r.d.rsi,adx:r.d&&r.d.adx,corr:r.d&&r.d.corr})[sort.k];
   const srt=(x,y)=>{const a=val(x),b=val(y);if(a==null)return 1;if(b==null)return-1;
    return typeof a==="string"?a.localeCompare(b)*sort.d:(a-b)*sort.d};
-  rows.sort(srt);cgr.forEach(([,v])=>v.a.sort(srt));
+  sg.sort(srt);nw.sort(srt);rows.sort(srt);cgr.forEach(([,v])=>v.a.sort(srt));
  }
+ // Порядок стоїть на місці, поки відкритий графік або мишка над списком (інакше пари «стрибають» від живих цін)
  if(fz){const bi=(a,b)=>{const x=fz.idx[a.k],y=fz.idx[b.k];return(x==null?1e9:x)-(y==null?1e9:y)};sg.sort(bi);nw.sort(bi);rows.sort(bi);cgr.forEach(([,v])=>v.a.sort(bi))}
- if(!open.size)frozen=null;
- else if(!frozen){frozen={blk:{},idx:{}};let n=0;[...sg,...nw,...cs,...rows].forEach(r=>{frozen.blk[r.k]=r.f;frozen.idx[r.k]=n++})}
+ // Знімок порядку з попереднього показу: його тримаємо, щойно мишка зайшла на список або відкрився графік
+ const snap=()=>{const z={blk:{},idx:{}};let n=0;[...sg,...nw,...cs,...rows].forEach(r=>{z.blk[r.k]=r.f;z.idx[r.k]=n++});return z};
+ if(!hold){frozen=null;lastSnap=snap()}
+ else if(!frozen)frozen=lastSnap||snap();
  const total=er.length+fr.length+sg.length+nw.length+cs.length+rows.length;
  const H=[["pair","Пара"],["ent","Від входу"],["price","Ціна"],["chg","Зміна 1д"],["z","Z-score"],["rsi","RSI"],["adx","ADX"],["corr","Кореляція"]];
  const head=`<div class="cols">${H.map(([k,l])=>`<button class="sh ${sort.k===k?"on":""}" data-s="${k}" type="button" ${k==="z"?'title="Сортування за модулем"':k==="chg"?'title="Зміна співвідношення від відкриття поточної денної свічки"':k==="ent"?'title="Зміна ціни пари від середньої точки входу (з урахуванням напрямку)"':""}>${l}${sort.k===k?(sort.d>0?" ▲":" ▼"):""}</button>`).join("")}<span></span></div>`;
@@ -1919,7 +1922,7 @@ $("list").onclick=e=>{
  {const it=e.target.closest&&e.target.closest(".item");if(it&&open.has(it.dataset.k))ackFired(it.dataset.k)}
  if(supp){supp=false;return}
  const T=e.target,Q=q=>T.closest(q),s=Q(".sh"),d=Q(".del"),c=Q("[data-ct]"),r=Q(".row"),st=Q(".star"),sw=Q("[data-sw]"),tl=Q("[data-tl]"),vm=Q("[data-vm]"),en=Q("[data-en]"),pa=Q("[data-padd]"),rm=Q("[data-rm]"),sd=Q("[data-side]"),hb=Q("[data-hist]"),hd=Q("[data-hdel]"),hs=Q("[data-hs]"),cl=Q("[data-close]"),sc=Q("[data-slc]"),gp=Q("[data-grp]"),af=Q("[data-af]"),al=Q("[data-al]"),rf=Q("[data-rf]");
- if(s){frozen=null;const k=s.dataset.s,f=k==="pair"?1:-1;sort=sort.k!==k?{k,d:f}:sort.d===f?{k,d:-f}:{k:null,d:0}}
+ if(s){frozen=lastSnap=null;const k=s.dataset.s,f=k==="pair"?1:-1;sort=sort.k!==k?{k,d:f}:sort.d===f?{k,d:-f}:{k:null,d:0}}
  else if(sw){flip(sw.dataset.sw)}
  else if(Q("[data-bell]")){const k=Q("[data-bell]").dataset.bell;bellOpen=bellOpen&&bellOpen.k===k?null:{k,t:ctf[k]||tf}}
  else if(Q("[data-bt]")){const[k,t]=Q("[data-bt]").dataset.bt.split("|");bellOpen={k,t}}
@@ -2124,7 +2127,7 @@ function moveRd(cy){
  });
 }
 function applyOrder(blk,keys){
- frozen=null;
+ frozen=lastSnap=null;
  if(blk==="e"){const o={};keys.forEach(k=>{if(k in pos)o[k]=pos[k]});Object.keys(pos).forEach(k=>{if(!(k in o))o[k]=pos[k]});pos=o;saveP()}
  else if(blk==="f"){favs=[...keys,...favs.filter(x=>!keys.includes(x))];saveF()}
  else if(blk==="n"){newKeys=[...keys,...newKeys.filter(x=>!keys.includes(x))];saveN()}
@@ -2203,7 +2206,7 @@ LST.addEventListener("mouseover",e=>{
  const it=e.target.closest&&e.target.closest(".item");if(!it)return;const k=it.dataset.k;hoverKey=k;
  if(newKeys.includes(k)&&!seen.has(k)){seen.add(k);saveS();const b=it.querySelector(".nw");if(b)b.remove()}
 });
-LST.addEventListener("mouseleave",()=>{hoverKey=null;ctlHover=false});
+LST.addEventListener("mouseleave",()=>{hoverKey=null;ctlHover=false;dirty=true});
 // Клік по шкалі вимикає автофокус (щоб тягнути шкалу); якщо це був лише клік без перетягування перед подвійним кліком по ціні — повертаємо автофокус
 let paxAuto=null;
 LST.addEventListener("dblclick",e=>{
@@ -2526,7 +2529,7 @@ $("clr").onclick=()=>{
   if(selLine&&selLine.k.split("#")[0]===k)selLine=null;if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
  });
  const gone=new Set(drop.map(p=>p.a+"/"+p.b));
- pairs=keep;newKeys=newKeys.filter(x=>!gone.has(x));frozen=null;
+ pairs=keep;newKeys=newKeys.filter(x=>!gone.has(x));frozen=lastSnap=null;
  save();saveN();saveL();saveP();saveBa();saveIa();syncWS();dirty=true;
  const pw2=n=>n%10===1&&n%100!==11?"пару":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"пари":"пар";
  note(`Видалено ${drop.length} ${pw2(drop.length)}. Залишено ${keep.length}: відкриті позиції та обрані.`);
