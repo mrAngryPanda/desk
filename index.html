@@ -1715,8 +1715,37 @@ function closeTrade(k,cur){
  const res=tradeRes(q,cur),tIn=Math.min(now,...q.ins.map(z=>z.t));
  const outs=(rest?[...q.outs,{id:uid(),p:cur,t:now,w:rest}]:q.outs).map(z=>z.t<tIn?{...z,t:now}:z);
  const usd=typeof bxPnl==="function"?bxPnl(q):null; // результат у $ — лише для угод з ордерами Binance, закритих повністю
- (hist[k]=hist[k]||[]).unshift({id:uid(),ins:q.ins,outs,sl:q.sl,side:sideOf(q),inv:!!q.inv,t0:tIn,t1:Math.max(...outs.map(z=>z.t)),res,...(usd!=null?{usd}:{})});
+ // jr — рядок журналу цієї угоди (щоб потім вписати туди суму в $)
+ const jr=jMap[k]||(jQ.find(x=>x.k===k&&!x.done)||{}).id||null;
+ (hist[k]=hist[k]||[]).unshift({id:uid(),ins:q.ins,outs,sl:q.sl,side:sideOf(q),inv:!!q.inv,t0:tIn,t1:Math.max(...outs.map(z=>z.t)),res,...(usd!=null?{usd,jr}:{})});
  delete pos[k];delete jMap[k];jQ.forEach(x=>{if(x.k===k)x.done=1});saveJ();saveP();saveH();
+}
+// Сума в $ з історії → у рядок журналу цієї угоди. Вписане вручну не чіпаємо.
+// Старі угоди (без jr): порожній рядок з тією ж парою в місяці входу або виходу.
+function jRes(){
+ if(passive||frozenStore)return;
+ const L=[];Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(h=>{if(h&&h.usd!=null&&isFinite(h.usd)&&!h.jd)L.push({k,h})}));
+ if(!L.length)return;
+ let raw=null;try{raw=localStorage.getItem("tj-v2")}catch(e){return}if(!raw)return;
+ let S;try{S=JSON.parse(raw);if(!Array.isArray(S.months))return}catch(e){return}
+ if(S.pdInit&&!(S.filled||[]).length)return; // журнал ще готує записи
+ const emp=r=>r.result==null||r.result==="",ym=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},nrm=s=>String(s||"").toUpperCase().replace(/\s+/g,"");
+ let hc=0;const done=[];
+ L.sort((a,b)=>a.h.t1-b.h.t1).forEach(({k,h})=>{
+  if(h.jr&&jQ.some(x=>x.id===h.jr))return; // рядок ще не записано в журнал — зачекаємо
+  let row=null,m=null;
+  if(h.jr){for(const x of S.months){const r=(x.pairs||[]).find(r=>r.pd===h.jr);if(r){row=r;m=x;break}}}
+  else{const[a,b]=k.split("/"),nm=[nrm(k),nrm(b+"/"+a)];
+   for(const id of [ym(h.t0),ym(h.t1)]){const x=S.months.find(z=>z.id===id),r=x&&(x.pairs||[]).find(r=>nm.includes(nrm(r.pair))&&emp(r));if(r){row=r;m=x;break}}}
+  h.jd=1;hc++;
+  if(row&&emp(row)){row.result=Math.round(h.usd)||0;done.push(`${k}: ${row.result>0?"+":""}${row.result} $ (${m.name})`)}
+ });
+ if(done.length){
+  try{lsSet("pdjbak",raw);lsSet("tj-v2",JSON.stringify(S))}catch(e){L.forEach(({h})=>delete h.jd);note("Не вдалося записати результат у журнал: браузер не зберіг дані.");return}
+  jStale=true;note("Результат у $ записано в журнал — "+done.join("; "));
+  if(curView==="journal"&&jLoaded){loadJ();jStale=false}
+ }
+ if(hc)saveH();
 }
 function histPanel(k,cur){
  const q=pos[k],rows=[],fa=(h,a)=>a.length?fmt(avgQ(h,a)):"—";
@@ -2662,7 +2691,7 @@ function runAlerts(){
 setInterval(()=>{
  if(dirty&&curView==="desk"&&!rdOn&&!ctlHover&&!editing()){dirty=false;render()}
  if(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS)$("stt").textContent="Live · "+new Date(lastMsg).toLocaleTimeString("uk-UA");
- runAlerts();watchdog();beat();flushJ();
+ runAlerts();watchdog();beat();flushJ();jRes();
 },1000);
 setInterval(retryBad,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){watchdog();runAlerts()}});
