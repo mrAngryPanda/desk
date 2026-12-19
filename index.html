@@ -429,6 +429,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px soli
 }
 .ctb .afb.on{background:rgba(79,125,243,.22);border-color:var(--acc);color:#fff}
 
+.scw #scan{padding-left:40px;padding-right:40px}
+.scg{position:absolute;right:3px;top:3px;bottom:3px;width:32px;display:grid;place-items:center;background:none;border:0;border-radius:5px;color:var(--muted);cursor:pointer}
+.scg:hover,.scg[aria-expanded="true"]{color:var(--text);background:rgba(255,255,255,.07)}
+.scg.on{color:var(--acc)}
 .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);margin:0;text-transform:none;letter-spacing:0}
 .chk input{width:auto}
 #tgst{min-height:16px}
@@ -499,6 +503,8 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
  .row>[data-l]::before{content:attr(data-l);display:block;font:600 10.5px var(--sans);text-transform:uppercase;color:var(--muted)}
  .det{padding:8px 10px 14px}.cv{height:680px}.cv.half{height:540px}.cw2{grid-template-columns:1fr}
  .hrow{grid-template-columns:1.6fr .6fr 1fr 1fr .8fr 24px;font-size:11.5px;padding:7px}
+ /* меню дзвіночка — на ширину картки пари, щоб не вилазило за екран */
+ .bwrap{position:static}.bpop{left:8px;right:8px;top:auto;margin-top:36px;width:auto;max-width:none}
  .addp{grid-template-columns:1fr 36px 1fr}.addp>:nth-child(4),.addp>:nth-child(5),.addp>:nth-child(6){grid-column:1/-1}
 }
 </style>
@@ -548,8 +554,13 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
  <button class="swp" id="swp" type="button" aria-label="Поміняти активи місцями" title="Поміняти місцями">⇄</button>
  <div><label for="ib">Актив B</label><div class="cb" id="cbB"><input type="text" id="ib" autocomplete="off" placeholder="Пошук…"><div class="cbl" hidden></div></div></div>
  <div><button class="go alt" id="addb" type="button">Додати пару</button></div>
- <div><button class="go alt" id="scan" type="button" title="Додає нові пари (кількість і топ токенів — у «Налаштування → Підбір пар») з кореляцією не нижче порогу">Автопідбір пар</button></div>
- <div><button class="go alt" id="clr" type="button" title="Видаляє всі пари, крім відкритих позицій, обраних і тих, що мають дзвіночок">Очистити пари</button></div>
+ <div class="dd scw"><button class="go alt" id="scan" type="button" title="Додає нові пари (кількість і топ токенів — у «Налаштування → Підбір пар») з кореляцією не нижче порогу">Автопідбір пар</button><button class="scg" id="ogear" type="button" aria-expanded="false" aria-controls="opop" aria-label="Пошук по конкретному токену" title="Пошук по конкретному токену"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="pop" id="opop" hidden>
+   <label class="chk"><input type="checkbox" id="oon"> Пошук по конкретному токену</label>
+   <input id="otok" type="text" autocomplete="off" spellcheck="false" list="odl" placeholder="Токен, напр. AVAX" aria-label="Токен"><datalist id="odl"></datalist>
+   <p>Увімкніть, впишіть токен і натисніть «Автопідбір пар»: додадуться пари тільки з цим токеном. Мін. кореляція, кількість пар і фільтри — з «Налаштування → Підбір пар». Підбір по секторах у цей час не діє.</p>
+  </div></div>
+ <div><button class="go alt" id="clr" type="button" title="Видаляє всі пари, крім відкритих позицій і обраних ★">Очистити пари</button></div>
 </section>
 <div class="tbar">
   <div class="seg" id="tf" role="group" aria-label="Таймфрейм"></div>
@@ -565,7 +576,7 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
      <div><label for="cmin">Мін. кореляція</label><input id="cmin" type="number" value="0.8" min="-1" max="1" step="0.05"></div>
      <div><label for="ptop">Скільки токенів брати (топ за капіталізацією)</label><input id="ptop" type="number" value="50" min="5" max="250" step="5"></div>
      <div><label for="pmax">Скільки пар додавати за раз</label><input id="pmax" type="number" value="8" min="1" max="50" step="1"></div>
-     <p>Автопідбір бере топ токенів за капіталізацією (що пройшли фільтр і не виключені), складає з них усі пари і додає ті, у яких кореляція не нижче порогу і найбільше відхилення (Z). Пари, що вже є у списку, пропускаються й ліміт не займають.</p>
+     <p>Автопідбір бере топ токенів за капіталізацією (що пройшли фільтр і не виключені), складає з них усі пари і додає ті, у яких кореляція не нижче порогу і найбільше відхилення (Z). Пара одразу стає тим боком, де Z-score відʼємний. Пари, що вже є у списку, пропускаються й ліміт не займають.</p>
      <div class="sh2">Розумний підбір по секторах <span class="cnt" id="scn">0</span></div>
      <label class="chk"><input type="checkbox" id="smon"> Шукати пари всередині секторів (CoinGecko)</label>
      <p>Коли увімкнено, «Автопідбір пар» складає пари лише з токенів одного сектору: для кожного вибраного сектору — топ токенів сектору за капіталізацією (поле «Скільки токенів») і до «Скільки пар» нових пар на кожен сектор. У списку такі пари стоять окремими розділами за секторами.</p>
@@ -600,6 +611,10 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
      <div class="sh2">Що надсилати: дзвіночок, 1т</div>
      <label class="chk"><input type="checkbox" id="tgs1w" checked> Надсилати сигнали на 1т</label>
      <p>Одне сповіщення на пару на добу для 1т, ліміт окремий від 1д.</p>
+     <div class="sh2">Що надсилати: дзвіночок, для яких пар</div>
+     <label class="chk"><input type="checkbox" id="tgsf"> Лише обрані пари ★</label>
+     <p>Увімкнено — сигнали 1д і 1т приходять тільки по обраних парах. Вимкнено — по всіх парах зі списку.</p>
+     <p>Сигнал лише для однієї пари вмикається в ній самій: кнопка-дзвіночок → «Сигнал пари». Він приходить, навіть якщо тут усе вимкнено.</p>
      <div class="sh2">Що надсилати: лінії BB</div>
      <p>Вмикаються дзвіночком на самій парі (праворуч від «Історія»): оберіть таймфрейм і лінію. Сповіщення одноразове: спрацювало — вимкнулось. Щоб отримати ще раз, увімкніть знову.</p>
      <div class="sh2">Що надсилати: лінії</div>
@@ -1153,9 +1168,13 @@ const used=()=>[...new Set(pairs.flatMap(p=>[p.a,p.b]))];
 // ba["A/B"]=[{t,ln,s}]: ln — u/m/l (верхня/середня/нижня), s — з якого боку лінії була ціна (1 вище, −1 нижче)
 let ba={},bellOpen=null;try{const f=JSON.parse(localStorage.getItem("pd3ba")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))ba=f}catch(e){}
 const saveBa=()=>{try{lsSet("pd3ba",JSON.stringify(ba))}catch(e){}};
+// Сповіщення на сигнал (дзвіночок біля назви), увімкнені вручну для пари. Не залежать від галочок 1д/1т у налаштуваннях Telegram
+// sa["A/B"]=[{t,s,fd}]: t — таймфрейм, s — чи був сигнал під час минулої перевірки, fd — час спрацювання. Одноразові
+let sa={};try{const f=JSON.parse(localStorage.getItem("pd3sa")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))sa=f}catch(e){}
+const saveSa=()=>{try{lsSet("pd3sa",JSON.stringify(sa))}catch(e){}};
 const BLN={u:"Верхня",m:"Середня",l:"Нижня"};
 // fd — час спрацювання: сповіщення лишається на графіку із зеленим дзвіночком, поки його не приберуть (✕ у списку або подвійний клік)
-const baTfs=()=>{const r=[];pairs.forEach(p=>(ba[p.a+"/"+p.b]||[]).forEach(x=>{if(!x.fd)r.push([p.a,x.t],[p.b,x.t])}));return r};
+const baTfs=()=>{const r=[];pairs.forEach(p=>(ba[p.a+"/"+p.b]||[]).forEach(x=>{if(!x.fd)r.push([p.a,x.t],[p.b,x.t])}));pairs.forEach(p=>(sa[p.a+"/"+p.b]||[]).forEach(x=>{if(!x.fd)r.push([p.a,x.t],[p.b,x.t])}));return r};
 // ---------- Сповіщення на індикатори (RSI, Z-score, ADX, кореляція): подвійний клік по панелі індикатора на графіку ----------
 // ia["A/B" | "A/B#a" | "A/B#b"]=[{id,t,ind,lvl,alS}]: t — таймфрейм, ind — rsi/z/adx/corr, lvl — рівень, alS — з якого боку було значення. Одноразові
 let ia={};try{const f=JSON.parse(localStorage.getItem("pd3ia")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))ia=f}catch(e){}
@@ -1229,6 +1248,36 @@ function toggleBa(k,t,ln){
  }
  saveBa();syncWS();
 }
+// Сигнал на живій свічці: 1 — long, −1 — short, 0 — немає, null — немає свіжих даних. Пороги ті самі, що в розділі «Сигнал (дзвіночок)»
+function saNow(p,t){
+ const d=calcP(p,t);if(!d||d.rsi==null)return null;
+ const L=d.R[d.R.length-1];if(!L||L.t+(IVMS[t]||864e5)<=Date.now())return null;
+ const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;
+ return{d,g:d.z<=-hz&&d.rsi<=rl?1:d.z>=hz&&d.rsi>=rh?-1:0};
+}
+function checkSa(){
+ if(!fresh())return;let ch=false,hit=false;
+ pairs.forEach(p=>{const k=p.a+"/"+p.b;(sa[k]||[]).forEach(x=>{
+  if(x.fd||!legOk(p.a,x.t)||!legOk(p.b,x.t))return;const r=saNow(p,x.t);if(!r)return;
+  const on=r.g!==0;if(x.s===undefined){x.s=on;ch=true;return}
+  if(on===x.s)return;ch=true;x.s=on;if(!on)return;
+  hit=true;x.fd=Date.now();delete x.s;const d=r.d;
+  sendOnce(`ln|${k}|S|${x.t}`,`🔔 ${k} · ${TFS[x.t]}\nСигнал ${r.g>0?"Long A / Short B":"Short A / Long B"}: Z-score ${d.z.toFixed(2)}, RSI ${d.rsi.toFixed(0)}, кореляція ${d.corr.toFixed(2)}, ціна ${fmt(d.price)}`,`${k} · сигнал ${TFS[x.t]}`);
+ })});
+ if(ch)saveSa();if(hit)hitRender();
+}
+function toggleSa(k,t){
+ const a=sa[k]||[],on=a.some(x=>x.t===t&&!x.fd);
+ sa[k]=a.filter(x=>x.t!==t);if(!sa[k].length)delete sa[k];
+ if(!on){
+  const[pa,pb]=k.split("/"),x={t},r=fresh()?saNow({a:pa,b:pb},t):null;if(r)x.s=r.g!==0;
+  sa[k]=[...(sa[k]||[]),x];ensure(pa,t);ensure(pb,t);
+  note(!tgReady()?"Щоб сповіщення дійшло в Telegram, укажіть токен і Chat ID у «Налаштування → Telegram».":x.s?`Сигнал ${k} на ${TFS[t]} уже є зараз. Сповіщення прийде, коли він зникне й з’явиться знову.`:`Сповіщення прийде один раз, коли на ${k} (${TFS[t]}) з’явиться сигнал.`);
+ }
+ saveSa();syncWS();
+}
+// Ручне сповіщення на цей самий сигнал ось-ось прийде або щойно прийшло — автоматичне не дублюємо
+const saDup=(k,t)=>(sa[k]||[]).some(x=>x.t===t&&(x.fd?Date.now()-x.fd<120000:x.s===false));
 // Дзвіночок у списку: сірий — є сповіщення, що ще не спрацювали; зелений (fired) — спрацювало, а пару ще не відкривали
 let fired={};try{const f=JSON.parse(localStorage.getItem("pd3fired")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))fired=f}catch(e){}
 const saveFired=()=>{try{lsSet("pd3fired",JSON.stringify(fired))}catch(e){}};
@@ -1236,7 +1285,7 @@ const ackFired=k=>{if(fired[k]){delete fired[k];saveFired();dirty=true}};
 // Сповіщення щойно вимкнулось: показуємо це одразу, щоб клік по старому дзвіночку не ввімкнув його знову
 const hitRender=()=>{dirty=true;syncTb();if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing())render()};
 function armedN(k){
- const q=pos[k];let n=(ba[k]||[]).filter(x=>!x.fd).length;
+ const q=pos[k];let n=(ba[k]||[]).filter(x=>!x.fd).length+(sa[k]||[]).filter(x=>!x.fd).length;
  if(q){n+=q.ins.filter(z=>z.al).length+q.outs.filter(z=>z.al).length;if(q.slAl&&q.sl!=null)n++;if(q.aiAl)n++;if(q.aoAl)n++}
  ["","#a","#b"].forEach(s=>{n+=(lines[k+s]||[]).filter(l=>l.al).length});
  return n+iaOf(k).length;
@@ -1252,6 +1301,8 @@ function bellHTML(k,ct){
  const all=[],[pa,pb]=k.split("/"),wh=s=>s==="#a"?pa+" · ":s==="#b"?pb+" · ":"";
  // fr — спрацювали (на графіку зелений дзвіночок): ✕ прибирає позначку
  const fr=[],put=(on,fd,lab,at)=>{if(on)all.push([lab,at]);else if(fd)fr.push([lab,at])};
+ (sa[k]||[]).forEach(x=>put(!x.fd,x.fd,`Сигнал · ${TFS[x.t]}`,x.fd?`data-sfd="${k}|${x.t}"`:`data-sa="${k}|${x.t}"`));
+ const sOn=(sa[k]||[]).some(x=>x.t===t&&!x.fd);
  a.forEach(x=>put(!x.fd,x.fd,`BB ${TFS[x.t]} · ${BLN[x.ln]} лінія`,x.fd?`data-bfd="${k}|${x.t}|${x.ln}"`:`data-ba="${k}|${x.t}|${x.ln}"`));
  if(q){
   q.ins.forEach((z,i)=>put(z.al,z.fd,`Вхід ${i+1} · ${fmt(z.p)}`,`data-xal="${k}|in|${z.id}"`));
@@ -1265,9 +1316,9 @@ function bellHTML(k,ct){
  const chips=(arr,pre)=>`<div class="bl">${arr.map(([lab,at])=>`<span class="chip">${pre}${lab}<button ${at} type="button" aria-label="Прибрати: ${lab}" title="Прибрати">✕</button></span>`).join("")}</div>`;
  const lst=(all.length?`<span class="bh">Увімкнені сповіщення (${all.length})</span>${chips(all,"")}`:`<span class="bh">Увімкнених сповіщень немає</span>`)+
   (fr.length?`<span class="bh">Спрацювали (${fr.length})</span>${chips(fr,'<span style="color:var(--long)">✓</span> ')}`:"");
- const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l&&!x.fd)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l&&!x.fd)}">${BLN[l]}</button>`).join("")}</div>${avBlk}<span class="hint">Сповіщення в Telegram, коли ціна чи індикатор дійде до рівня. Одноразове: після спрацювання вимикається. На RSI, Z-score, ADX і кореляцію — подвійний клік по панелі індикатора на графіку; на ціну — ⊕ біля шкали ціни; на лінію BB — подвійний клік по її ціні на шкалі.</span>${lst}</div>`:"";
+ const pop=op?`<div class="bpop"><span class="bh">Таймфрейм</span><div class="seg sm" role="group" aria-label="Таймфрейм сповіщення">${Object.keys(TFS).map(x=>`<button type="button" class="${x===t?"on":""}" data-bt="${k}|${x}">${TFS[x]}</button>`).join("")}</div><span class="bh">Лінія BB (${TFS[t]})</span><div class="bl">${["l","m","u"].map(l=>`<button type="button" class="rz${a.some(x=>x.t===t&&x.ln===l&&!x.fd)?" on":""}" data-ba="${k}|${t}|${l}" aria-pressed="${a.some(x=>x.t===t&&x.ln===l&&!x.fd)}">${BLN[l]}</button>`).join("")}</div><span class="bh">Сигнал пари (${TFS[t]})</span><div class="bl"><button type="button" class="rz${sOn?" on":""}" data-sa="${k}|${t}" aria-pressed="${sOn}" title="Сповіщення, коли на цьому таймфреймі з’явиться сигнал: Z-score і RSI разом дійдуть до порогів із «Налаштування → Сигнал (дзвіночок)». Приходить, навіть якщо сигнали 1д і 1т вимкнені в налаштуваннях">Дзвіночок</button></div>${avBlk}<span class="hint">Сповіщення в Telegram, коли ціна чи індикатор дійде до рівня або з’явиться сигнал. Одноразове: після спрацювання вимикається. На RSI, Z-score, ADX і кореляцію — подвійний клік по панелі індикатора на графіку; на ціну — ⊕ біля шкали ціни; на лінію BB — подвійний клік по її ціні на шкалі.</span>${lst}</div>`:"";
  const nOn=all.length;
- return `<span class="bwrap"><button class="rz bbtn${nOn?" on":""}" data-bell="${k}" type="button" title="Сповіщення пари: список усіх, лінії BB, середня ціна" aria-label="Сповіщення пари: ${nOn} увімкнено" aria-expanded="${!!op}">${ic}${nOn||""}</button>${pop}</span>`;
+ return `<span class="bwrap"><button class="rz bbtn${nOn?" on":""}" data-bell="${k}" type="button" title="Сповіщення пари: список усіх, лінії BB, сигнал, середня ціна" aria-label="Сповіщення пари: ${nOn} увімкнено" aria-expanded="${!!op}">${ic}${nOn||""}</button>${pop}</span>`;
 }
 // Клік поза меню закриває його без перемальовування, щоб не збити сам клік
 document.addEventListener("pointerdown",e=>{if(bellOpen&&!(e.target.closest&&e.target.closest(".bwrap"))){bellOpen=null;document.querySelectorAll(".bpop").forEach(x=>x.remove())}});
@@ -1279,7 +1330,7 @@ function streamSet(){
 }
 function ensureChart(k){const[a,b]=k.split("/"),t=ctf[k]||tf;Promise.all([ensure(a,t),ensure(b,t)]).then(()=>{dirty=true;
  // Якщо графік ще показує «Завантаження…», малюємо одразу, навіть коли мишка над кнопками графіка
- const L=document.getElementById("list"),w=L&&L.querySelector(`.item[data-k="${k}"] .det .empty`);if(w&&!rdOn&&!editing())render()})}
+ const L=document.getElementById("list"),w=L&&L.querySelector(`.item[data-k="${k}"] .det .empty`);if(w&&!rdOn&&!dragOn()&&!editing())render()})}
 function upd(sym,t,c){
  const a=K[sym+"|"+t];if(!a||!a.length)return;
  const l=a[a.length-1];c.w=Date.now();
@@ -1325,7 +1376,7 @@ function catchUp(onlyRolled){
  });
 }
 function syncWS(){if([...streamSet()].sort().join(",")!==curS)connect()}
-function syncAll(){Promise.all(used().flatMap(s=>[ensure(s,tf),ensure(s,"1d"),ensure(s,"1w")]).concat(baTfs().map(([y,t])=>ensure(y,t)))).then(()=>{dirty=true});open.forEach(ensureChart);connect()}
+function syncAll(){Promise.all(used().flatMap(s=>[ensure(s,tf),ensure(s,"1d"),ensure(s,"1w")]).concat([...baTfs(),...iaTfs()].map(([y,t])=>ensure(y,t)))).then(()=>{dirty=true});open.forEach(ensureChart);connect()}
 
 let avail=null,cg2f={};
 async function loadU(){
@@ -1790,7 +1841,7 @@ function drawOpen(){
  if(curView!=="desk")return; // графіки сховано, розмірів у них немає
  syncAf();
  if(pendingFit&&cache[pendingFit.k]&&cache[pendingFit.k].R){const h=(hist[pendingFit.k]||[]).find(x=>x.id===pendingFit.id);if(h)fitTrade(pendingFit.k,cache[pendingFit.k],h);pendingFit=null}
- document.querySelectorAll("canvas[data-k]").forEach(cv=>{const d=cache[cv.dataset.k];if(d)drawChart(cv,d,cv.dataset.k)});
+ document.querySelectorAll("canvas[data-k]").forEach(cv=>{const d=cache[cv.dataset.k];touchOwn(cv);if(d)drawChart(cv,d,cv.dataset.k)});
 }
 
 // Пошук пари: слова з поля (через пробіл, кому або /), у нижньому регістрі. Не зберігається між перезапусками
@@ -1888,6 +1939,7 @@ function flip(k){
  if(lines[k]){lines[nk]=lines[k].map(l=>({...l,p0:1/l.p0,p1:1/l.p1,alS:undefined}));delete lines[k]}
  ["1d","1w"].forEach(t=>{if(k+"|"+t in sigSt){sigSt[nk+"|"+t]=sigSt[k+"|"+t];delete sigSt[k+"|"+t]}});saveSig();
  if(ba[k]){ba[nk]=ba[k].map(x=>({t:x.t,ln:x.ln==="u"?"l":x.ln==="l"?"u":"m",...(x.fd?{fd:x.fd}:{})}));delete ba[k];saveBa()}
+ if(sa[k]){sa[nk]=sa[k].map(x=>({t:x.t,...(x.fd?{fd:x.fd}:{})}));delete sa[k];saveSa()}
  // Індикатори оберненої пари: RSI ≈ 100−RSI, Z ≈ −Z, ADX і кореляція ті самі; бік значення визначиться заново
  if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){const cv=a=>({id:a.id,t:a.t,ind:a.ind,lvl:a.ind==="rsi"?iaR("rsi",100-a.lvl):a.ind==="z"?-a.lvl:a.lvl,...(a.fd?{fd:a.fd}:{})});
   if(ia[k]){ia[nk]=ia[k].map(cv);delete ia[k]}
@@ -1957,6 +2009,8 @@ $("list").onclick=e=>{
  else if(Q("[data-bt]")){const[k,t]=Q("[data-bt]").dataset.bt.split("|");bellOpen={k,t}}
  else if(Q("[data-ba]")){const[k,t,l]=Q("[data-ba]").dataset.ba.split("|");toggleBa(k,t,l)}
  else if(Q("[data-avg]")){const[k,w]=Q("[data-avg]").dataset.avg.split("|");togAvg(k,w)}
+ else if(Q("[data-sa]")){const[k,t]=Q("[data-sa]").dataset.sa.split("|");toggleSa(k,t)}
+ else if(Q("[data-sfd]")){const[k,t]=Q("[data-sfd]").dataset.sfd.split("|");sa[k]=(sa[k]||[]).filter(x=>!(x.t===t&&x.fd));if(!sa[k].length)delete sa[k];saveSa()}
  else if(Q("[data-bfd]")){const[k,t,l]=Q("[data-bfd]").dataset.bfd.split("|");ba[k]=(ba[k]||[]).filter(x=>!(x.t===t&&x.ln===l&&x.fd));if(!ba[k].length)delete ba[k];saveBa()}
  else if(Q("[data-xal]")){const ar=Q("[data-xal]").dataset.xal.split("|");togAl(ar[0],ar[1],ar[2])}
  else if(Q("[data-lal]")){const[ck,id]=Q("[data-lal]").dataset.lal.split("|"),l=getLine(ck,id);if(l){if(l.pa){lines[ck]=lines[ck].filter(q=>q!==l);if(selLine&&selLine.id===id)selLine=null}else{l.al=false;delete l.alS;delete l.fd}saveL();syncTb()}}
@@ -1983,8 +2037,8 @@ $("list").onclick=e=>{
  else if(cl){const k=cl.dataset.close;closeTrade(k,curPrice(k))}
  else if(st){const k=st.dataset.star;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];saveF()}
  else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);
-  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}${iaOf(k).length?`\n\nБуде вимкнено сповіщень на індикатори: ${iaOf(k).length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
-  ackFired(k);if(ba[k]){delete ba[k];saveBa()}if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){["","#a","#b"].forEach(sf=>{delete ia[k+sf]});saveIa()}
+  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}${sa[k]&&sa[k].some(x=>!x.fd)?`\n\nБуде вимкнено сповіщень на сигнал: ${sa[k].filter(x=>!x.fd).length}.`:""}${iaOf(k).length?`\n\nБуде вимкнено сповіщень на індикатори: ${iaOf(k).length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
+  ackFired(k);if(ba[k]){delete ba[k];saveBa()}if(sa[k]){delete sa[k];saveSa()}if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){["","#a","#b"].forEach(sf=>{delete ia[k+sf]});saveIa()}
   pairs=pairs.filter(p=>!(p.a===a&&p.b===b));favs=favs.filter(x=>x!==k);newKeys=newKeys.filter(x=>x!==k);delete pos[k];histOpen.delete(k);open.delete(k);delete ctf[k];delete vmode[k];["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});if(selLine&&selLine.k.split("#")[0]===k)selLine=null;save();saveF();saveN();saveL();saveP();syncWS()}
  else if(c){const k=c.dataset.k;ctf[k]=c.dataset.ct;["","#a","#b"].forEach(sf=>{delete view[k+sf]});ensureChart(k);syncWS()}
  else if(r){if(r.dataset.ld)return;toggleRow(r.dataset.k);return}
@@ -1993,19 +2047,54 @@ $("list").onclick=e=>{
 };
 const has=(a,b)=>pairs.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
 $("addb").onclick=()=>{const a=cA.get(),b=cB.get();if(!a||!b||a===b)return;if(has(a,b)){note(`Пара ${a}/${b} (або ${b}/${a}) уже є у списку.`);return}pairs.push({a,b,m:1});const nk=a+"/"+b;newKeys=[nk,...newKeys.filter(x=>x!==nk)];seen.delete(nk);saveN();saveS();save();syncAll();dirty=true};
+// Автопідбір: пара стає тим боком, де Z-score відʼємний (AVAX/POL −2, а не POL/AVAX +2). null — немає даних або кореляція нижча за поріг
+function pickP(a,b,cm){
+ const p={a,b},d=calcP(p);if(!d||!(d.corr>=cm))return null;
+ if(d.z>0){const q={a:b,b:a},e=calcP(q);if(e&&e.z<d.z)return{p:q,d:e}}
+ return{p,d};
+}
+const byNegZ=(x,y)=>x.d.z-y.d.z; // найбільше відхилення вниз — першим
 let scanBusy=false;
+// Автопідбір по одному токену (шестерня в кнопці). Зберігається лише в цьому браузері (pdone)
+let one={on:false,t:""};try{const f=JSON.parse(localStorage.getItem("pdone")||"null");if(f&&typeof f==="object")one={on:!!f.on,t:String(f.t||"").slice(0,30)}}catch(e){}
+function oneUI(){$("oon").checked=one.on;if($("otok").value!==one.t)$("otok").value=one.t;const a=one.on&&one.t.trim();$("scan").textContent=a?"Автопідбір: "+a.toUpperCase():"Автопідбір пар";$("ogear").classList.toggle("on",one.on)}
+const saveOne=()=>{try{lsSet("pdone",JSON.stringify(one))}catch(e){}oneUI()};
+// Введене → тікер ф'ючерса Binance: AVAX, avaxusdt, Avalanche, PEPE → 1000PEPE; null — такого немає
+function oneRes(v){
+ const r=String(v||"").trim().toUpperCase(),s=r.replace(/[\/\-\s]*USDT(\.P)?$/,"").replace(/[^A-Z0-9]/g,"");if(!s)return null;
+ if(ALLS.includes(s))return s;if(cg2f[s])return cg2f[s];
+ const u=U.find(u=>(u.name||"").toUpperCase()===r);return u?u.sym:ALLS.length?null:s;
+}
+async function oneScan(NT,NP,cm){
+ const s=oneRes(one.t);
+ if(!s){note(one.t.trim()?`Токена «${one.t.trim()}» немає на ф'ючерсах Binance.`:"Впишіть токен: шестерня в кнопці «Автопідбір пар».");return}
+ const top=U.filter(u=>u.sym!==s&&pass(u.sym)&&!excl.has(u.sym)).slice(0,NT).map(u=>u.sym);
+ if(!top.length){note("Список токенів ще завантажується. Спробуйте за кілька секунд.");return}
+ note(`Шукаю пари для ${s} серед ${top.length} токенів…`);await scanEnsure([s,...top]);
+ if(!(K[s+"|"+tf]||[]).length){note(`Немає даних ${s} з Binance. Спробуйте ще раз.`);return}
+ const out=[];let was=0;
+ top.forEach(x=>{if(has(s,x)){was++;return}const o=pickP(s,x,cm);if(o)out.push(o)});
+ out.sort(byNegZ);
+ const added=out.slice(0,NP).map(o=>{pairs.push({...o.p,m:1});return o.p.a+"/"+o.p.b});
+ if(added.length){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
+ save();syncAll();dirty=true;
+ note(added.length?`${s}: додано ${added.length} пар (кореляція ≥ ${cm}, найбільше відхилення)${out.length>added.length?`, ще підходить ${out.length-added.length}`:""}.`:`${s}: нових пар із кореляцією ≥ ${cm} не знайдено${was?` (уже у списку: ${was})`:""}. Можна зменшити «Мін. кореляція» в налаштуваннях.`);
+}
 $("scan").onclick=async()=>{
+ closeDD();
  // Налаштування «Підбір пар»: скільки токенів (топ за капіталізацією) і скільки пар додати
  const nInt=(id,def,lo,hi)=>{const v=parseInt($(id).value,10);return Math.min(hi,Math.max(lo,isNaN(v)?def:v))};
  const NT=nInt("ptop",50,5,250),NP=nInt("pmax",8,1,50);
+ if(one.on){if(scanBusy){note("Підбір уже йде…");return}scanBusy=true;const b=$("scan");b.disabled=true;
+  try{const v=parseFloat($("cmin").value);await oneScan(NT,NP,isNaN(v)?0.8:v)}catch(e){note("Автопідбір: "+e.message)}finally{scanBusy=false;b.disabled=false}return}
  if(sect.on){if(scanBusy){note("Розумний підбір уже йде…");return}scanBusy=true;const b=$("scan");b.disabled=true;
   try{const v=parseFloat($("cmin").value);await smartScan(NT,NP,isNaN(v)?0.8:v)}catch(e){note("Розумний підбір: "+e.message)}finally{scanBusy=false;b.disabled=false}return}
  const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,NT).map(u=>u.sym);
  note("Сканування "+top.length+" токенів…");await Promise.all(top.map(s=>ensure(s,tf)));
   const cmv=parseFloat($("cmin").value),cm=isNaN(cmv)?0.8:cmv,out=[];
  // Пари, що вже є у списку (у будь-якому порядку), пропускаємо одразу — вони не займають місце в ліміті
- for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){if(has(top[i],top[j]))continue;const p={a:top[i],b:top[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
- out.sort((x,y)=>Math.abs(y.d.z)-Math.abs(x.d.z));
+ for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){if(has(top[i],top[j]))continue;const o=pickP(top[i],top[j],cm);if(o)out.push(o)}
+ out.sort(byNegZ);
  const added=[];out.slice(0,NP).forEach(o=>{pairs.push(o.p);added.push(o.p.a+"/"+o.p.b)});const n=added.length;if(n){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
  save();syncAll();dirty=true;note(n?`Додано ${n} пар (з ${top.length} токенів) з кореляцією ≥ ${cm} та найбільшим відхиленням.`:`Нових пар із кореляцією ≥ ${cm} серед ${top.length} токенів не знайдено.`);
 };
@@ -2014,6 +2103,20 @@ const LST=$("list"),ptrs=new Map(),TB=$("tb");
 const editing=()=>{const a=document.activeElement;return !!(a&&(a.tagName==="INPUT"||a.tagName==="SELECT")&&a.closest&&a.closest("#list"))};let drag=null,rd=null,rdOn=false,supp=false,sc=false,tbDrag=null;
 const sched=()=>{if(sc)return;sc=true;raf(()=>{sc=false;drawOpen()})};
 const chartOf=t=>t&&t.closest?t.closest("canvas.cv"):null;
+// ---- Палець на графіку (телефон) ----
+// ptT — чим керують зараз (mouse/touch/pen), ptAtT — час останнього руху, ptY — висота кожного пальця (горизонталь — у ptrs)
+let ptT="mouse",ptAtT=0;const ptY=new Map();
+["pointerdown","pointermove"].forEach(n=>addEventListener(n,e=>{ptT=e.pointerType||"mouse";ptAtT=Date.now();if(n==="pointerdown"||ptrs.has(e.pointerId))ptY.set(e.pointerId,e.clientY)},true));
+// Поки графік тягнуть, список не перебудовуємо: інакше полотно зникає з-під пальця. 10 с без руху — вважаємо, що відпустили
+const dragOn=()=>!!drag&&ptrs.size>0&&Date.now()-ptAtT<10000;
+// Відстань між двома пальцями в будь-якому напрямку
+const pinD=()=>{const[a,b]=[...ptrs.keys()];return Math.max(24,Math.hypot(ptrs.get(a)-ptrs.get(b),(ptY.get(a)||0)-(ptY.get(b)||0)))};
+// На ціні, шкалах і двома пальцями рухається графік, а не сторінка. По панелях індикаторів угору-вниз гортається сторінка
+function touchOwn(cv){
+ if(cv._to)return;cv._to=1;let own=false;
+ cv.addEventListener("touchstart",e=>{const g=geo[cv.dataset.k],y=e.touches[0].clientY-cv.getBoundingClientRect().top;own=e.touches.length>1||!g||y<g.ph+AH},{passive:true});
+ cv.addEventListener("touchmove",e=>{if(own&&e.cancelable)e.preventDefault()},{passive:false});
+}
 const chartRect=k=>{const c=LST.querySelector(`canvas.cv[data-k="${k}"]`);return c?c.getBoundingClientRect():null};
 function ptAt(k,x,y,ctrl){
  const g=geo[k];let f=x/g.bw+g.s-.5,p=g.pv(y);
@@ -2086,6 +2189,7 @@ LST.addEventListener("pointerdown",e=>{
   const it=row.closest(".item");if(it&&it.dataset.blk!=="s")rd={it,k:it.dataset.k,blk:it.dataset.blk,y0:e.clientY,on:false};
   return;
  }
+ if(e.isPrimary)ptrs.clear(); // перший палець: забутих дотиків бути не може (інакше один палець рахувався б за два)
  const k=cv.dataset.k,d=cache[k],g=geo[k];if(!d||!g)return;
  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,len=d.R.length,pw=g.pw,{n,e:e0}=vw(k,len,pw),inP=y<g.ph&&x<pw;
  const mh=meas&&meas.k===k&&meas.hit,ps=ptAt(k,x,y,e.ctrlKey),yc=Math.max(0,Math.min(g.ph,y));
@@ -2134,7 +2238,7 @@ LST.addEventListener("pointerdown",e=>{
  ptrs.set(e.pointerId,e.clientX);
  if(ptrs.size===1)drag={k,x0:e.clientX,e0,n0:n,pw,len,y0:e.clientY,lo0:g.lo,hi0:g.hi,ph:g.ph,vman:!!(view[k]&&view[k].auto===false)};
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];
-  drag={k,pinch:1,d0:Math.abs(a-b)||1,e0,n0:n,pw,len,f:Math.max(0,Math.min(1,((a+b)/2-r.left)/pw))}}
+  drag={k,pinch:1,d0:pinD(),e0,n0:n,pw,len,f:Math.max(0,Math.min(1,((a+b)/2-r.left)/pw))}}
 });
 function startRd(){
  rd.on=rdOn=true;
@@ -2146,9 +2250,9 @@ function startRd(){
 }
 function moveRd(cy){
  const{items,di,tops,hs}=rd,last=items.length-1;
- const dy=Math.max(tops[0]-tops[di],Math.min(cy-rd.y0,tops[last]+hs[last]-tops[di]-hs[di])),c=tops[di]+dy+hs[di]/2;
+ const dy=Math.max(tops[0]-tops[di],Math.min(cy-rd.y0,tops[last]+hs[last]-tops[di]-hs[di])),a=tops[di]+dy,z=a+hs[di];
  let ti=di;
- items.forEach((_,j)=>{const cj=tops[j]+hs[j]/2;if(j<di&&c<cj)ti=Math.min(ti,j);if(j>di&&c>cj)ti=Math.max(ti,j)});
+ items.forEach((_,j)=>{const cj=tops[j]+hs[j]/2;if(j<di&&a<cj)ti=Math.min(ti,j);if(j>di&&z>cj)ti=Math.max(ti,j)});
  rd.ti=ti;
  items.forEach((it,j)=>{
   if(j===di){it.style.transform=`translateY(${dy}px)`;return}
@@ -2202,7 +2306,7 @@ addEventListener("pointermove",e=>{
     const l=getLine(drag.k,drag.id);
     if(l&&r){const dt=g.i2t(x/g.bw+g.s-.5)-drag.t,dp=g.pv(y)-drag.p;l.t0=drag.o.t0+dt;l.t1=drag.o.t1+dt;l.p0=drag.o.p0+dp;l.p1=drag.o.p1+dp}
    }
-   else if(drag.pinch){if(ptrs.size>=2){const[a,b]=[...ptrs.values()],n2=Math.round(drag.n0*drag.d0/(Math.abs(a-b)||1));
+   else if(drag.pinch){if(ptrs.size>=2){const n2=Math.round(drag.n0*drag.d0/pinD());
     setView(drag.k,drag.len,drag.e0-drag.f*drag.n0+drag.f*n2,n2)}}
    else if(drag.pax){const f=Math.exp((y-drag.y0)/(drag.ph*.5)),mid=(drag.lo0+drag.hi0)/2,half=(drag.hi0-drag.lo0)/2*f,v=view[drag.k]||(view[drag.k]={});v.auto=false;v.lo=mid-half;v.hi=mid+half}
    else if(drag.tax)setView(drag.k,drag.len,drag.e0,drag.n0*Math.exp(-(e.clientX-drag.x0)/(drag.pw*.6)));
@@ -2231,7 +2335,7 @@ const endp=e=>{
 addEventListener("pointerup",endp);addEventListener("pointercancel",endp);
 LST.addEventListener("pointerleave",()=>{hov=null;sched()});
 LST.addEventListener("mouseover",e=>{
- ctlHover=!!(e.target.closest&&e.target.closest(".tabs,.chips,.hist,.ctb,.afb"));
+ ctlHover=ptT!=="touch"&&!!(e.target.closest&&e.target.closest(".tabs,.chips,.hist,.ctb,.afb"));
  const it=e.target.closest&&e.target.closest(".item");if(!it)return;const k=it.dataset.k;hoverKey=k;
  if(newKeys.includes(k)&&!seen.has(k)){seen.add(k);saveS();const b=it.querySelector(".nw");if(b)b.remove()}
 });
@@ -2292,7 +2396,7 @@ LST.addEventListener("change",e=>{
 addEventListener("keyup",e=>{if(e.key==="Control"&&hov){hov.ctrl=false;sched()}});
 const pop=$("pop"),ddb=$("ddb");
 // ---------- Telegram alerts ----------
-let tg={token:"",chat:"",sig:true,api:"",s1d:true,s1w:true},sigSt={},tgWait=1500;
+let tg={token:"",chat:"",sig:true,api:"",s1d:true,s1w:true,sfav:false},sigSt={},tgWait=1500;
 try{const f=JSON.parse(localStorage.getItem("pd3tg")||"null");if(f&&typeof f==="object"){tg={...tg,...f};if(f.s1d===undefined&&f.sig===false){tg.s1d=false;tg.s1w=false}}}catch(e){}
 try{const f=JSON.parse(localStorage.getItem("pd3sig")||"{}");if(f&&typeof f==="object")sigSt=f}catch(e){}
 const saveTg=()=>{try{lsSet("pd3tg",JSON.stringify(tg))}catch(e){}};
@@ -2415,7 +2519,7 @@ function checkSignals(){
    if(sigSt[key]===undefined){sigSt[key]=on;ch=true;return}
    if(on&&!sigSt[key]){
     sigSt[key]=true;ch=true;
-    if(t==="1d"?tg.s1d!==false:tg.s1w!==false){
+    if((t==="1d"?tg.s1d!==false:tg.s1w!==false)&&(!tg.sfav||favs.includes(k))&&!saDup(k,t)){
      const lab=t==="1d"?"1д":"1т";
      sendOnce("sig|"+k+"|"+t,`🔔 ${k} · ${lab}\nСигнал ${lg?"Long A / Short B":"Short A / Long B"}: Z-score ${d.z.toFixed(2)}, RSI ${d.rsi.toFixed(0)}, кореляція ${d.corr.toFixed(2)}, ціна ${fmt(d.price)}`,k+" · дзвіночок "+lab);
     }
@@ -2424,10 +2528,11 @@ function checkSignals(){
  });
  if(ch)saveSig();
 }
-function loadTgUI(){$("tgt").value=tg.token;$("tgc").value=tg.chat;$("tga").value=tg.api||"";$("tgs1d").checked=tg.s1d!==false;$("tgs1w").checked=tg.s1w!==false;tgStatus(tgReady()?"Telegram налаштовано":"Telegram не налаштовано")}
+function loadTgUI(){$("tgt").value=tg.token;$("tgc").value=tg.chat;$("tga").value=tg.api||"";$("tgs1d").checked=tg.s1d!==false;$("tgs1w").checked=tg.s1w!==false;$("tgsf").checked=!!tg.sfav;tgStatus(tgReady()?"Telegram налаштовано":"Telegram не налаштовано")}
 ["tgt","tgc","tga"].forEach(id=>$(id).addEventListener("input",()=>{tg.token=$("tgt").value.trim();tg.chat=$("tgc").value.trim();tg.api=$("tga").value.trim();saveTg()}));
 $("tgs1d").addEventListener("change",()=>{tg.s1d=$("tgs1d").checked;saveTg()});
 $("tgs1w").addEventListener("change",()=>{tg.s1w=$("tgs1w").checked;saveTg()});
+$("tgsf").addEventListener("change",()=>{tg.sfav=$("tgsf").checked;saveTg()});
 $("tgtest").onclick=async()=>{
  if(!tgReady()){tgStatus("Спочатку введіть токен бота й Chat ID",true);return}
  tgStatus("Перевіряю токен…");
@@ -2521,9 +2626,9 @@ async function smartScan(NT,NP,cm){
   if(toks.length<2){rep.push(`${c.n}: на ф'ючерсах Binance замало токенів (${toks.length})`);continue}
   await scanEnsure(toks);
   const out=[];
-  for(let i=0;i<toks.length;i++){for(let j=i+1;j<toks.length;j++){if(has(toks[i],toks[j]))continue;const p={a:toks[i],b:toks[j]},d=calcP(p);if(d&&d.corr>=cm)out.push({p,d})}
+  for(let i=0;i<toks.length;i++){for(let j=i+1;j<toks.length;j++){if(has(toks[i],toks[j]))continue;const o=pickP(toks[i],toks[j],cm);if(o)out.push(o)}
    if(i%10===9)await new Promise(r=>setTimeout(r,0))}
-  out.sort((x,y)=>Math.abs(y.d.z)-Math.abs(x.d.z));
+  out.sort(byNegZ);
   const got=out.slice(0,NP);got.forEach(o=>{pairs.push({...o.p,m:1,cat:c.id,cn:c.n});added.push(o.p.a+"/"+o.p.b)});
   rep.push(`${c.n}: +${got.length} (з ${toks.length} токенів)`);
   save();dirty=true;
@@ -2549,26 +2654,31 @@ $("clr").onclick=()=>{
  });
  const reset=()=>{clearTimeout(clrT);clrArmed=false;b.classList.toggle("arm",false);b.textContent="Очистити пари"};
  if(!drop.length){reset();note("Нічого очищати: залишились лише відкриті позиції та обрані.");return}
- if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;{const na=drop.filter(p=>{const k=p.a+"/"+p.b;return ba[k]||iaOf(k).length||["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al))}).length;note(`Буде видалено ${drop.length} пар (усі, крім відкритих позицій і обраних ★)${na?`, з них ${na} зі сповіщеннями — вони теж зникнуть`:""}. Натисніть ще раз, щоб підтвердити.`)}clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
+ if(!clrArmed){clrArmed=true;clrSet=new Set(drop.map(p=>p.a+"/"+p.b));b.classList.toggle("arm",true);b.textContent="Підтвердити: видалити "+drop.length;{const na=drop.filter(p=>{const k=p.a+"/"+p.b;return ba[k]||sa[k]||iaOf(k).length||["","#a","#b"].some(x=>(lines[k+x]||[]).some(l=>l.al))}).length;note(`Буде видалено ${drop.length} пар (усі, крім відкритих позицій і обраних ★)${na?`, з них ${na} зі сповіщеннями — вони теж зникнуть`:""}. Натисніть ще раз, щоб підтвердити.`)}clearTimeout(clrT);clrT=setTimeout(reset,4000);return}
  reset();
  drop.forEach(p=>{
   const k=p.a+"/"+p.b;ackFired(k);delete pos[k];open.delete(k);delete ctf[k];delete vmode[k];histOpen.delete(k);forceShow.delete(k);
-  delete ba[k];["","#a","#b"].forEach(sf=>{delete ia[k+sf]}); // сповіщення видаленої пари більше не спрацьовують
+  delete ba[k];delete sa[k];["","#a","#b"].forEach(sf=>{delete ia[k+sf]}); // сповіщення видаленої пари більше не спрацьовують
   ["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});
   if(selLine&&selLine.k.split("#")[0]===k)selLine=null;if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
  });
  const gone=new Set(drop.map(p=>p.a+"/"+p.b));
  pairs=keep;newKeys=newKeys.filter(x=>!gone.has(x));frozen=lastSnap=null;
- save();saveN();saveL();saveP();saveBa();saveIa();syncWS();dirty=true;
+ save();saveN();saveL();saveP();saveBa();saveSa();saveIa();syncWS();dirty=true;
  const pw2=n=>n%10===1&&n%100!==11?"пару":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"пари":"пар";
  note(`Видалено ${drop.length} ${pw2(drop.length)}. Залишено ${keep.length}: відкриті позиції та обрані.`);
 };
 const hpop=$("hpop"),hbtn=$("hbtn");
-const apop=$("apop"),abtn=$("abtn");
-const closeDD=()=>{pop.hidden=true;hpop.hidden=true;apop.hidden=true;[ddb,hbtn,abtn].forEach(b=>b.setAttribute("aria-expanded","false"))};
+const apop=$("apop"),abtn=$("abtn"),opop=$("opop"),ogear=$("ogear");
+const closeDD=()=>{pop.hidden=true;hpop.hidden=true;apop.hidden=true;opop.hidden=true;[ddb,hbtn,abtn,ogear].forEach(b=>b.setAttribute("aria-expanded","false"))};
 const toggleDD=(pp,b,cb)=>{const opening=pp.hidden;closeDD();pp.hidden=!opening;b.setAttribute("aria-expanded",String(opening));if(opening&&cb)cb()};
 function placeHist(){if(innerWidth<=820){hpop.style.left="";return}const r=hbtn.getBoundingClientRect(),w=Math.min(700,innerWidth-40);hpop.style.left=Math.max(-r.left+20,Math.min(0,innerWidth-20-w-r.left))+"px"}
 ddb.onclick=()=>toggleDD(pop,ddb,loadTgUI);
+ogear.onclick=()=>toggleDD(opop,ogear,()=>{oneUI();$("odl").innerHTML=U.map(u=>`<option value="${u.sym}">${secEsc(u.name||"")}</option>`).concat(ALLS.filter(s=>!UM[s]).map(s=>`<option value="${s}">`)).join("")});
+$("oon").addEventListener("change",()=>{one.on=$("oon").checked;saveOne();if(one.on)$("otok").focus()});
+$("otok").addEventListener("input",()=>{one.t=$("otok").value;saveOne()});
+$("otok").addEventListener("keydown",e=>{if(e.key==="Enter"&&one.on){e.preventDefault();$("scan").click()}});
+oneUI();
 hbtn.onclick=()=>toggleDD(hpop,hbtn,()=>{renderHist();placeHist()});
 document.addEventListener("click",e=>{if(!e.target.closest(".dd"))closeDD()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
@@ -2576,7 +2686,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
 {const ps=$("psq");if(ps){const go=()=>{ps.classList.toggle("on",!!ps.value.trim());render()};ps.addEventListener("input",go);ps.addEventListener("keydown",e=>{if(e.key==="Escape"&&ps.value){ps.value="";go();e.stopPropagation()}})}}
 $("hlist").onclick=e=>{const r=e.target.closest&&e.target.closest("[data-ho]");if(!r)return;const[k,id]=r.dataset.ho.split("|");openTrade(k,id)};
 $("hlist").addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.dataset&&t.dataset.ho){e.preventDefault();const[k,id]=t.dataset.ho.split("|");openTrade(k,id)}});
-["bb","k","cw","hz","rl","rh"].forEach(id=>$(id).addEventListener("input",()=>{dirty=true;if(id==="bb"||id==="k"){Object.values(ba).forEach(a=>a.forEach(x=>{delete x.s}));saveBa()}}));
+["bb","k","cw","hz","rl","rh"].forEach(id=>$(id).addEventListener("input",()=>{dirty=true;if(id==="bb"||id==="k"){Object.values(ba).forEach(a=>a.forEach(x=>{delete x.s}));saveBa()}if(id!=="k"&&id!=="cw"){Object.values(sa).forEach(a=>a.forEach(x=>{delete x.s}));saveSa()}}));
 ["fdv","mc"].forEach(id=>$(id).addEventListener("input",()=>{cA.fix();cB.fix();dirty=true}));
 addEventListener("resize",()=>{dirty=true});
 // Числові налаштування: зберігаються в браузері, щоб потрапляти в експорт
@@ -2645,7 +2755,7 @@ function checkAll(j){
  Object.keys(j.data).filter(isAll).forEach(k=>{const v=j.data[k];if(typeof v!=="string")bad(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){bad(k)}}});
  if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних вкладки «Пари»");
  ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))bad(k)});
- ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3ia","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
+ ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3sa","pd3ia","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
  (V.pd3||[]).forEach(p=>{if(!obj(p)||typeof p.a!=="string"||typeof p.b!=="string")bad("pd3")});
  Object.values(V.pd3pos||{}).forEach(q=>{if(!obj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))bad("pd3pos")});
  Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))bad("pd3lines")});
@@ -2685,11 +2795,11 @@ let tgMuted=false;try{tgMuted=localStorage.getItem("pdmute")==="1"}catch(e){}
 function runAlerts(){
  if(passive||frozenStore||tgMuted)return;
  const n=Date.now();flushQ();
- try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}try{checkIa()}catch(e){}checkLineAlerts()}}catch(e){}
+ try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}try{checkSa()}catch(e){}try{checkIa()}catch(e){}checkLineAlerts()}}catch(e){}
  try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
 }
 setInterval(()=>{
- if(dirty&&curView==="desk"&&!rdOn&&!ctlHover&&!editing()){dirty=false;render()}
+ if(dirty&&curView==="desk"&&!rdOn&&!dragOn()&&!ctlHover&&!editing()){dirty=false;render()}
  if(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS)$("stt").textContent="Live · "+new Date(lastMsg).toLocaleTimeString("uk-UA");
  runAlerts();watchdog();beat();flushJ();jRes();
 },1000);
@@ -3361,7 +3471,7 @@ function tmPdRead(src){
 function tmPdClose(ok){
  const l=tmPdL,fa=document.activeElement;if(fa&&$("tmpd").contains(fa))fa.blur(); // фокус не лишається в схованому полі (інакше не працює пошук з клавіатури)
  $("tmpd").hidden=true;tmPdL=null;if(!l)return;
- if(ok)tmSaveL();else{Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,tmPdO)}
+ if(ok)tmSaveL();else{const pl=l.pal||{};Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,tmPdO);Object.keys(pl).forEach(k=>{if(pl[k]&&pl[k].fired)(l.pal=l.pal||{})[k]=pl[k]})}
  if(!tmVis(l)&&tmSel===l.id)tmSel=null;
  tmSyncLt();tmSched();
 }
@@ -4403,8 +4513,8 @@ const saveBs=()=>lsS("pdsyncbase",JSON.stringify(bs));
 if(st.uid){Object.keys(st.h).forEach(k=>{if(!(k in bs)&&!st.d[k]){const v=lsG(k);if(h53(v)===st.h[k])bs[k]=v}});saveBs()}
 const pj=s=>{if(s==null)return{ok:true,v:undefined};try{return{ok:true,v:JSON.parse(s)}}catch(e){return{ok:false}}};
 const isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x),jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-// «Ім'я» елемента списку: id; пара a/b; сповіщення BB (t+лінія); список термінала (назва); рядок чи число — саме значення
-const idOf=x=>typeof x==="string"||typeof x==="number"?"v:"+x:isO(x)?(x.id!=null?"i:"+x.id:typeof x.a==="string"&&typeof x.b==="string"?"p:"+x.a+"/"+x.b:x.t!=null&&typeof x.ln==="string"?"b:"+x.t+"|"+x.ln:typeof x.n==="string"&&Array.isArray(x.s)?"g:"+x.n:null):null;
+// «Ім'я» елемента списку: id; пара a/b; сповіщення BB (t+лінія); сповіщення на сигнал (t); список термінала (назва); рядок чи число — саме значення
+const idOf=x=>typeof x==="string"||typeof x==="number"?"v:"+x:isO(x)?(x.id!=null?"i:"+x.id:typeof x.a==="string"&&typeof x.b==="string"?"p:"+x.a+"/"+x.b:x.t!=null&&typeof x.ln==="string"?"b:"+x.t+"|"+x.ln:typeof x.t==="string"?"s:"+x.t:typeof x.n==="string"&&Array.isArray(x.s)?"g:"+x.n:null):null;
 const idsOk=a=>{const s=a.map(idOf);return s.every(x=>x!=null)&&new Set(s).size===s.length};
 function m3(b,l,r){
  if(jeq(l,r))return l;if(jeq(l,b))return r;if(jeq(r,b))return l;
@@ -4508,7 +4618,7 @@ function onKV(snap){
 const jf=$c("jframe");if(jf)jf.addEventListener("load",()=>{try{["pointerdown","keydown","wheel","touchstart"].forEach(e=>jf.contentWindow.addEventListener(e,()=>{lastInput=Date.now()},true))}catch(e){}});
 function applyIn(){
  Object.keys(inbox).forEach(k=>{if(!(k in bs)&&(st.t[k]||0)>=inbox[k].t)delete inbox[k]}); // тут уже збережено новіше (ключі без бази)
- const ks=Object.keys(inbox);if(!ks.length||frozenStore||passive)return;
+ const ks=Object.keys(inbox);if(!ks.length||frozenStore||passive||bxBusy)return;
  if(!(document.hidden||Date.now()-lastInput>20000))return; // користувач працює — чекаємо 20 с тиші
  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
  const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
