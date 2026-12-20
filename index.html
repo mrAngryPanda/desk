@@ -4680,7 +4680,8 @@ async function startUser(u){
 function stopUser(){if(unsubKV)unsubKV();if(unsubG)unsubG();unsubKV=unsubG=null;user=null;guard=null;ready=false;inbox={};show()}
 // --- «я живий»: пристрій, що надсилає сповіщення (є токен, не вимкнено), щохвилини пише час у хмару і раз на добу пише в Telegram ---
 const dayS=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-let aliveTry=0,tgLast="";
+let aliveTry=0,tgLast="",gChk=false;
+const guardLate=()=>tgMuted&&tgReady()&&!!guard&&guard.dev!==dev&&Date.now()-guard.t>15*60000&&lsG("pdgwarn")!==String(guard.t);
 setInterval(async()=>{
  if(!user||!DB||passive)return;
  const px=lastMsg?Math.round((Date.now()-lastMsg)/1000):9999;
@@ -4691,8 +4692,13 @@ setInterval(async()=>{
    tgLast=r.ok?"ok":String(r.err||"помилка");if(r.ok)lsS("pdalive2",dayS());
   }
   try{await F.setDoc(F.doc(DB,"users",user.uid,"meta","guard"),{t:Date.now(),dev,name:devName,px,tg:tgLast})}catch(e){}
- }else if(tgMuted&&tgReady()&&guard&&guard.dev!==dev&&Date.now()-guard.t>15*60000&&lsG("pdgwarn")!==String(guard.t)){
-  lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")
+ }else if(guardLate()&&!gChk){
+  // Після сну комп'ютера guard ще старий: перед тривогою питаємо свіжу позначку в хмари. Немає зв'язку — мовчимо й перевіримо за хвилину
+  gChk=true;const u=user.uid;
+  try{
+   const d=await Promise.race([F.getDocFromServer(F.doc(DB,"users",u,"meta","guard")),new Promise((_,no)=>setTimeout(no,20000))]);
+   if(user&&user.uid===u&&d.exists()){guard=d.data();showGuard();if(guardLate()){lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")}}
+  }catch(e){}finally{gChk=false}
  }
 },60000);
 // --- кнопки ---
