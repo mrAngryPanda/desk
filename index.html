@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trading tools</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2261%22%20height%3D%2261%22%20rx%3D%2213%22%20fill%3D%22%230c0f17%22%20stroke%3D%22%23575e72%22%20stroke-width%3D%223%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2014v36h38%22%20stroke%3D%22%23888ba1%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M22%2042l10-13%208%208%2012-19%22%20stroke%3D%22%230cdd67%22%20stroke-width%3D%225%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -214,12 +215,16 @@ h1::before{
   display:inline-flex;background:var(--card);border:1px solid var(--line);
   border-radius:7px;padding:2px;gap:2px;
 }
-.seg button{
+.seg button,.seg a{
   font:600 12.5px var(--sans);border:0;background:none;color:var(--muted);
   padding:5px 12px;border-radius:5px;cursor:pointer;transition:all .15s ease;
 }
-.seg button:hover{color:var(--text);background:rgba(255,255,255,.03)}
-.seg button.on{background:var(--surf);color:#fff;box-shadow:inset 0 0 0 1px var(--line-hi)}
+.seg a{text-decoration:none;line-height:normal}
+.seg button:hover,.seg a:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.seg button.on,.seg a.on{background:var(--surf);color:#fff;box-shadow:inset 0 0 0 1px var(--line-hi)}
+.xtab{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-hi);border-radius:6px;padding:2px 3px 2px 10px;font:600 12px var(--sans);color:var(--muted);white-space:nowrap}
+.xtab[hidden]{display:none}
+.xtab button{font:600 11.5px var(--sans);border:1px solid var(--line-hi);background:var(--surf);color:var(--text);border-radius:5px;padding:3px 8px;cursor:pointer}
 .seg.sm{background:var(--bg)}.seg.sm button{padding:4px 9px;font-size:12px}
 
 .dd{position:relative}
@@ -448,6 +453,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px soli
   border-radius:5px;padding:4px 6px;cursor:pointer;display:inline-flex;align-items:center;
 }
 .ctb .rfb:hover{color:var(--text);border-color:var(--line-hi)}
+.ctb a.rfb{text-decoration:none}
 .ctb .rfb.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -515,9 +521,9 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
  <div class="hleft">
   <h1>Trading tools</h1>
   <div class="seg vtabs" id="vtabs" role="tablist" aria-label="Розділи">
-   <button type="button" role="tab" data-v="desk" class="on" aria-selected="true">Пари</button>
-   <button type="button" role="tab" data-v="terminal" aria-selected="false">Термінал</button>
-   <button type="button" role="tab" data-v="journal" aria-selected="false">Журнал угод</button>
+   <a href="#v=desk" draggable="false" role="tab" data-v="desk" class="on" aria-selected="true">Пари</a>
+   <a href="#v=terminal" draggable="false" role="tab" data-v="terminal" aria-selected="false">Термінал</a>
+   <a href="#v=journal" draggable="false" role="tab" data-v="journal" aria-selected="false">Журнал угод</a>
   </div>
   <div class="dd">
    <button class="ddb" id="abtn" type="button" aria-expanded="false" aria-controls="apop" title="Експорт та імпорт усіх даних, хмара">Дані ▾<span class="sdot" id="sdot"></span></button>
@@ -544,6 +550,7 @@ details.acc .accb{padding:2px 10px 10px;display:grid;gap:8px}
   </div>
  </div>
  <div class="hr">
+  <span class="xtab" id="xtab" hidden title="Сторінку відкрито в кількох вкладках. Тут працює все, і зміни одразу видно в усіх вкладках. Telegram-сповіщення, хмару й ордери Binance веде лише головна вкладка. Якщо її закрити, головною сама стане інша.">Додаткова вкладка <button type="button" id="xtabb">Зробити головною</button></span>
   <span class="st"><span class="dot" id="dot"></span><span id="stt">Запуск…</span></span>
  </div>
 </header>
@@ -792,7 +799,7 @@ td.x{width:70px;white-space:nowrap;text-align:right}
 .add{margin-top:10px;width:100%;border-style:dashed;border-color:var(--line-hi);color:var(--mute);background:transparent}
 .add:hover{color:#fff;border-color:var(--acc)}
 .empty{color:var(--mute);padding:14px 6px;font-family:var(--sans)}
-.st3{grid-column:span 4}.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.st3{grid-column:span 4;position:relative}.st3 .eye{left:auto;right:12px}.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .scr{max-height:520px;overflow-y:auto}
 .tot td{border-top:2px solid var(--line-hi);padding-top:9px;padding-bottom:6px}
 .cols table{table-layout:fixed}
@@ -804,7 +811,7 @@ td.x{width:70px;white-space:nowrap;text-align:right}
 .eye .sl{display:none}.hide .eye .sl{display:inline}.hide .eye{color:var(--acc)}
 .hide .sum{color:transparent!important;position:relative;user-select:none}
 .hide .sum::after{content:"*****";position:absolute;inset:0;color:var(--ink);font-weight:700}
-.hide .chip.sum{background:var(--surf2)}
+.hide .chip.sum{background:var(--surf2);min-width:60px}.hide .chip.sum::after{text-align:center;line-height:24px}
 .hide .sum.hrow::after{content:none}
 .dd>summary{list-style:none;cursor:pointer;font:700 14px var(--sans);display:flex;justify-content:space-between;align-items:center;color:#fff}
 .dd>summary::-webkit-details-marker{display:none}
@@ -846,9 +853,42 @@ let S,view='all',dl=null;
 const L=(t,r,c)=>[t,'long',r,c],T='перенос';
 const DATA={5:{p:[],s:[]},6:{p:[],s:[]},7:{p:[],s:[]},8:{p:[],s:[]},9:{p:[],s:[]},11:{p:[],s:[]}};
 function fillM(m,d){m.pairs=d.p.map(([pair,result,c])=>({pair,result,c:c||''}));m.specs=d.s.map(([token,side,result,c])=>({token,side,result,c:c||''}))}
-function load(){try{const j=localStorage.getItem('tj-v2');if(j){S=JSON.parse(j);S.filled=S.filled||[5,6,7,8,9];S.months.forEach(m=>{const k=+m.id.slice(5);if(DATA[k]&&!S.filled.includes(k)){if(!m.pairs.length&&!m.specs.length)fillM(m,DATA[k]);S.filled.push(k)}});ensureY(new Date().getFullYear());save();return}}catch(e){}
+// jb — запис журналу у сховищі, який ця сторінка вже бачила: якщо там інший, його щойно змінила інша вкладка
+let jb=null;
+function load(){try{const j=localStorage.getItem('tj-v2');if(j){jb=j;S=JSON.parse(j);S.filled=S.filled||[5,6,7,8,9];S.months.forEach(m=>{const k=+m.id.slice(5);if(DATA[k]&&!S.filled.includes(k)){if(!m.pairs.length&&!m.specs.length)fillM(m,DATA[k]);S.filled.push(k)}});ensureY(new Date().getFullYear());save();return}}catch(e){}
  S=seed();S.months.forEach(m=>{const d=DATA[+m.id.slice(5)];if(d)fillM(m,d)});S.filled=Object.keys(DATA).map(Number)}
-function save(){try{localStorage.setItem('tj-v2',JSON.stringify(S))}catch(e){}}
+// Повертає true, якщо разом із записом довелося злити зміни іншої вкладки й перемалювати сторінку
+function save(){let f=null;try{const c=localStorage.getItem('tj-v2');
+ if(jb!=null&&c!=null&&c!==jb){try{const k=keepF(),n=parent.m3(JSON.parse(jb),S,JSON.parse(c));if(JSON.stringify(n)!==JSON.stringify(S))f=k;S=n}catch(e){}} // зміни іншої вкладки не затираємо
+ const v=JSON.stringify(S);localStorage.setItem('tj-v2',v);jb=v}catch(e){}
+ if(f)redraw(f);return !!f}
+// Перемалювати, не збивши введення: місяць і поле, де стоїть курсор, лишаються
+function keepF(){const a=document.activeElement,d=a&&a.dataset&&a.dataset.k?{...a.dataset}:null,m0=S.months.find(x=>x.id===view),row=d&&m0?m0[d.k][+d.i]:null;
+ let s0=null,s1=null;try{if(d){s0=a.selectionStart;s1=a.selectionEnd}}catch(e){}
+ return{d,row,js:row?JSON.stringify(row):null,len:m0?{pairs:m0.pairs.length,specs:m0.specs.length}:null,s0,s1}}
+function redraw(f){const d=f.d,len=f.len;
+ if(view!=='all'&&view!=='an'&&!S.months.some(x=>x.id===view))view='all';
+ const m1=S.months.find(x=>x.id===view);
+ if(!m1||!len||m1.pairs.length<len.pairs||m1.specs.length<len.specs)openC.clear();
+ render();
+ if(!d||!f.row||!m1)return;
+ // Рядки вище могли видалити: шукаємо той самий рядок, а не той самий номер
+ const L=m1[d.k],eq=r=>!!r&&(r===f.row||JSON.stringify(r)===f.js);let i=eq(L[+d.i])?+d.i:L.findIndex(eq);if(i<0&&L.length>=len[d.k])i=+d.i;
+ const e=i>=0&&document.querySelector(`[data-k="${d.k}"][data-i="${i}"][data-f="${d.f}"]`);if(!e)return;
+ e.focus({preventScroll:true});try{if(f.s0!=null)e.setSelectionRange(f.s0,f.s1)}catch(x){}}
+// Журнал змінила інша вкладка (або «Пари» дописали рядок): показуємо одразу, місяць і поле, де стоїть курсор, лишаються
+function sync(){let j=null;try{j=localStorage.getItem('tj-v2')}catch(e){}if(j==null||j===jb)return;
+ let n;try{n=JSON.parse(j);if(!Array.isArray(n.months)||!n.months.length)return}catch(e){return}
+ if(n.pdInit&&!(n.filled||[]).length)return; // журнал ще готує записи
+ const f=keepF();S=n;S.filled=S.filled||[];jb=j;fixP();redraw(f)}
+// Новий рік настав, поки сторінка відкрита: додаємо його місяці. Якщо був відкритий поточний місяць і нічого не вводять — переходимо на січень
+let cm=null;
+function newY(){const c=curId(),was=cm;cm=c;if(!was||was.slice(0,4)===c.slice(0,4))return;
+ sync();if(ensureY(c.slice(0,4)))save();
+ const f=keepF();if(view===was&&!f.d&&S.months.some(x=>x.id===c)){view=c;yr=c.slice(0,4);openC.clear()}redraw(f)}
+setInterval(newY,20000);
+addEventListener('storage',e=>{if(e.key==='tj-v2'||e.key===null)sync();if(e.key==='tj-hide'){hide=localStorage.getItem('tj-hide')==='1';applyHide()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();newY()}});
 const $=s=>document.querySelector(s);
 const EYE=`<button class="eye" data-eye aria-label="Показати або приховати суми" title="Показати або приховати суми"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M3 3l18 18"/></svg></button>`;
 let hide=false;try{hide=localStorage.getItem('tj-hide')==='1'}catch(e){}
@@ -859,7 +899,7 @@ const sum=a=>a.reduce((t,r)=>t+(+r.result||0),0);
 const fmt=n=>new Intl.NumberFormat('uk-UA',{signDisplay:'exceptZero'}).format(n);
 const cls=n=>n>0?'pos':n<0?'neg':'';
 const tot=m=>({p:sum(m.pairs),s:sum(m.specs),t:sum(m.pairs)+sum(m.specs)});
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 
 // Рік, місяці якого показано (випадне меню перед місяцями); за замовчуванням — поточний
 let yr=String(new Date().getFullYear());
@@ -871,7 +911,8 @@ function tabs(){const Y=yrs();if(!Y.includes(yr))yr=Y[Y.length-1]||String(new Da
   return `<button class="tab${id===curId()?' cur':''}" role="tab" aria-selected="${id===view}" data-v="${id}" title="${mm?esc(mName(mm)):id==='all'?'Підсумок за '+yr:n}">${n}</button>`};
  $('#tabs').innerHTML=['all','an'].map(btn).join('')+sel+yMonths().map(m=>btn(m.id)).join('')}
 
-function stats(m){const all=[...m.pairs,...m.specs].filter(r=>r.result!=null&&r.result!==''&&+r.result!==0).map(r=>+r.result);
+// Одне правило в шапці, таблицях і «Аналітиці» (valid, wrOf, grp): угода з результатом 0 рахується, але прибутковою не є
+function stats(m){const all=[...m.pairs,...m.specs].filter(valid).map(r=>+r.result);
  const t=tot(m),w=all.filter(x=>x>0).length;
  return {t,n:all.length,wr:all.length?Math.round(w/all.length*100):0,best:all.length?Math.max(...all):0,worst:all.length?Math.min(...all):0}}
 
@@ -888,11 +929,11 @@ const pct=(w,c)=>c?Math.round(w/c*100):0;
 const wrOf=L=>{const v=L.filter(valid);return{c:v.length,w:v.filter(r=>r.result>0).length}};
 const tokK=t=>String(t||'').replace(/\(.*?\)/g,'').trim().toUpperCase();
 function grp(L,kf){const g={};L.filter(valid).forEach(r=>{const k=kf(r);if(!k)return;const o=g[k]||(g[k]={n:k,s:0,c:0,w:0});o.s+=+r.result;o.c++;if(r.result>0)o.w++});return Object.values(g).sort((a,b)=>b.s-a.s)}
-function tbl(L,h){return `<div class="tw scr"><table><tr><th>${h}</th><th style="text-align:right">Угод</th><th style="text-align:right">Прибуткових</th><th style="text-align:right">Результат</th></tr>${L.length?L.map(o=>`<tr><td>${esc(o.n)}</td><td style="text-align:right">${o.c}</td><td style="text-align:right">${pct(o.w,o.c)}%</td><td style="text-align:right" class="${cls(o.s)}"><b>${fmt(o.s)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Немає даних</td></tr>'}</table></div>`}
+function tbl(L,h){return `<div class="tw scr"><table><tr><th>${h}</th><th style="text-align:right">Угод</th><th style="text-align:right">Прибуткових</th><th style="text-align:right">Результат</th></tr>${L.length?L.map(o=>`<tr><td>${esc(o.n)}</td><td style="text-align:right">${o.c}</td><td style="text-align:right">${pct(o.w,o.c)}%</td><td style="text-align:right" class="sum ${cls(o.s)}"><b>${fmt(o.s)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Немає даних</td></tr>'}</table></div>`}
 function analytics(){const P=S.months.flatMap(m=>m.pairs),Q=S.months.flatMap(m=>m.specs);
  const a=wrOf(P),b=wrOf(Q),t={c:a.c+b.c,w:a.w+b.w};
- const wc=(l,x)=>`<div class="card st3"><div class="lbl">${l}</div><div class="val">${pct(x.w,x.c)}%</div><div class="meter"><i style="width:${pct(x.w,x.c)}%"></i></div><div class="lbl">${x.w} з ${x.c} угод прибуткові</div></div>`;
- return `<div class="bento">${wc('Прибуткові угоди: загалом',t)}${wc('Парні трейди',a)}${wc('Спекуляції',b)}</div><div class="cols2"><div class="card"><h2>Пари за весь час <span class="chip ${cls(sum(P))}">${fmt(sum(P))}</span></h2>${tbl(grp(P,r=>String(r.pair||'').trim().toUpperCase()),'Пара')}</div><div class="card"><h2>Токени за весь час <span class="chip ${cls(sum(Q))}">${fmt(sum(Q))}</span></h2>${tbl(grp(Q,r=>tokK(r.token)||'Без назви'),'Токен')}</div></div>`}
+ const wc=(l,x,eye)=>`<div class="card st3">${eye||''}<div class="lbl">${l}</div><div class="val">${pct(x.w,x.c)}%</div><div class="meter"><i style="width:${pct(x.w,x.c)}%"></i></div><div class="lbl">${x.w} з ${x.c} угод прибуткові</div></div>`;
+ return `<div class="bento">${wc('Прибуткові угоди: загалом',t,EYE)}${wc('Парні трейди',a)}${wc('Спекуляції',b)}</div><div class="cols2"><div class="card"><h2>Пари за весь час <span class="chip sum ${cls(sum(P))}">${fmt(sum(P))}</span></h2>${tbl(grp(P,r=>String(r.pair||'').trim().toUpperCase()),'Пара')}</div><div class="card"><h2>Токени за весь час <span class="chip sum ${cls(sum(Q))}">${fmt(sum(Q))}</span></h2>${tbl(grp(Q,r=>tokK(r.token)||'Без назви'),'Токен')}</div></div>`}
 function render(){tabs();const main=$('#main');
  if(view==='an'){main.innerHTML=analytics();return}
  if(view==='all'){
@@ -919,13 +960,15 @@ function upd(){if(view==='all')return;const m=S.months.find(x=>x.id===view),s=st
 
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const m=S.months.find(x=>x.id===view),r=m[k][+t.dataset.i],f=t.dataset.f;
  if(f==='pair'&&t.value.includes('\\')){const p=t.selectionStart;t.value=t.value.replace(/\\/g,'/');t.setSelectionRange(p,p)}
- r[f]=f==='result'?(t.value===''?null:+t.value):t.value;save();upd();if(f==='c'){const b=document.querySelector(`button[data-pen="${k}"][data-i="${t.dataset.i}"]`);if(b)b.classList.toggle('has',!!r.c)}});
+ r[f]=f==='result'?(t.value===''?null:+t.value):t.value;if(save())return;upd();if(f==='c'){const b=document.querySelector(`button[data-pen="${k}"][data-i="${t.dataset.i}"]`);if(b)b.classList.toggle('has',!!r.c)}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ci')){e.preventDefault();openC.delete(t.dataset.k+t.dataset.i);render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('eye' in d)toggleHide();
  else if(d.v){view=d.v;openC.clear();render()}
  else if(d.add){const m=S.months.find(x=>x.id===view);m[d.add].push(d.add==='pairs'?{pair:'',result:null}:{token:'',side:'long',result:null});save();render()}
- else if(d.del){const m=S.months.find(x=>x.id===view);m[d.del].splice(+d.i,1);openC.clear();save();render()}
+ else if(d.del){const m=S.months.find(x=>x.id===view),r=m[d.del][+d.i];if(!r)return;
+  if((valid(r)||r.c)&&!confirm(`Видалити рядок «${(d.del==='pairs'?r.pair:r.token)||'без назви'}»${valid(r)?hide?' із сумою':` з результатом ${fmt(+r.result)}`:''}${r.c?' і коментарем':''}?\n\nПовернути його буде не можна.`))return;
+  m[d.del].splice(+d.i,1);openC.clear();save();render()}
  else if(d.pen){const key=d.pen+d.i,was=openC.has(key);if(was)openC.delete(key);else openC.add(key);render();if(was)return;const e=document.querySelector(`input.ci[data-k="${d.pen}"][data-i="${d.i}"]`);if(e)e.focus()}});
 
 const csvEsc=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -938,22 +981,45 @@ const stamp=()=>new Date().toISOString().slice(0,10);
 $('#bCsv').onclick=()=>out('results-'+stamp()+'.csv',toCsv());
 $('#bJson').onclick=()=>out('results-'+stamp()+'.json',JSON.stringify(S,null,2));
 $('#bImp').onclick=()=>$('#file').click();
-function parseCsv(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^\ufeff/,'');
+// Роздільник: кома — свій експорт, «;» або табуляція — файл, збережений в Excel
+function parseCsv(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^\ufeff/,'').replace(/^sep=.\r?\n/i,'');
+ const h=t.split(/[\r\n]/,1)[0],cnt=x=>h.split(x).length,sp=[';','\t'].reduce((a,x)=>cnt(x)>cnt(a)?x:a,',');
  for(let i=0;i<t.length;i++){const ch=t[i];
   if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
-  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+  else if(ch==='"')q=true;else if(ch===sp){r.push(c);c=''}
   else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
- if(c||r.length){r.push(c);rows.push(r)}return rows.slice(1).filter(r=>r.length>=5)}
+ if(c||r.length){r.push(c);rows.push(r)}return rows}
+// Журнал із файлу. Незрозумілий рядок — помилка з його номером: краще нічого не імпортувати, ніж тихо загубити угоди
+const impErr=t=>{throw new Error(t)};
+function fromCsv(t){const keep=S;
+ // Excel пише дробові з комою, пробілами в тисячах і довгим мінусом
+ const num=(s,i)=>{const v=String(s).replace(/[\s\u00a0\u202f'’]/g,'').replace('\u2212','-').replace(',','.');if(v==='')return null;return isFinite(+v)?+v:impErr(`у рядку ${i} результат «${s}» — не число`)};
+ try{S=seed();S.months.forEach(m=>{m.pairs=[];m.specs=[]});
+  parseCsv(t).forEach((r,n)=>{if(!n||!r.some(x=>x.trim()))return; // заголовок і порожні рядки
+   const[mn,type,name,side,res,c,yr]=r.map(x=>x.trim()),i=n+1;if(r.length<5||!mn||!/^(Парн|Спек)/.test(type))impErr(`рядок ${i} не схожий на запис журналу`);
+   const y=/^\d{4}$/.test(yr||'')?yr:'';if(y)ensureY(y);let m=S.months.find(x=>x.name===mn&&(!y||x.id.startsWith(y+'-')));if(!m){m={id:'x-'+mn,name:mn,pairs:[],specs:[]};S.months.push(m)}
+   const v=num(res,i);if(type.startsWith('Парн'))m.pairs.push({pair:name,result:v,c:c||''});else m.specs.push({token:name,side:side,result:v,c:c||''})});
+  return S}finally{S=keep}}
+function fromJson(t){let j=null;try{j=JSON.parse(t)}catch(e){impErr('файл не читається')}
+ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ if(obj(j)&&j.app==='treiding-all')impErr('це файл усього проєкту, його імпортують угорі сторінки: «Дані» → «Імпортувати все»');
+ if(!obj(j)||!Array.isArray(j.months)||!j.months.length||!j.months.every(m=>obj(m)&&typeof m.id==='string'&&typeof m.name==='string'&&[m.pairs,m.specs].every(a=>Array.isArray(a)&&a.every(obj))))impErr('це не файл журналу');
+ return j}
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const t=await f.text();
-  if(f.name.endsWith('.json')){const j=JSON.parse(t);if(!Array.isArray(j.months)||!j.months.every(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&Array.isArray(m.pairs)&&Array.isArray(m.specs)))throw 0;S=j;ensureY(new Date().getFullYear())}
-  else{S=seed();S.months.forEach(m=>{m.pairs=[];m.specs=[]});
-   parseCsv(t).forEach(([mn,type,name,side,res,c,yr])=>{const y=/^\d{4}$/.test(yr||'')?yr:'';if(y)ensureY(y);let m=S.months.find(x=>x.name===mn&&(!y||x.id.startsWith(y+'-')));if(!m){m={id:'x-'+mn,name:mn,pairs:[],specs:[]};S.months.push(m)}
-    const v=res===''?null:+res;if(type.startsWith('Парн'))m.pairs.push({pair:name,result:v,c:c||''});else m.specs.push({token:name,side:side,result:v,c:c||''})})}
-  fixP();save();view='all';render();toast('Дані імпортовано')}catch(err){toast('Не вдалося прочитати файл')}};
+ const cnt=s=>s.months.reduce((a,m)=>a+m.pairs.length+m.specs.length,0);
+ try{let N;
+  if(/\.json$/i.test(f.name))N=fromJson(await f.text());
+  else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(x){t=new TextDecoder('windows-1251').decode(b)}N=fromCsv(t)} // Excel може зберегти CSV у старому кодуванні
+  const n=cnt(N);if(!n)impErr('у файлі немає жодної угоди');
+  sync();const was=cnt(S);
+  if(!confirm(`Імпортувати журнал з файлу ${f.name}?\n\nУ файлі записів: ${n}. Зараз у журналі: ${was}.\n\nПоточний журнал буде замінено.${was?' Його копія спершу збережеться файлом у завантаження.':''}`))return;
+  if(was){const s=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19).replace(/[T:]/g,'-');
+   try{await dl.save({filename:'results-pered-importom-'+s+'.json',data:JSON.stringify(S,null,2)})}catch(x){impErr('не вдалося зберегти копію поточного')}}
+  sync();S=N;ensureY(new Date().getFullYear());fixP();openC.clear();save();view='all';render();toast(`Дані імпортовано: записів ${n}`)
+ }catch(err){toast('Журнал не змінено: '+(err&&err.message||'не вдалося прочитати файл')+'.',7000)}};
 
 function fixP(){S.months.forEach(m=>m.pairs.forEach(r=>{if(r.pair)r.pair=String(r.pair).replace(/\\/g,'/')}))}
-load();fixP();{const m=S.months.find(x=>x.id===curId());if(m)view=m.id}applyHide();render();
+load();fixP();{const m=S.months.find(x=>x.id===curId());if(m)view=m.id}applyHide();cm=curId();render();
 // Інший рік: відкриваємо той самий місяць у ньому (або «Загальні»)
 document.addEventListener('change',e=>{if(e.target.id!=='ysel')return;const mm=/^\d{4}-\d{2}$/.test(view)?view.slice(5):null;yr=e.target.value;openC.clear();
  view=view==='an'?'an':mm&&S.months.some(x=>x.id===yr+'-'+mm)?yr+'-'+mm:'all';render()});
@@ -986,14 +1052,138 @@ const TFS={"1h":"1г","4h":"4г","1d":"1д","1w":"1т"};
 const STABLE=new Set("USDT USDC DAI FDUSD TUSD USDE USDS PYUSD USD1 BUSD USDD WBTC WETH STETH WSTETH WEETH CBBTC WBETH BUIDL".split(" "));
 const FALLBACK="BTC ETH BNB SOL XRP ADA DOGE AVAX LINK DOT LTC ATOM NEAR UNI APT ARB OP AAVE INJ SUI".split(" ");
 const $=id=>document.getElementById(id);
-// Запис у сховище: вимикається під час імпорту та у другій (неактивній) вкладці
-let frozenStore=false,passive=false;
-const lsSet=(k,v)=>{if(!frozenStore)localStorage.setItem(k,v)};
+// Запис у сховище: вимикається під час імпорту (frozenStore). passive — це додаткова вкладка: сповіщення, хмару й ордери веде головна (розділ «Кілька вкладок»)
+let frozenStore=false,passive=false,deskOn=false;
+// deskLive: чи вантажити свічки пар. Головній вони потрібні завжди (сповіщення), додатковій — лише коли відкрито «Пари»
+const deskLive=()=>!passive||deskOn;
+const lsRaw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
+// ---------- Злиття змін: двох пристроїв (хмара) і кількох вкладок ----------
+// Зміни з обох боків відносно спільної попередньої версії поєднуються по полях; елементи списків — за id; видалене з будь-якого боку лишається видаленим;
+// якщо одне й те саме поле змінили обидва — лишається версія, що тут.
+const pj=s=>{if(s==null)return{ok:true,v:undefined};try{return{ok:true,v:JSON.parse(s)}}catch(e){return{ok:false}}};
+const isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+// Чи однакові дані (порядок полів у записі не важливий)
+const jeq=(a,b)=>{if(a===b)return true;
+ if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>jeq(x,b[i]));
+ if(!isO(a)||!isO(b))return false;for(const k in a)if(!jeq(a[k],b[k]))return false;for(const k in b)if(b[k]!==undefined&&a[k]===undefined)return false;return true};
+// «Ім'я» елемента списку: id; пара a/b; сповіщення BB (t+лінія); сповіщення на сигнал (t); список термінала (назва); рядок чи число — саме значення
+const idOf=x=>typeof x==="string"||typeof x==="number"?"v:"+x:isO(x)?(x.id!=null?"i:"+x.id:typeof x.a==="string"&&typeof x.b==="string"?"p:"+x.a+"/"+x.b:x.t!=null&&typeof x.ln==="string"?"b:"+x.t+"|"+x.ln:typeof x.t==="string"?"s:"+x.t:typeof x.n==="string"&&Array.isArray(x.s)?"g:"+x.n:null):null;
+const idsOk=a=>{const s=a.map(idOf);return s.every(x=>x!=null)&&new Set(s).size===s.length};
+// Рядки журналу не мають id. Який рядок якому відповідає, видно з порівняння з попередньою версією:
+// спершу однакові рядки (найдовша спільна послідовність), а між ними — той самий номер угоди (pd), та сама назва або назва, яку дописали.
+const isRow=x=>isO(x)&&("pair"in x||"token"in x),rowsOk=a=>a.every(isRow),rowN=x=>String((x.pair!=null?x.pair:x.token)||"").trim().toUpperCase();
+function rowMap(a,b){ // для кожного рядка a — його номер у b або -1
+ const n=a.length,m=b.length,o=new Array(n).fill(-1),T=[];for(let i=0;i<=n;i++)T.push(new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=jeq(a[i],b[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const gap=(i0,i1,j0,j1)=>{
+  const J=[];for(let j=j0;j<j1;j++)J.push(j);
+  const go=ok=>{for(let i=i0;i<i1;i++){if(o[i]>=0)continue;const z=J.findIndex(j=>(a[i].pd||null)===(b[j].pd||null)&&ok(a[i],b[j]));if(z>=0){o[i]=J[z];J.splice(z,1)}}};
+  go(x=>!!x.pd);go((x,y)=>!!rowN(x)&&rowN(x)===rowN(y));
+  go((x,y)=>{const p=rowN(x),q=rowN(y);return p.startsWith(q)||q.startsWith(p)||(x.result!=null&&x.result!==""&&x.result===y.result)});
+ };
+ let i=0,j=0,i0=0,j0=0;
+ while(i<n&&j<m){if(jeq(a[i],b[j])){gap(i0,i,j0,j);o[i]=j;i0=++i;j0=++j}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+ gap(i0,n,j0,m);return o;
+}
+// Злиття рядків журналу: додане з обох боків лишається; рядок, який з одного боку змінили, а з іншого видалили, теж лишається
+function mRows(b,l,r){
+ const bl=rowMap(b,l),br=rowMap(b,r),lb=new Array(l.length).fill(-1),rb=new Array(r.length).fill(-1),out=[];
+ bl.forEach((j,i)=>{if(j>=0)lb[j]=i});br.forEach((j,i)=>{if(j>=0)rb[j]=i});
+ const add=r.filter((x,j)=>rb[j]<0||(bl[rb[j]]<0&&!jeq(x,b[rb[j]])));
+ l.forEach((x,i)=>{const t=lb[i];
+  if(t>=0){if(br[t]>=0)out.push(m3(b[t],x,r[br[t]]));else if(!jeq(x,b[t]))out.push(x);return}
+  const z=add.findIndex(y=>x.pd?y.pd===x.pd:jeq(x,y)); // той самий рядок уже є з обох боків
+  out.push(z>=0?m3(undefined,x,add.splice(z,1)[0]):x)});
+ return out.concat(add);
+}
+function m3(b,l,r){
+ if(jeq(l,r))return l;if(jeq(l,b))return r;if(jeq(r,b))return l;
+ if(isO(l)&&isO(r)){
+  const B=isO(b)?b:{},o={};
+  new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{
+   const inL=k in l,inR=k in r,inB=k in B;
+   if(inL&&inR)o[k]=m3(B[k],l[k],r[k]);
+   else if(inL){if(!inB)o[k]=l[k]} // є в базі, а там видалили — видалено
+   else if(!inB)o[k]=r[k];
+  });
+  return o;
+ }
+ if(Array.isArray(l)&&Array.isArray(r)){
+  const bb=Array.isArray(b)?b:[];
+  if(idsOk(bb)&&idsOk(l)&&idsOk(r)){
+   const mb=new Map(bb.map(x=>[idOf(x),x])),ml=new Map(l.map(x=>[idOf(x),x])),mr=new Map(r.map(x=>[idOf(x),x])),out=[];
+   // Місяць журналу, якого в попередній версії ще не було (новий рік): усі його рядки — нові
+   const nb=(i,x)=>mb.has(i)?mb.get(i):Array.isArray(b)&&Array.isArray(x.pairs)&&Array.isArray(x.specs)?{pairs:[],specs:[]}:undefined;
+   l.forEach(x=>{const i=idOf(x);if(mr.has(i))out.push(m3(nb(i,x),x,mr.get(i)));else if(!mb.has(i))out.push(x)});
+   r.forEach(x=>{const i=idOf(x);if(!ml.has(i)&&!mb.has(i))out.push(x)});
+   return out;
+  }
+  if(Array.isArray(b)&&rowsOk(b)&&rowsOk(l)&&rowsOk(r))return mRows(b,l,r);
+ }
+ return l; // одне й те саме змінено з обох боків — лишається версія, що тут
+}
+// Переписує d даними s, але лишає ті самі об'єкти: лінія чи позиція, яку зараз тягнуть мишкою, не «відклеюється»
+function into(d,s){
+ if(d===s)return d;
+ if(Array.isArray(d)&&Array.isArray(s)){
+  const m=new Map();d.forEach(x=>{const i=isO(x)?idOf(x):null;if(i!=null&&!m.has(i))m.set(i,x)});
+  const o=s.map(x=>{const i=isO(x)?idOf(x):null,e=i!=null&&m.get(i);return e?into(e,x):x});
+  d.length=0;o.forEach(x=>d.push(x));return d;
+ }
+ if(isO(d)&&isO(s)){
+  Object.keys(d).forEach(k=>{if(!(k in s))delete d[k]});
+  Object.keys(s).forEach(k=>{const a=d[k],b=s[k];d[k]=(isO(a)&&isO(b))||(Array.isArray(a)&&Array.isArray(b))?into(a,b):b});
+  return d;
+ }
+ return s;
+}
+const h53=s=>{if(s==null)return null;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
+// ---------- Спільні дані кількох вкладок ----------
+// SH[ключ]={g: дані з пам'яті, s: записати в пам'ять, n: доповнити прочитане типовими значеннями, a: що оновити на екрані, b: ті самі дані на мить останньої звірки зі сховищем};
+// shB[ключ] — останній запис сховища, який ця вкладка вже врахувала.
+// Інша вкладка щось зберегла → подія storage → shIn: її зміни зливаються з пам'яттю цієї. Перед власним записом shOut перевіряє, чи не з'явилося там нового, щоб нічого не затерти.
+// Разом з кожним записом іде позначка "pdv.<ключ>"=[хеш версії, від якої пишемо, хеш нового запису, номер]. За нею видно, що дві вкладки записали в ту саму мить від однієї версії:
+// тоді зливаємо обидва записи відносно тієї спільної версії (вона є в SHV), і головна вкладка зберігає результат.
+const SH={},shB={},SHV={},SHO={},shDone=new Set();let shHold=0;
+const shVer=(k,raw,s)=>{const a=SHV[k]||(SHV[k]=[]),h=h53(raw),i=a.findIndex(x=>x[0]===h);if(i>=0)a.splice(i,1);a.push([h,s]);if(a.length>12)a.shift()};
+const shReg=(k,r)=>{SH[k]=r;shB[k]=lsRaw(k);r.b=JSON.stringify(r.g());shVer(k,shB[k],r.b)};
+const shSame=(x,y)=>(Array.isArray(x)&&Array.isArray(y))||(isO(x)&&isO(y));
+const shMark=(k,from,to)=>{try{localStorage.setItem("pdv."+k,JSON.stringify([h53(from),h53(to),Math.random().toString(36).slice(2,10)]))}catch(e){}};
+// Позначка саме цього запису (остання, що прийшла подією, або та, що лежить у сховищі)
+function shOp(k,v){const h=h53(v),a=SHO[k]||[];for(let i=a.length-1;i>=0;i--)if(a[i][1]===h)return a[i];const o=pj(lsRaw("pdv."+k)).v;return Array.isArray(o)&&o[1]===h?o:null}
+function shIn(k,nv,own){ // nv — запис з події storage; own — викликано перед власним записом
+ const R=SH[k];if(!R||frozenStore)return;const cur=lsRaw(k);let v=nv===undefined?cur:nv,op=v==null?null:shOp(k,v);
+ if(op&&shDone.has(op[2]))return; // цей запис уже враховано
+ if(!op||(v===cur&&v===shB[k])){v=cur;if(v===shB[k])return}
+ if(v==null){setTimeout(()=>{if(lsRaw(k)==null)shPut(k,null,null,false)},400);return} // імпорт спершу прибирає ключ, а за мить пише новий
+ shPut(k,v,op,own);
+}
+function shPut(k,v,op,own){
+ const R=SH[k],mem=R.g(),C=v==null?{ok:true,v:Array.isArray(mem)?[]:{}}:pj(v);if(!C.ok||!shSame(C.v,mem)||frozenStore)return;
+ const c=R.n?R.n(C.v):C.v,cs=JSON.stringify(c);let B=pj(R.b).v,both=false;
+ if(op){shDone.add(op[2]);if(shDone.size>800)shDone.delete(shDone.values().next().value);if(op[0]!==h53(shB[k])){const p=(SHV[k]||[]).find(x=>x[0]===op[0]);if(p){both=true;B=pj(p[1]).v}}}
+ R.s(m3(B,mem,c));shVer(k,v,cs);
+ const cur=lsRaw(k);if(cur===v||cur!==shB[k]){shB[k]=v;R.b=cs}
+ if(both&&!own){if(passive)setTimeout(()=>shFix(k),1500);else shFix(k)}
+ if(R.a){if(own)setTimeout(R.a,0);else try{R.a()}catch(e){}}
+}
+// Після одночасних записів: якщо у сховищі бракує того, що є в пам'яті, — дописуємо
+function shFix(k){const R=SH[k],C=pj(lsRaw(k)),s=JSON.stringify(R.g());if(frozenStore||!C.ok||C.v===undefined)return;if(!jeq(JSON.parse(s),JSON.parse(JSON.stringify(R.n?R.n(C.v):C.v))))try{lsSet(k,s)}catch(e){}}
+function shOut(k,v){const cur=lsRaw(k);if(cur===shB[k]||cur===v||cur==null)return v;shIn(k,cur,true);return JSON.stringify(SH[k].g())}
+const shAll=()=>Object.keys(SH).forEach(k=>shIn(k));
+// В іншій вкладці саме йде імпорт (ключі замінюються по одному) — сповіщення й хмара чекають кілька секунд
+const held=()=>Date.now()-shHold<4000;
+const lsSet=(k,v)=>{if(frozenStore)return;const R=SH[k];if(!R){localStorage.setItem(k,v);return}
+ v=shOut(k,v);const from=lsRaw(k);if(from!==v){shMark(k,from,v);localStorage.setItem(k,v)}shB[k]=R.b=v;shVer(k,v,v)};
+// Те, що в кожної вкладки своє (розділ, таймфрейм): пам'ятає сама вкладка, а останнє значення стає початковим для нових
+const lsTab=(k,v)=>{if(!frozenStore)ssSet(k,v);lsSet(k,v)};
+const TAB_OWN=["pd3view","pd3tf","pdtm"],tabOwnClr=()=>{try{TAB_OWN.forEach(k=>sessionStorage.removeItem(k))}catch(e){}};
 let hi=0,U=[],UM={},ALLS=[],hasCG=false,tf="1d",K={},LD={},bad=new Set(),dirty=true,lastMsg=0,ws,wt,curS="";
 let pairs=[{a:"BTC",b:"ETH"},{a:"SOL",b:"AVAX"},{a:"LINK",b:"UNI"},{a:"ADA",b:"DOT"}];
 let sort={k:"z",d:-1},favs=[],newKeys=[],hov=null,meas=null,lines={},selLine=null,tool=null,tbPos=null,lineColor="#4f7df3",hoverKey=null,frozen=null,lastSnap=null,ctlHover=false,drawing=null,lastPlace=0,pos={},hist={},entryMode=null,ctbPos=null,ctbDrag=null;const seen=new Set(),geo={},vmode={},histOpen=new Set(),histShow=new Set(),newW={},collapsed=new Set(),forceShow=new Set(),refreshing=new Set();let pendingFit=null;const open=new Set(),ctf={},cache={},view={};
 try{const p=JSON.parse(localStorage.getItem("pd3")||"null");if(Array.isArray(p))pairs=p}catch(e){}
-try{const t=localStorage.getItem("pd3tf");if(TFS[t])tf=t}catch(e){}
+{const s=ssGet("pd3tf"),t=TFS[s]?s:lsRaw("pd3tf");if(TFS[t])tf=t}
 try{const f=JSON.parse(localStorage.getItem("pd3fav")||"[]");if(Array.isArray(f))favs=f}catch(e){}
 const save=()=>{try{lsSet("pd3",JSON.stringify(pairs))}catch(e){}};
 const saveF=()=>{try{lsSet("pd3fav",JSON.stringify(favs))}catch(e){}};
@@ -1050,7 +1240,7 @@ function jHook(){
  if(add){saveJ();setTimeout(flushJ,0)}
 }
 function flushJ(){
- if(!jQ.length||passive||frozenStore)return;
+ if(!jQ.length||passive||frozenStore||held())return;
  let raw=null;try{raw=localStorage.getItem("tj-v2")}catch(e){return}
  if(!raw){
   // Журнал у цьому браузері ще нічого не зберігав: хай сам підготує свої записи, тоді допишемо пару
@@ -1090,9 +1280,12 @@ function showView(v){
  curView=v;$("vdesk").hidden=v!=="desk";$("vjournal").hidden=v!=="journal";$("vterm").hidden=v!=="terminal";
  tmOn=v==="terminal";if(tmOn)tmShow();
  [...$("vtabs").children].forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
- try{lsSet("pd3view",JSON.stringify(v))}catch(e){}
- if(v==="desk"){ctlHover=false;render()}
+ try{lsTab("pd3view",JSON.stringify(v))}catch(e){}
+ if(v==="desk"){ctlHover=false;if(passive)deskStart();render()}
+ tabTitle();
 }
+// Назва вкладки браузера: щоб кілька відкритих вкладок було видно, яка з них що показує
+function tabTitle(){const t=curView==="terminal"?tmDisp(tm.sym)+" · Термінал":(curView==="journal"?"Журнал угод":"Пари")+" · Trading tools";if(document.title!==t)document.title=t}
 let msgT=0;const note=t=>{$("note").textContent=t;msgT=Date.now()};
 function setSt(c,t){$("dot").className="dot "+c;$("stt").textContent=t}
 
@@ -1135,7 +1328,7 @@ async function pdFetchOld(tok,t,before){
 }
 // Викликається з drawChart, коли до лівого краю менше пів екрана
 function pdOldChk(k,d){
- if(pdOldL||passive||!d||!d.R||!d.R.length)return;const now=Date.now();if(now<pdOldPause||now-pdOldAt<1000)return;
+ if(pdOldL||!d||!d.R||!d.R.length)return;const now=Date.now();if(now<pdOldPause||now-pdOldAt<1000)return;
  const t=d.t,[base,sf]=k.split("#"),[a,b]=base.split("/"),toks=sf==="a"?[a]:sf==="b"?[b]:[a,b];
  const first=tok=>{const key=tok+"|"+t,o=XO[key],kk=K[key];return o&&o.length?o[0].t:kk&&kk.length?kk[0].t:null};
  const fs=toks.map(first);if(fs.some(x=>x==null))return;
@@ -1162,7 +1355,7 @@ function tail(sym,t){
   .then(r=>{if(Array.isArray(r))mergeK(key,t,r,t0)}).catch(()=>{}).finally(()=>{delete LD[lk]}));
 }
 // Раз на хвилину повторюємо невдалі завантаження (крім тікерів, яких на Binance немає)
-function retryBad(){streamSet().forEach(s=>{const[y,t]=s.split("|");if(bad.has(s)&&(!ALLS.length||ALLS.includes(y)))ensure(y,t,true)})}
+function retryBad(){if(deskLive())streamSet().forEach(s=>{const[y,t]=s.split("|");if(bad.has(s)&&(!ALLS.length||ALLS.includes(y)))ensure(y,t,true)})}
 const used=()=>[...new Set(pairs.flatMap(p=>[p.a,p.b]))];
 // ---------- Сповіщення на лінії BB: користувач сам обирає пару, таймфрейм і лінію ----------
 // ba["A/B"]=[{t,ln,s}]: ln — u/m/l (верхня/середня/нижня), s — з якого боку лінії була ціна (1 вище, −1 нижче)
@@ -1340,7 +1533,7 @@ function upd(sym,t,c){
  dirty=true;
 }
 function connect(){
- clearTimeout(wt);if(passive)return;
+ clearTimeout(wt);if(!deskLive())return;
  if(ws){ws.onclose=null;ws.onmessage=null;ws.close()}
  const st=[...streamSet()];curS=st.slice().sort().join(",");if(!st.length)return;
  setSt("warn","Підключення…");
@@ -1376,7 +1569,8 @@ function catchUp(onlyRolled){
  });
 }
 function syncWS(){if([...streamSet()].sort().join(",")!==curS)connect()}
-function syncAll(){Promise.all(used().flatMap(s=>[ensure(s,tf),ensure(s,"1d"),ensure(s,"1w")]).concat([...baTfs(),...iaTfs()].map(([y,t])=>ensure(y,t)))).then(()=>{dirty=true});open.forEach(ensureChart);connect()}
+const ensAll=()=>{Promise.all(used().flatMap(s=>[ensure(s,tf),ensure(s,"1d"),ensure(s,"1w")]).concat([...baTfs(),...iaTfs()].map(([y,t])=>ensure(y,t)))).then(()=>{dirty=true});open.forEach(ensureChart)};
+function syncAll(){ensAll();connect()}
 
 let avail=null,cg2f={};
 async function loadU(){
@@ -1393,7 +1587,7 @@ async function loadU(){
   if(!U.length){U=FALLBACK.map(s=>({sym:s,name:"",mc:0,fdv:0}));hasCG=false}
   note(hasCG?"CoinGecko тимчасово недоступний: фільтр FDV/MCap працює за попередніми даними. Спробую ще раз за 5 хв.":"CoinGecko недоступний (ліміт запитів?): фільтр FDV/MCap вимкнено, показано базовий список. Спробую ще раз за 5 хв.");
  }
- UM={};U.forEach(u=>UM[u.sym]=u);dirty=true;
+ UM={};U.forEach(u=>UM[u.sym]=u);dirty=true;uSend();
 }
 function pass(sym){
  if(!hasCG)return true;const u=UM[sym];if(!u)return false;
@@ -1734,20 +1928,36 @@ function renderHist(){
  const rows=[];Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(h=>rows.push({k,h})));
  rows.sort((a,b)=>b.h.t1-a.h.t1);
  const fa=(h,a)=>a.length?fmt(avgQ(h,a)):"—",sgn=v=>(v>=0?"+":"")+v.toFixed(2)+"%",col=v=>v>=0?"var(--long)":"var(--short)";
- const tot=rows.reduce((t,r)=>t+(r.h.res||0),0),wins=rows.filter(r=>r.h.res>=0).length;
+ const tot=rows.reduce((t,r)=>t+(r.h.res||0),0),wins=rows.filter(r=>r.h.res>0).length;
  const ud=v=>v==null?"":` · ${v>=0?"+":"−"}${Math.abs(v).toFixed(2)} $`,uRows=rows.filter(r=>r.h.usd!=null),uTot=uRows.reduce((t,r)=>t+r.h.usd,0);
  $("hlist").innerHTML=rows.length?`<div class="hsum">Угод: <b>${rows.length}</b> · прибуткових: <b>${wins}</b> · сума результатів: <b style="color:${col(tot)}">${sgn(tot)}</b>${uRows.length?` · у $ (угоди Binance): <b style="color:${col(uTot)}">${ud(uTot).slice(3)}</b>`:""} · клік по угоді відкриває пару з лініями входів і виходів</div><div class="hrow hh hm"><span>Пара</span><span>Період</span><span>Напрям</span><span>Входи</span><span>Виходи</span><span>Результат</span></div>${rows.map(({k,h})=>`<div class="hrow hm" data-ho="${k}|${h.id}" role="button" tabindex="0" title="Показати на графіку"><span><b>${k}</b></span><span>${fd(h.t0,true)} → ${fd(h.t1,true)}</span><span>${h.side>0?"Long":"Short"}</span><span>${h.ins.length}× ${fa(h,h.ins)}</span><span>${h.outs.length}× ${fa(h,h.outs)}</span><b style="color:${col(h.res)}">${sgn(h.res)}${ud(h.usd)}</b></div>`).join("")}`:'<div class="empty" style="padding:24px">Угод ще немає. Додайте вхід і вихід у меню пари та натисніть «Закрити угоду».</div>';
 }
+// Історія пари → під оберненою назвою. Там уже можуть бути старі угоди (пару колись торгували навпаки): додаємо до них, а не замінюємо
+const invP=a=>a.map(z=>({...z,p:1/z.p,alS:z.alS?-z.alS:z.alS}));
+function histInv(k,nk){
+ if(!hist[k])return;
+ const mv=hist[k].map(h=>({...h,ins:invP(h.ins),outs:invP(h.outs),sl:h.sl?1/h.sl:null,side:-h.side,inv:!h.inv})),ids=new Set(mv.map(h=>h.id));
+ const L=[...mv,...(hist[nk]||[]).filter(h=>!ids.has(h.id))].sort((x,y)=>y.t1-x.t1);
+ if(L.length)hist[nk]=L;delete hist[k];saveH();
+}
 function openTrade(k,id){
- const[a,b]=k.split("/");
- if(!pairs.some(p=>p.a===a&&p.b===b)){pairs.push({a,b});save();syncAll()}
+ let[a,b]=k.split("/");
+ if(!pairs.some(p=>p.a===a&&p.b===b)){
+  // Пара вже є у списку навпаки: показуємо угоду в ній, а не додаємо дзеркальну
+  if(pairs.some(p=>p.a===b&&p.b===a)){const nk=b+"/"+a;histInv(k,nk);k=nk;[a,b]=[b,a];note(`Угоду показано в парі ${k}: вона вже є у списку навпаки.`)}
+  else{pairs.push({a,b});save();syncAll()}
+ }
  forceShow.add(k);
- if(pos[k]&&pos[k].ins.length)collapsed.delete("e");else if(favs.includes(k))collapsed.delete("f");
+ // Пару має бути видно: очищаємо пошук, якщо він її ховає, і розгортаємо її розділ
+ {const ps=$("psq"),q=psQ(),A=a.toLowerCase(),B=b.toLowerCase();if(ps&&!q.every(w=>A.includes(w)||B.includes(w))){ps.value="";ps.classList.remove("on")}}
+ const pr=pairs.find(p=>p.a===a&&p.b===b);
+ if(pos[k]&&pos[k].ins.length)collapsed.delete("e");else if(favs.includes(k))collapsed.delete("f");else if(pr&&pr.cat)collapsed.delete("c:"+pr.cat);
  saveCol();
  ackFired(k);open.add(k);vmode[k]="p";histOpen.add(k);histShow.add(id);tool=null;entryMode=null;
  ensureChart(k);syncWS();pendingFit={k,id};
  $("hpop").hidden=true;$("hbtn").setAttribute("aria-expanded","false");
  render();
+ if(!LST.querySelector(`.item[data-k="${k}"]`)&&collapsed.delete("r")){saveCol();render()} // «Інші пари» згорнуто
  const it=LST.querySelector(`.item[data-k="${k}"]`);if(it&&it.scrollIntoView)it.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function addTyped(k,kd){
@@ -1774,7 +1984,7 @@ function closeTrade(k,cur){
 // Сума в $ з історії → у рядок журналу цієї угоди. Вписане вручну не чіпаємо.
 // Старі угоди (без jr): порожній рядок з тією ж парою в місяці входу або виходу.
 function jRes(){
- if(passive||frozenStore)return;
+ if(passive||frozenStore||held())return;
  const L=[];Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(h=>{if(h&&h.usd!=null&&isFinite(h.usd)&&!h.jd)L.push({k,h})}));
  if(!L.length)return;
  let raw=null;try{raw=localStorage.getItem("tj-v2")}catch(e){return}if(!raw)return;
@@ -1826,7 +2036,7 @@ function detail(p,D,k){
  const need=vm==="p"?["p"]:vm==="a"?["a"]:vm==="b"?["b"]:["a","b"];
  if(need.some(x=>!D[x]))return `<div class="det">${ctl}${pb}${hp}<div class="empty">${bad.has(p.a+"|"+ct)||bad.has(p.b+"|"+ct)?"Немає даних на ф'ючерсах Binance для цього таймфрейма":"Завантаження…"}</div></div>`;
  const ckOf=x=>x==="p"?k:k+"#"+x,ps=ctbPos?`left:min(${ctbPos.x}px,calc(100% - 290px));top:${ctbPos.y}px;right:auto`:"";
- const cw=(x,cls)=>{const ck=ckOf(x);return `<div class="cw"><canvas class="cv ${cls}" data-k="${ck}"></canvas><div class="ctb" style="${ps}"><span class="grip" data-cg title="Перетягнути панель">⋮⋮</span><button class="rz ${tool===ck?"on":""}" data-tl="${ck}" type="button" title="Клік — перша точка, ще клік — друга; Shift — горизонтально, Ctrl — магніт">✎ Лінія</button><button class="afb${view[ck]&&view[ck].auto===false?"":" on"}" data-af="${ck}" type="button" title="Автофокус: ${view[ck]&&view[ck].auto===false?"вимкнено — графік можна вільно тягнути й розтягувати":"увімкнено — ціна підлаштовується під видимі свічки"}">A</button><button class="rfb${refreshing.has(ck)?" spin":""}" data-rf="${ck}" type="button" title="Оновити графік (перезавантажити свічки)" aria-label="Оновити графік"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div></div>`};
+ const cw=(x,cls)=>{const ck=ckOf(x);return `<div class="cw"><canvas class="cv ${cls}" data-k="${ck}"></canvas><div class="ctb" style="${ps}"><span class="grip" data-cg title="Перетягнути панель">⋮⋮</span><button class="rz ${tool===ck?"on":""}" data-tl="${ck}" type="button" title="Клік — перша точка, ще клік — друга; Shift — горизонтально, Ctrl — магніт">✎ Лінія</button><button class="afb${view[ck]&&view[ck].auto===false?"":" on"}" data-af="${ck}" type="button" title="Автофокус: ${view[ck]&&view[ck].auto===false?"вимкнено — графік можна вільно тягнути й розтягувати":"увімкнено — ціна підлаштовується під видимі свічки"}">A</button><button class="rfb${refreshing.has(ck)?" spin":""}" data-rf="${ck}" type="button" title="Оновити графік (перезавантажити свічки)" aria-label="Оновити графік"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>${x==="p"?"":`<a class="rfb" data-tmgo="${ck}" href="#v=terminal&amp;s=${encodeURIComponent((x==="a"?p.a:p.b)+"USDT")}&amp;iv=${TM_PIV[ct]}" draggable="false" title="Відкрити ${x==="a"?p.a:p.b} у Терміналі на цьому таймфреймі (клік колесиком — у новій вкладці)" aria-label="Відкрити ${x==="a"?p.a:p.b} у Терміналі"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l4-5 3 3 5-7"/></svg></a>`}</div></div>`};
  return `<div class="det">${ctl}${pb}${hp}${vm==="ab"?`<div class="cw2">${cw("a","half")}${cw("b","half")}</div>`:cw(need[0],"")}</div>`;
 }
 // Кнопка «A» завжди відповідає стану автофокуса, навіть коли його змінили мишкою без перемальовування таблиці
@@ -1926,14 +2136,18 @@ function render(){
 }
 
 $("tf").innerHTML=Object.keys(TFS).map(k=>`<button type="button" data-tf="${k}" class="${k===tf?"on":""}">${TFS[k]}</button>`).join("");
-$("tf").onclick=e=>{const b=e.target.closest("[data-tf]");if(!b)return;tf=b.dataset.tf;try{lsSet("pd3tf",tf)}catch(x){}
+$("tf").onclick=e=>{const b=e.target.closest("[data-tf]");if(!b)return;tf=b.dataset.tf;try{lsTab("pd3tf",tf)}catch(x){}
  Object.keys(ctf).forEach(k=>delete ctf[k]);Object.keys(view).forEach(k=>delete view[k]);
  [...$("tf").children].forEach(c=>c.classList.toggle("on",c.dataset.tf===tf));syncAll();dirty=true};
+// Поки для пари виконується ордер Binance, її не можна перевернути, видалити чи закрити: вхід записався б у пару, якої вже немає у списку
+const bxWait=k=>{if(typeof bxHold!=="function"||!bxHold(k))return false;note(`Binance: ордер для ${k} ще виконується. Зачекайте кілька секунд і повторіть.`);return true};
 function flip(k){
+ if(bxWait(k))return;
  const[a,b]=k.split("/"),nk=b+"/"+a,sw2={"":"","#a":"#b","#b":"#a"};
  if(pairs.some(p=>p.a===b&&p.b===a)){note(`Пара ${nk} уже є у списку.`);return}
  pairs=pairs.map(p=>p.a===a&&p.b===b?{...p,a:b,b:a}:p);
  favs=favs.map(x=>x===k?nk:x);newKeys=newKeys.map(x=>x===k?nk:x);
+ if(seen.delete(k))seen.add(nk);else seen.delete(nk);saveS(); // переглянуту пару не показуємо знову як «Нове»
  if(open.has(k)){open.delete(k);open.add(nk)}
  if(ctf[k]){ctf[nk]=ctf[k];delete ctf[k]}
  if(lines[k]){lines[nk]=lines[k].map(l=>({...l,p0:1/l.p0,p1:1/l.p1,alS:undefined}));delete lines[k]}
@@ -1950,9 +2164,8 @@ function flip(k){
  ["#a","#b"].forEach(sf=>{if(lines[k+sf]){lines[nk+sw2[sf]]=lines[k+sf];delete lines[k+sf]}});
  ["","#a","#b"].forEach(sf=>{const v0=view[k+sf];if(v0){const v1={...v0};if(sf===""){v1.auto=true;delete v1.lo;delete v1.hi}view[nk+sw2[sf]]=v1;delete view[k+sf]}});
  if(vmode[k]){vmode[nk]=vmode[k]==="a"?"b":vmode[k]==="b"?"a":vmode[k];delete vmode[k]}
- const inv=a=>a.map(z=>({...z,p:1/z.p,alS:z.alS?-z.alS:z.alS}));
- if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:inv(q.ins),outs:inv(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,aiAl:q.aiAl,aoAl:q.aoAl,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv,...(q.bxAdj?{bxAdj:q.bxAdj}:{})}}else o[x]=pos[x]});pos=o;saveP()}
- if(hist[k]){hist[nk]=hist[k].map(h=>({...h,ins:inv(h.ins),outs:inv(h.outs),sl:h.sl?1/h.sl:null,side:-h.side,inv:!h.inv}));delete hist[k];saveH()}
+ if(pos[k]){const o={};Object.keys(pos).forEach(x=>{if(x===k){const q=pos[k];o[nk]={ins:invP(q.ins),outs:invP(q.outs),sl:q.sl?1/q.sl:null,slAl:q.slAl,slS:q.slS?-q.slS:q.slS,aiAl:q.aiAl,aoAl:q.aoAl,side:-sideOf(q),sideSet:q.sideSet,jr:q.jr,inv:!q.inv,...(q.slFd?{slFd:q.slFd}:{}),...(q.aiFd?{aiFd:q.aiFd}:{}),...(q.aoFd?{aoFd:q.aoFd}:{}),...(q.bxAdj?{bxAdj:q.bxAdj}:{})}}else o[x]=pos[x]});pos=o;saveP()}
+ histInv(k,nk);
  if(histOpen.has(k)){histOpen.delete(k);histOpen.add(nk)}
  if(selLine&&selLine.k.split("#")[0]===k)selLine=null;
  if(tool&&tool.split("#")[0]===k)tool=null;if(entryMode&&entryMode.k===k)entryMode=null;
@@ -1971,7 +2184,7 @@ function placeNow(k,kd){
  const pr=+cp.toPrecision(6),q=posOf(k);
  if(kd==="in")q.ins.push({id:uid(),p:pr,t:Date.now(),w:newW[k+"|in"]||1});
  else if(kd==="out")q.outs.push({id:uid(),p:pr,t:Date.now(),w:(newW[k+"|out"]||1)*outBase(q)});
- else{q.sl=pr;delete q.slS}
+ else{q.sl=pr;delete q.slS;delete q.slFd} // новий стоп — без зеленої позначки попереднього
  saveP();lastPlace=Date.now();
 }
 // Увімкнути/вимкнути сповіщення на вході, виході чи стопі (дзвіночок на чипі або подвійний клік по ціні на шкалі)
@@ -2024,20 +2237,26 @@ $("list").onclick=e=>{
    LST.querySelectorAll("[data-en]").forEach(b=>b.classList.toggle("on",!!entryMode&&entryMode.k===b.dataset.en&&entryMode.kind===b.dataset.kind));
    LST.querySelectorAll("[data-tl]").forEach(b=>b.classList.remove("on"));return}}
  else if(pa){const[k,kd]=pa.dataset.padd.split("|");addTyped(k,kd)}
- else if(rm){const[k,kd,id]=rm.dataset.rm.split("|"),q=pos[k];if(q){const f=kd==="in"?"ins":"outs";q[f]=q[f].filter(x=>x.id!==id);tidy(k);saveP()}}
- else if(sc){const k=sc.dataset.slc;if(pos[k]){pos[k].sl=null;tidy(k);saveP()}}
+ else if(rm){const[k,kd,id]=rm.dataset.rm.split("|"),q=pos[k];if(q){if(bxWait(k))return;const f=kd==="in"?"ins":"outs",z=q[f].find(x=>x.id===id),lg=z&&z.bx&&typeof bxLegTxt==="function"?bxLegTxt(z.bx.legs):"";
+  if(lg&&!confirm(`${kd==="in"?"Цей вхід":"Цей вихід"} зроблено ордерами на Binance: ${lg}.\n\n✕ прибере лише запис на сайті. На Binance нічого не зміниться, а сайт забуде про ці ордери, і кнопка «Вихід» рахуватиме без них.\n\nПрибрати запис?`))return;
+  q[f]=q[f].filter(x=>x.id!==id);tidy(k);saveP()}}
+ else if(sc){const k=sc.dataset.slc;if(pos[k]){pos[k].sl=null;delete pos[k].slS;delete pos[k].slFd;tidy(k);saveP()}}
  else if(rf){refreshChart(rf.dataset.rf)}
+ else if(Q("[data-tmgo]")){if(newTab(e))return;e.preventDefault();openTerm(Q("[data-tmgo]").dataset.tmgo);return}
  else if(al){const ar=al.dataset.al.split("|");togAl(ar[0],ar[1],ar[2])}
  else if(gp){const k=gp.dataset.grp;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);saveCol()}
  else if(af){const k=af.dataset.af,v=view[k]||(view[k]={}),g=geo[k];if(v.auto===false){v.auto=true;delete v.lo;delete v.hi}else{v.auto=false;if(g){v.lo=g.lo;v.hi=g.hi}}}
  else if(sd){const q=posOf(sd.dataset.side);q.side=-sideOf(q);q.sideSet=true;saveP()}
  else if(hb){const k=hb.dataset.hist;histOpen.has(k)?histOpen.delete(k):histOpen.add(k)}
- else if(hd){const[k,id]=hd.dataset.hdel.split("|");hist[k]=(hist[k]||[]).filter(x=>x.id!==id);histShow.delete(id);saveH()}
+ else if(hd){const[k,id]=hd.dataset.hdel.split("|"),h=(hist[k]||[]).find(x=>x.id===id);
+  if(h&&!confirm(`Прибрати угоду з історії?\n\n${k} · ${h.side>0?"Long":"Short"} · ${fd(h.t0,true)} → ${fd(h.t1,true)} · ${h.res>=0?"+":""}${(+h.res||0).toFixed(2)}%\n\nПовернути її буде не можна.`))return;
+  hist[k]=(hist[k]||[]).filter(x=>x.id!==id);histShow.delete(id);saveH()}
  else if(hs){const id=hs.dataset.hs.split("|")[1];histShow.has(id)?histShow.delete(id):histShow.add(id)}
- else if(cl){const k=cl.dataset.close;closeTrade(k,curPrice(k))}
+ else if(cl){const k=cl.dataset.close;if(bxWait(k))return;closeTrade(k,curPrice(k))}
  else if(st){const k=st.dataset.star;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];saveF()}
- else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);
-  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}${sa[k]&&sa[k].some(x=>!x.fd)?`\n\nБуде вимкнено сповіщень на сигнал: ${sa[k].filter(x=>!x.fd).length}.`:""}${iaOf(k).length?`\n\nБуде вимкнено сповіщень на індикатори: ${iaOf(k).length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
+ else if(d){const k=d.dataset.k,[a,b]=k.split("/"),ln=["","#a","#b"].reduce((s,x)=>s+(lines[k+x]||[]).length,0);if(bxWait(k))return;
+  const bo=typeof bxOpenTxt==="function"?bxOpenTxt(k):"";
+  if(!confirm(`Видалити пару ${k}?${pos[k]?"\n\nУВАГА: буде стерто відкриту позицію (входи, виходи, стоп).":""}${bo?`\n\nУВАГА: за записами сайту на Binance ще відкрито: ${bo}. На біржі ця позиція НЕ закриється, а сайт про неї забуде.`:""}${ln?`\n\nБуде стерто намальованих ліній: ${ln}.`:""}${ba[k]?`\n\nБуде вимкнено сповіщень на лінії BB: ${ba[k].length}.`:""}${sa[k]&&sa[k].some(x=>!x.fd)?`\n\nБуде вимкнено сповіщень на сигнал: ${sa[k].filter(x=>!x.fd).length}.`:""}${iaOf(k).length?`\n\nБуде вимкнено сповіщень на індикатори: ${iaOf(k).length}.`:""}\n\nІсторія закритих угод залишиться.`))return;
   ackFired(k);if(ba[k]){delete ba[k];saveBa()}if(sa[k]){delete sa[k];saveSa()}if(ia[k]||ia[k+"#a"]||ia[k+"#b"]){["","#a","#b"].forEach(sf=>{delete ia[k+sf]});saveIa()}
   pairs=pairs.filter(p=>!(p.a===a&&p.b===b));favs=favs.filter(x=>x!==k);newKeys=newKeys.filter(x=>x!==k);delete pos[k];histOpen.delete(k);open.delete(k);delete ctf[k];delete vmode[k];["","#a","#b"].forEach(sf=>{delete view[k+sf];delete lines[k+sf]});if(selLine&&selLine.k.split("#")[0]===k)selLine=null;save();saveF();saveN();saveL();saveP();syncWS()}
  else if(c){const k=c.dataset.k;ctf[k]=c.dataset.ct;["","#a","#b"].forEach(sf=>{delete view[k+sf]});ensureChart(k);syncWS()}
@@ -2085,19 +2304,23 @@ $("scan").onclick=async()=>{
  // Налаштування «Підбір пар»: скільки токенів (топ за капіталізацією) і скільки пар додати
  const nInt=(id,def,lo,hi)=>{const v=parseInt($(id).value,10);return Math.min(hi,Math.max(lo,isNaN(v)?def:v))};
  const NT=nInt("ptop",50,5,250),NP=nInt("pmax",8,1,50);
- if(one.on){if(scanBusy){note("Підбір уже йде…");return}scanBusy=true;const b=$("scan");b.disabled=true;
-  try{const v=parseFloat($("cmin").value);await oneScan(NT,NP,isNaN(v)?0.8:v)}catch(e){note("Автопідбір: "+e.message)}finally{scanBusy=false;b.disabled=false}return}
- if(sect.on){if(scanBusy){note("Розумний підбір уже йде…");return}scanBusy=true;const b=$("scan");b.disabled=true;
-  try{const v=parseFloat($("cmin").value);await smartScan(NT,NP,isNaN(v)?0.8:v)}catch(e){note("Розумний підбір: "+e.message)}finally{scanBusy=false;b.disabled=false}return}
+ // Другий клік, поки підбір іде, нічого не додає: інакше пар стає вдвічі більше за ліміт
+ if(scanBusy){note("Підбір уже йде…");return}
+ scanBusy=true;const b=$("scan"),v=parseFloat($("cmin").value),cm=isNaN(v)?0.8:v;b.disabled=true;
+ try{if(one.on)await oneScan(NT,NP,cm);else if(sect.on)await smartScan(NT,NP,cm);else await topScan(NT,NP,cm)}
+ catch(e){note((sect.on&&!one.on?"Розумний підбір: ":"Автопідбір: ")+e.message)}finally{scanBusy=false;b.disabled=false}
+};
+// Звичайний підбір: усі пари серед топ-токенів
+async function topScan(NT,NP,cm){
  const top=U.filter(u=>pass(u.sym)&&!excl.has(u.sym)).slice(0,NT).map(u=>u.sym);
  note("Сканування "+top.length+" токенів…");await Promise.all(top.map(s=>ensure(s,tf)));
-  const cmv=parseFloat($("cmin").value),cm=isNaN(cmv)?0.8:cmv,out=[];
+ const out=[];
  // Пари, що вже є у списку (у будь-якому порядку), пропускаємо одразу — вони не займають місце в ліміті
  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){if(has(top[i],top[j]))continue;const o=pickP(top[i],top[j],cm);if(o)out.push(o)}
  out.sort(byNegZ);
  const added=[];out.slice(0,NP).forEach(o=>{pairs.push(o.p);added.push(o.p.a+"/"+o.p.b)});const n=added.length;if(n){newKeys=added;added.forEach(k=>seen.delete(k));saveN();saveS()}
  save();syncAll();dirty=true;note(n?`Додано ${n} пар (з ${top.length} токенів) з кореляцією ≥ ${cm} та найбільшим відхиленням.`:`Нових пар із кореляцією ≥ ${cm} серед ${top.length} токенів не знайдено.`);
-};
+}
 $("swp").onclick=()=>{const a=cA.get(),b=cB.get();cA.set(b);cB.set(a)};
 const LST=$("list"),ptrs=new Map(),TB=$("tb");
 const editing=()=>{const a=document.activeElement;return !!(a&&(a.tagName==="INPUT"||a.tagName==="SELECT")&&a.closest&&a.closest("#list"))};let drag=null,rd=null,rdOn=false,supp=false,sc=false,tbDrag=null;
@@ -2215,7 +2438,7 @@ LST.addEventListener("pointerdown",e=>{
   const q=posOf(k),kd=entryMode.kind,pr=+ps.p.toPrecision(6),ct=Math.min(Date.now(),g.i2t(Math.round(ps.f)));
   if(kd==="in")q.ins.push({id:uid(),p:pr,t:ct,w:newW[k+"|in"]||1});
   else if(kd==="out")q.outs.push({id:uid(),p:pr,t:q.ins.some(z=>z.t>ct)?Date.now():ct,w:(newW[k+"|out"]||1)*outBase(q)});
-  else{q.sl=pr;delete q.slS}
+  else{q.sl=pr;delete q.slS;delete q.slFd}
   saveP();entryMode=null;dirty=true;sched();return;
  }
  if(tool===k&&inP&&e.button===0){
@@ -2336,7 +2559,8 @@ addEventListener("pointerup",endp);addEventListener("pointercancel",endp);
 LST.addEventListener("pointerleave",()=>{hov=null;sched()});
 LST.addEventListener("mouseover",e=>{
  ctlHover=ptT!=="touch"&&!!(e.target.closest&&e.target.closest(".tabs,.chips,.hist,.ctb,.afb"));
- const it=e.target.closest&&e.target.closest(".item");if(!it)return;const k=it.dataset.k;hoverKey=k;
+ // Дотик пальцем — не наведення: «мишка пішла» після нього не приходить, і порядок списку лишався б замороженим
+ const it=e.target.closest&&e.target.closest(".item");if(!it)return;const k=it.dataset.k;if(ptT!=="touch")hoverKey=k;
  if(newKeys.includes(k)&&!seen.has(k)){seen.add(k);saveS();const b=it.querySelector(".nw");if(b)b.remove()}
 });
 LST.addEventListener("mouseleave",()=>{hoverKey=null;ctlHover=false;dirty=true});
@@ -2366,8 +2590,10 @@ LST.addEventListener("dblclick",e=>{
    if(pa&&pa.k===k&&Date.now()-pa.t<1500&&Math.abs(pa.y-y)<4){const v=view[k];if(v){v.auto=true;delete v.lo;delete v.hi}}
    const[kd,id]=th.ref.split("|");
    if(kd==="pa"){const l=getLine(k,id);if(l){lines[k]=lines[k].filter(q=>q!==l);if(selLine&&selLine.id===id){selLine=null;syncTb()}saveL();note(`Сповіщення на ціну ${fmt(l.p0)} прибрано.`)}}
-   else if(kd==="bb"){const t=g.t||ctf[k]||tf,was=(ba[k]||[]).some(x=>x.t===t&&x.ln===id);toggleBa(k,t,id);
-    note(`${BLN[id]} лінія BB (${TFS[t]}): сповіщення ${was?"вимкнено":"увімкнено — спрацює один раз, коли ціна дійде до лінії"}.`)}
+   else if(kd==="bb"){const t=g.t||ctf[k]||tf,x0=(ba[k]||[]).find(x=>x.t===t&&x.ln===id),was=!!x0&&!x0.fd;
+    // Спрацьоване (зелений дзвіночок): як і в інших сповіщень, перший подвійний клік лише прибирає позначку
+    if(x0&&x0.fd){ba[k]=ba[k].filter(x=>x!==x0);if(!ba[k].length)delete ba[k];saveBa();note(`${BLN[id]} лінія BB (${TFS[t]}): позначку «спрацювало» прибрано. Щоб поставити сповіщення знову, клацніть двічі ще раз.`)}
+    else{toggleBa(k,t,id);note(`${BLN[id]} лінія BB (${TFS[t]}): сповіщення ${was?"вимкнено":"увімкнено — спрацює один раз, коли ціна дійде до лінії"}.`)}}
    else if(kd==="avg")togAvg(k,id);else togAl(k,kd,id);dirty=true;render();return;
   }
  }
@@ -2405,7 +2631,8 @@ const saveSig=()=>{try{lsSet("pd3sig",JSON.stringify(sigSt))}catch(e){}};
 // tg.cs — цей браузер уже користувався pd3chat: якщо в іншому акаунті його немає, чужий Chat ID туди не переносимо
 const chatOk=c=>/^(-?\d{4,20}|@\w{4,40})$/.test(c);
 const saveChat=()=>{if(frozenStore)return;try{if(!tg.chat)localStorage.removeItem("pd3chat");else if(chatOk(tg.chat))lsSet("pd3chat",tg.chat);else return;tg.cs=1}catch(e){}};
-try{const c=localStorage.getItem("pd3chat");if(c&&chatOk(c)){if(tg.chat!==c||!tg.cs){tg.chat=c;tg.cs=1;saveTg()}}else if(tg.cs){if(tg.chat){tg.chat="";saveTg()}}else if(tg.chat){saveChat();saveTg()}}catch(e){}
+function chatSync(){try{const c=localStorage.getItem("pd3chat");if(c&&chatOk(c)){if(tg.chat!==c||!tg.cs){tg.chat=c;tg.cs=1;saveTg()}}else if(tg.cs){if(tg.chat){tg.chat="";saveTg()}}else if(tg.chat){saveChat();saveTg()}}catch(e){}}
+chatSync();
 const tgReady=()=>!!(tg.token&&tg.chat);
 function tgStatus(t,bad){const el=$("tgst");el.textContent=t;el.style.color=bad?"var(--short)":"var(--muted)"}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2514,11 +2741,14 @@ function checkLineAlerts(){
  });
  if(changed){saveP();saveL();hitRender()}
 }
+// Після обриву чи сну сигнал не рахуємо, поки обидва токени не мають свіжої ціни: інакше пара показує хибне відхилення
 function checkSignals(){
+ if(!fresh())return;
  const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;let ch=false;
  pairs.forEach(p=>{
   const k=p.a+"/"+p.b;
   ["1d","1w"].forEach(t=>{
+   if(!legOk(p.a,t)||!legOk(p.b,t))return;
    const d=calcP(p,t);if(!d||d.rsi==null)return;
    const lg=d.z<=-hz&&d.rsi<=rl,sh=d.z>=hz&&d.rsi>=rh,on=lg||sh,key=k+"|"+t;
    if(sigSt[key]===undefined){sigSt[key]=on;ch=true;return}
@@ -2571,10 +2801,12 @@ const saveSect=()=>{try{lsSet("pd3sect",JSON.stringify(sect))}catch(e){}};
 let cgCats=null;
 async function loadCgCats(){
  if(cgCats)return cgCats;
- try{const c=JSON.parse(localStorage.getItem("pdcgcat")||"null");if(c&&Array.isArray(c.l)&&Date.now()-c.t<7*864e5){cgCats=c.l;return cgCats}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem("pdcgcat")||"null");if(c&&Array.isArray(c.l)&&c.l.length&&Date.now()-c.t<7*864e5){cgCats=c.l;return cgCats}}catch(e){}
  const r=await fetch("https://api.coingecko.com/api/v3/coins/categories/list"+(CG_KEY?"?x_cg_demo_api_key="+CG_KEY:""));
  if(!r.ok)throw new Error(r.status===429?"CoinGecko: забагато запитів, спробуйте за хвилину":"CoinGecko не відповів (HTTP "+r.status+")");
- const j=await r.json();cgCats=(Array.isArray(j)?j:[]).map(c=>[c.category_id,c.name]).filter(c=>c[0]&&c[1]);
+ const j=await r.json(),L=(Array.isArray(j)?j:[]).map(c=>[c.category_id,c.name]).filter(c=>c[0]&&c[1]);
+ if(!L.length)throw new Error("CoinGecko не віддав список секторів, спробуйте за хвилину"); // порожній список не запамʼятовуємо
+ cgCats=L;
  try{localStorage.setItem("pdcgcat",JSON.stringify({t:Date.now(),l:cgCats}))}catch(e){}
  return cgCats;
 }
@@ -2654,7 +2886,7 @@ $("clr").onclick=()=>{
  // Лишаються лише відкриті позиції (є вхід або, за записами сайту, позиція на Binance) і обрані ★; решта видаляється разом зі своїми сповіщеннями
  const b=$("clr"),keep=[],drop=[];
  pairs.forEach(p=>{
-  const k=p.a+"/"+p.b,q=pos[k],isOpen=!!q&&(q.ins.length>0||(typeof bxNet==="function"&&Object.keys(bxNet(k)).length>0));
+  const k=p.a+"/"+p.b,q=pos[k],isOpen=(!!q&&(q.ins.length>0||(typeof bxNet==="function"&&Object.keys(bxNet(k)).length>0)))||(typeof bxHold==="function"&&bxHold(k));
   (favs.includes(k)||isOpen||(clrArmed&&!clrSet.has(k))?keep:drop).push(p);
  });
  const reset=()=>{clearTimeout(clrT);clrArmed=false;b.classList.toggle("arm",false);b.textContent="Очистити пари"};
@@ -2717,18 +2949,14 @@ $("dimp").onclick=()=>{$("dfile").value="";$("dfile").click()};
 $("dfile").onchange=async()=>{
  const f=$("dfile").files[0];if(!f)return;
  try{
-  const j=JSON.parse(await f.text());
-  if(!j||j.app!=="pairs-desk"||!j.data||typeof j.data!=="object")throw new Error("це не файл експорту вкладки «Пари»");
-  const keys=Object.keys(j.data).filter(k=>k.startsWith("pd3")&&typeof j.data[k]==="string");
-  if(!keys.length)throw new Error("у файлі немає даних");
-  keys.forEach(k=>{if(k!=="pd3tf"){try{JSON.parse(j.data[k])}catch(e){throw new Error("файл пошкоджено ("+k+")")}}});
-  if(!confirm(`Імпортувати дані з файлу ${f.name}${j.date?" (від "+new Date(j.date).toLocaleString("uk-UA")+")":""}?\n\nУсі поточні пари, лінії, позиції, історія і налаштування буде замінено даними з файлу.`))return;
-  const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("pd3"))old.push(k)}
-  const was={};old.forEach(k=>{was[k]=localStorage.getItem(k)});
-  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
-  try{old.forEach(k=>localStorage.removeItem(k));keys.forEach(k=>localStorage.setItem(k,j.data[k]))}
-  catch(e){keys.forEach(k=>localStorage.removeItem(k));Object.keys(was).forEach(k=>localStorage.setItem(k,was[k]));frozenStore=false;throw e}
-  dSt("Дані імпортовано, сторінка перезавантажується…");setTimeout(()=>location.reload(),600);
+  let j;try{j=JSON.parse(await f.text())}catch(e){throw new Error("файл не читається або це не JSON")}
+  if(j&&j.app==="treiding-all")throw new Error("це файл усього проєкту, його імпортують угорі сторінки: «Дані» → «Імпортувати все»");
+  if(!isObj(j)||j.app!=="pairs-desk"||!isObj(j.data))throw new Error("це не файл експорту вкладки «Пари»");
+  const c=checkData(j.data,k=>k.startsWith("pd3"));
+  if(!("pd3" in c.V))throw new Error("у файлі немає списку пар");
+  if(frozenStore)throw new Error("ця вкладка зараз не може записувати дані");
+  if(!confirm(`Імпортувати дані вкладки «Пари» з файлу ${f.name}${impWhen(j)}?\n\nУ файлі: пар ${c.np}, відкритих позицій ${c.nq}.\n\nУсі поточні пари, лінії, позиції, історію і налаштування буде замінено (журнал залишиться). Їх копія спершу збережеться файлом у завантаження.`))return;
+  putImport(c.data,true,dSt);
  }catch(e){dSt("Не вдалося імпортувати: "+e.message)}
 };
 // Спільний експорт / імпорт: Pairs Desk (pd3*) і журнал (tj-v2, tj-hide) в одному файлі
@@ -2749,27 +2977,48 @@ $("aexp").onclick=()=>{
  try{const r=saveAllFile("proekt-backup");aSt("Завантаження файлу: "+r.name+(r.data["tj-v2"]?"":". Увага: журналу у файлі немає, бо в цьому браузері його ще не зберігали."))}
  catch(e){aSt("Не вдалося експортувати: "+e.message)}
 };
-// Перевіряє файл повністю ще до заміни даних; повертає {data, cnt}
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),badFile=k=>{throw new Error("файл пошкоджено ("+k+")")};
+const impWhen=j=>{const d=new Date(j.date);return j.date&&!isNaN(d)?` (від ${d.toLocaleString("uk-UA")})`:""};
+// Дані з файлу: лише свої ключі (own), кожен читається і має потрібну будову. V — розібрані значення
+function checkData(d,own){
+ const data={},V={};
+ Object.keys(d).filter(own).forEach(k=>{const v=d[k];if(typeof v!=="string")badFile(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){badFile(k)}}});
+ ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))badFile(k)});
+ ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3sa","pd3ia","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!isObj(V[k]))badFile(k)});
+ (V.pd3||[]).forEach(p=>{if(!isObj(p)||typeof p.a!=="string"||typeof p.b!=="string")badFile("pd3")});
+ Object.values(V.pd3pos||{}).forEach(q=>{if(!isObj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))badFile("pd3pos")});
+ Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))badFile("pd3lines")});
+ return{data,V,np:(V.pd3||[]).length,nq:Object.values(V.pd3pos||{}).filter(q=>q.ins.length).length};
+}
+// Заміна даних після перевірки файлу і згоди: спершу копія всього файлом; не вдалося записати — повертаємо, як було
+// keepJ — у файлі немає журналу: поточний лишається
+function putImport(data,keepJ,say){
+ const was=saveAllFile("proekt-pered-importom").data,next={...data};
+ // Черга Telegram і позначки «сьогодні надіслано» лишаються поточні: старі сповіщення не мають піти повторно
+ delete next.pd3q;if(was.pd3q!=null)next.pd3q=was.pd3q;if(was.pd3day!=null)next.pd3day=was.pd3day;
+ if(keepJ){delete next["tj-hide"];["tj-v2","tj-hide"].forEach(k=>{if(was[k]!=null)next[k]=was[k]})}
+ const put=o=>{try{localStorage.setItem("pdhold",Date.now())}catch(e){}Object.keys(allData()).forEach(k=>localStorage.removeItem(k));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))};
+ frozenStore=true; // сторінка більше нічого не записує до перезавантаження
+ try{put(next);if(Object.keys(next).some(k=>localStorage.getItem(k)!==next[k]))throw new Error("браузер не зберіг дані")}
+ catch(e){put(was);frozenStore=false;throw new Error(e.message+" (поточні дані повернуто)")}
+ tabOwnClr();
+ // Журнал прибираємо з екрана, щоб відкрита стара копія не перезаписала імпортоване
+ $("jframe").remove();$("vdesk").inert=true;$("vtabs").inert=true;
+ say("Дані імпортовано, сторінка перезавантажується…");setTimeout(()=>location.reload(),1500);
+}
+// Перевіряє файл повністю ще до заміни даних; повертає {data, np, nq, rows}
 function checkAll(j){
  if(j&&j.app==="pairs-desk")throw new Error("це файл лише вкладки «Пари», його імпортують у «Налаштування → Дані»");
  if(j&&Array.isArray(j.months))throw new Error("це файл лише журналу, його імпортують кнопкою «Імпорт» у журналі");
- const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),bad=k=>{throw new Error("файл пошкоджено ("+k+")")};
- if(!obj(j)||j.app!=="treiding-all"||!obj(j.data))throw new Error("це не файл спільного експорту");
+ if(!isObj(j)||j.app!=="treiding-all"||!isObj(j.data))throw new Error("це не файл спільного експорту");
  if(j.v!==1)throw new Error("невідома версія файлу");
- const data={},V={};
- Object.keys(j.data).filter(isAll).forEach(k=>{const v=j.data[k];if(typeof v!=="string")bad(k);data[k]=v;if(k!=="pd3tf"&&k!=="tj-hide"){try{V[k]=JSON.parse(v)}catch(e){bad(k)}}});
- if(!Object.keys(data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних вкладки «Пари»");
- ["pd3","pd3fav","pd3new","pd3seen","pd3col","pd3jq","pd3excl"].forEach(k=>{if(k in V&&!Array.isArray(V[k]))bad(k)});
- ["pd3lines","pd3pos","pd3hist","pd3jm","pd3ba","pd3sa","pd3ia","pd3cfg","pd3fired"].forEach(k=>{if(k in V&&!obj(V[k]))bad(k)});
- (V.pd3||[]).forEach(p=>{if(!obj(p)||typeof p.a!=="string"||typeof p.b!=="string")bad("pd3")});
- Object.values(V.pd3pos||{}).forEach(q=>{if(!obj(q)||!Array.isArray(q.ins)||!Array.isArray(q.outs))bad("pd3pos")});
- Object.values(V.pd3lines||{}).forEach(a=>{if(!Array.isArray(a))bad("pd3lines")});
- const S=V["tj-v2"];let rows=0;
- if("tj-v2" in V){
-  if(!obj(S)||!Array.isArray(S.months)||!S.months.length)bad("журнал");
-  S.months.forEach(m=>{if(!obj(m)||typeof m.id!=="string"||typeof m.name!=="string"||![m.pairs,m.specs].every(a=>Array.isArray(a)&&a.every(obj)))bad("журнал");rows+=m.pairs.length+m.specs.length});
+ const c=checkData(j.data,isAll),S=c.V["tj-v2"];let rows=0;
+ if(!Object.keys(c.data).some(k=>k.startsWith("pd3")))throw new Error("у файлі немає даних вкладки «Пари»");
+ if("tj-v2" in c.V){
+  if(!isObj(S)||!Array.isArray(S.months)||!S.months.length)badFile("журнал");
+  S.months.forEach(m=>{if(!isObj(m)||typeof m.id!=="string"||typeof m.name!=="string"||![m.pairs,m.specs].every(a=>Array.isArray(a)&&a.every(isObj)))badFile("журнал");rows+=m.pairs.length+m.specs.length});
  }
- return{data,np:(V.pd3||[]).length,nq:Object.values(V.pd3pos||{}).filter(q=>q.ins.length).length,rows:"tj-v2" in V?rows:null};
+ return{data:c.data,np:c.np,nq:c.nq,rows:"tj-v2" in c.V?rows:null};
 }
 $("aimp").onclick=()=>{$("afile").value="";$("afile").click()};
 $("afile").onchange=async()=>{
@@ -2778,19 +3027,8 @@ $("afile").onchange=async()=>{
   let j;try{j=JSON.parse(await f.text())}catch(e){throw new Error("файл не читається або це не JSON")}
   const c=checkAll(j);
   if(frozenStore)throw new Error("ця вкладка зараз не може записувати дані");
-  const dt=new Date(j.date),when=j.date&&!isNaN(dt)?` (від ${dt.toLocaleString("uk-UA")})`:"";
-  if(!confirm(`Імпортувати все з файлу ${f.name}${when}?\n\nУ файлі: пар ${c.np}, відкритих позицій ${c.nq}, ${c.rows==null?"журналу немає (поточний журнал залишиться)":"записів у журналі "+c.rows}.\n\nПоточні дані буде замінено. Їх копія спершу збережеться файлом у завантаження.`))return;
-  const was=saveAllFile("proekt-pered-importom").data,next={...c.data};
-  // Черга Telegram і позначки «сьогодні надіслано» лишаються поточні: старі сповіщення не мають піти повторно
-  delete next.pd3q;if(was.pd3q!=null)next.pd3q=was.pd3q;if(was.pd3day!=null)next.pd3day=was.pd3day;
-  if(c.rows==null){delete next["tj-hide"];["tj-v2","tj-hide"].forEach(k=>{if(was[k]!=null)next[k]=was[k]})}
-  const put=o=>{Object.keys(allData()).forEach(k=>localStorage.removeItem(k));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))};
-  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
-  try{put(next);if(Object.keys(next).some(k=>localStorage.getItem(k)!==next[k]))throw new Error("браузер не зберіг дані")}
-  catch(e){put(was);frozenStore=false;throw new Error(e.message+" (поточні дані повернуто)")}
-  // Журнал прибираємо з екрана, щоб відкрита стара копія не перезаписала імпортоване
-  $("jframe").remove();$("vdesk").inert=true;$("vtabs").inert=true;
-  aSt("Дані імпортовано, сторінка перезавантажується…");setTimeout(()=>location.reload(),1500);
+  if(!confirm(`Імпортувати все з файлу ${f.name}${impWhen(j)}?\n\nУ файлі: пар ${c.np}, відкритих позицій ${c.nq}, ${c.rows==null?"журналу немає (поточний журнал залишиться)":"записів у журналі "+c.rows}.\n\nПоточні дані буде замінено. Їх копія спершу збережеться файлом у завантаження.`))return;
+  putImport(c.data,c.rows==null,aSt);
  }catch(e){aSt("Не вдалося імпортувати: "+e.message)}
 };
 // Сповіщення перевіряються за реальним часом: лінії — щосекунди, дзвіночок — раз на 10 с
@@ -2798,7 +3036,8 @@ let lastLineChk=0,lastSigChk=0;
 // tgMuted: на цьому пристрої сповіщення не перевіряються й не надсилаються — їх надсилає сторож (ключ pdmute лише в цьому браузері)
 let tgMuted=false;try{tgMuted=localStorage.getItem("pdmute")==="1"}catch(e){}
 function runAlerts(){
- if(passive||frozenStore||tgMuted)return;
+ beat(); // звідси теж: у фоновій вкладці таймери сповільнені, а повідомлення WebSocket приходять завжди
+ if(passive||frozenStore||tgMuted||held())return;
  const n=Date.now();flushQ();
  try{if(n-lastLineChk>=1000){lastLineChk=n;try{checkBa()}catch(e){}try{checkSa()}catch(e){}try{checkIa()}catch(e){}checkLineAlerts()}}catch(e){}
  try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
@@ -2806,10 +3045,11 @@ function runAlerts(){
 setInterval(()=>{
  if(dirty&&curView==="desk"&&!rdOn&&!dragOn()&&!ctlHover&&!editing()){dirty=false;render()}
  if(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS)$("stt").textContent="Live · "+new Date(lastMsg).toLocaleTimeString("uk-UA");
- runAlerts();watchdog();beat();flushJ();jRes();
+ beat();runAlerts();watchdog();flushJ();jRes();
 },1000);
 setInterval(retryBad,60000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){watchdog();runAlerts()}});
+// Вкладку щойно показали: спершу забираємо зміни інших вкладок (браузер міг «приспати» цю), потім оновлюємо екран
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){shAll();watchdog();runAlerts();dirty=true;sched();if(tmOn){tmSched();tmPoll()}}});
 // ---------- Термінал: свій графік (Binance ф'ючерси/спот, Bybit, DVOL з Deribit) і віджет TradingView для індексів ----------
 // pd3term: {v:1,sym,iv,g:[{n,s:[…],c}],ind:{e20…e200,s20…s200,bb,vol,rsi},col,gl:{lines,pos}}
 //  символ: "BTC"/"BTCUSDT" — спершу ф'ючерс Binance; "BINANCE:XUSDT.P" — ф'ючерс, "BINANCE:XUSDT" — спот, "BYBIT:XUSDT.P" — Bybit; інше "БІРЖА:СИМВОЛ" — віджет TradingView
@@ -2821,6 +3061,7 @@ const TM_DEF={v:1,sym:"BTCUSDT",iv:"60",g:[
  {n:"ACTIVE WATCH",s:["ZRO","ONDO","CASHCAT","MNT","AERO","ENA"]},
  {n:"WATCHLIST",s:["DOGE","USELESS","LINK","SUI","APT","AAVE"]}]};
 // Справжні індекси (SP:SPX, NASDAQ:IXIC) віджет не показує, тому S&P 500 і Nasdaq 100 — CFD від FOREXCOM
+const TM_PIV={"1h":"60","4h":"240","1d":"D","1w":"W"}; // таймфрейм «Пар» → таймфрейм Термінала
 const TM_IDX={NASDAQ:"FOREXCOM:NSXUSD",QQQ:"NASDAQ:QQQ",SP500:"FOREXCOM:SPXUSD"};
 const TM_DVS={DVOL:"BTC",BTCDVOL:"BTC",ETHDVOL:"ETH"};
 // Ціни індексів у списку (графік лишається віджетом TradingView): безстрокові контракти, що торгуються цілодобово, тож можуть трохи відрізнятися від самого індексу
@@ -2837,9 +3078,9 @@ const SMAS=EMAS.map(([n,c,lw])=>[n,c,lw]); // ті самі кольори, що
 const TM_IND0={e20:1,e35:1,e50:1,e100:1,e200:1,s20:0,s35:0,s50:0,s100:0,s200:0,bb:0,vol:1,rsi:1};
 const TM_HINT="Друкуйте — пошук символу · Колесо — масштаб · Shift — лінійка · Ctrl — магніт · Del — видалити малюнок";
 const TM_ALT={tl:"Трендова лінія",ray:"Промінь",info:"Інфо-лінія",ext:"Продовжена лінія",hl:"Горизонтальна лінія",hray:"Горизонтальний промінь"};
-function tmLoad(){
+function tmLoad(src){
  const d=JSON.parse(JSON.stringify(TM_DEF));d.ind={...TM_IND0};d.col="#2962ff";d.gl={lines:"tl",pos:"long"};
- try{const o=JSON.parse(localStorage.getItem("pd3term")||"null");
+ try{const o=src||JSON.parse(localStorage.getItem("pd3term")||"null");
   if(o&&Array.isArray(o.g)&&o.g.every(x=>x&&typeof x.n==="string"&&Array.isArray(x.s)&&x.s.every(s=>typeof s==="string"))){
    d.g=o.g.map(x=>({n:x.n,s:x.s,c:!!x.c}));if(typeof o.sym==="string"&&o.sym)d.sym=o.sym;if(TM_IV.some(x=>x[0]===o.iv))d.iv=o.iv;
    if(o.ind&&typeof o.ind==="object")Object.keys(TM_IND0).forEach(k=>{if(k in o.ind)d.ind[k]=o.ind[k]?1:0});
@@ -2882,7 +3123,9 @@ const TM_TT={wide:"Широкий режим: термінал на всю ши�
 const tmSvg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||18}" height="${s||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_IC[k]}</svg>`;
 let tm=tmLoad(),tmL=tmLoadL(),tmOn=false,tmFut={},tmSpot={},tmBy={},tmDv={},tmNo={},tmNoBy={},tmAt=0,tmBusy=false,tmCur="",tmShown="",tmUi=false;
 let tmK={},tmLD={},tmView={},tmG=null,tmHov=null,tmTool="cur",tmSel=null,tmDrag=null,tmDrw=null,tmMeas=null,tmMag=false,tmHide=false,tmLast={},tmTailB=false,tmAlB=false,tmScF=false,tmMsgT=0,tmFly=null,tmDnd=null,tmListPend=false,tmSD=null,tmSDat=0,tmSF="all",tmSI=0;
-const tmSave=()=>{try{lsSet("pd3term",JSON.stringify(tm))}catch(e){}};
+// Символ і таймфрейм у кожної вкладки свої: їх пам'ятає сама вкладка (pdtm); у pd3term лишаються останні вибрані — для нових вкладок
+{const p=pj(ssGet("pdtm")).v;if(Array.isArray(p)){if(typeof p[0]==="string"&&p[0])tm.sym=p[0];if(TM_IV.some(x=>x[0]===p[1]))tm.iv=p[1]}}
+const tmSave=()=>{if(!frozenStore)ssSet("pdtm",JSON.stringify([tm.sym,tm.iv]));try{lsSet("pd3term",JSON.stringify(tm))}catch(e){}};
 const tmSaveL=()=>{try{Object.keys(tmL).forEach(k=>{if(!tmL[k].length)delete tmL[k]});lsSet("pd3tl",JSON.stringify(tmL))}catch(e){}};
 const tmBase=s=>s.replace(/USDT$/,"")+"USDT";
 // Символ → ринок: ex "bf" ф'ючерс Binance, "bs" спот Binance, "by" ф'ючерс Bybit, "dv" DVOL Deribit, "tv" — лише віджет TradingView
@@ -2976,7 +3219,7 @@ function tmLoadK(m,tf,force){
 // Скільки свічок догрузити від останньої відомої до зараз (+2 із запасом)
 const tmMiss=(D,tf)=>Math.ceil((Date.now()-D.R[D.R.length-1].t)/TM_TF[tf].ms)+2;
 async function tmTail(){
- if(tmTailB||!tmOn||passive||document.hidden)return;
+ if(tmTailB||!tmOn||document.hidden)return;
  const m=tmRes(tm.sym);if(m.ex==="tv"||m.pend)return;
  const key=tmIdOf(m)+"|"+tm.iv,D=tmK[key];if(!D)return;
  // Не вдалося завантажити — пробуємо знову раз на 30 с
@@ -3012,7 +3255,7 @@ async function tmFetchOld(m,tf,before){
  return{rows,end:rows.length<lim};
 }
 function tmOldChk(m,key,tf,D){
- if(D.end||D.ol||tmOldB||passive||document.hidden||!D.R.length)return;
+ if(D.end||D.ol||tmOldB||document.hidden||!D.R.length)return;
  const now=Date.now();if(now<tmOldPause)return;
  if(now-tmOldAt<1000){setTimeout(tmSched,1000-(now-tmOldAt)+30);return}
  tmOldB=true;tmOldAt=now;D.ol=1;
@@ -3220,7 +3463,7 @@ function tmApR(){
   (A.length?`<div class="tmah">Усі сповіщення (${A.length})</div><div class="tmal">${A.map(row).join("")}</div>`:"<p>Сповіщень поки немає.</p>");
 }
 async function tmCheckIA(){
- if(tmIAB||passive||frozenStore)return;const A=tmIA().filter(a=>!a.fired);if(!A.length)return;tmIAB=true;
+ if(tmIAB||passive||frozenStore||held())return;const A=tmIA().filter(a=>!a.fired);if(!A.length)return;tmIAB=true;
  try{
   let ch=false;
   for(const key of[...new Set(A.map(a=>a.mid+"|"+a.tf))]){
@@ -3420,7 +3663,8 @@ function tmFlyOpen(g,btn){
 }
 function tmFlyClose(){if(!tmFly)return;tmFly=null;$("tmfly").hidden=true;tmTools()}
 function tmSetTool(t){tmTool=t;if(t!=="ruler"&&tmMeas&&tmMeas.st==="draw")tmMeas=null;tmTools()}
-function tmAddL(l){const id=tmMid();(tmL[id]=tmL[id]||[]).push(l)}
+// Новий малюнок має бути видно: якщо малюнки сховано — показуємо знову
+function tmAddL(l){const id=tmMid();(tmL[id]=tmL[id]||[]).push(l);if(tmHide){tmHide=false;tmTools()}}
 function tmDelSel(){
  if(!tmSel&&!tmSelM.size)return;const id=tmMid(),del=new Set([...tmSelM,tmSel].filter(Boolean));
  tmL[id]=(tmL[id]||[]).filter(l=>!del.has(l.id));tmSel=null;tmSelM.clear();tmSaveL();tmSyncLt();tmList();tmSched();
@@ -3550,7 +3794,7 @@ async function tmSend(key,text,label){
  saveQ();
 }
 async function tmCheckAl(){
- if(tmAlB||passive||frozenStore)return;
+ if(tmAlB||passive||frozenStore||held())return;
  const armedP=l=>l.pal&&["tp","p0","sl"].some(k=>l.pal[k]&&l.pal[k].al);
  const ids=new Set(Object.keys(tmL).filter(id=>id.split(":")[0]!=="tv"&&(tmL[id]||[]).some(l=>l.al||armedP(l))));if(!ids.size)return;
  tmAlB=true;
@@ -3609,7 +3853,7 @@ async function tmDayOpens(ids){
   if(o>0&&tmDay0()===d0)tmDO[id]=o}catch(e){}}));
 }
 function tmHead(){
- const r=tmRes(tm.sym);$("tmsym").textContent=tmDisp(tm.sym);
+ const r=tmRes(tm.sym);$("tmsym").textContent=tmDisp(tm.sym);tabTitle();
  const lp=r.ex!=="tv"&&tmLast[tmIdOf(r)];
  $("tmq").innerHTML=r.t||lp?tmEsc(tmFmt(lp||r.t.p))+" "+tmPct(tmDC(tm.sym,r,lp||(r.t&&r.t.p))):"";
  $("tmsrc").textContent=r.ex==="tv"?"TradingView "+r.tv+(r.src?" · "+r.src:""):(r.src||"");
@@ -3646,6 +3890,9 @@ function tmMove(gi,si,tg,ti){
  tmSave();tmList();
 }
 // ---- Пошук символу (вікно, що відкривається, коли починаєте друкувати) ----
+// Увімкнена українська розкладка: літера → латинська на тій самій клавіші («иес» → «BTC»); решта знаків лишається як є
+const TM_KL={};[..."йцукенгшщзфівапролдячсмитьы"].forEach((c,i)=>TM_KL[c]="QWERTYUIOPASDFGHJKLZXCVBNMS"[i]);
+const tmLat=s=>s.replace(/[а-яіїєґ]/gi,c=>TM_KL[c.toLowerCase()]||c);
 async function tmSData(){
  if(tmSD&&Date.now()-tmSDat<60000)return tmSD;
  const out=[];
@@ -3665,7 +3912,7 @@ async function tmSData(){
 }
 const TM_SF=[["all","Усі"],["bf","Binance ф'ючерси"],["bs","Binance спот"],["by","Bybit"],["hl","Hyperliquid"],["ix","Індекси"]];
 function tmSRender(){
- const q=$("tmsi").value.trim().toUpperCase().replace(/\s+/g,""),L=$("tmsl");
+ const q=tmLat($("tmsi").value).trim().toUpperCase().replace(/\s+/g,""),L=$("tmsl");
  if(!tmSD){L.innerHTML='<div class="tmse">Завантаження списку…</div>';return}
  let r=[];
  if(q){
@@ -3708,7 +3955,7 @@ function tmUiInit(){
   if(t==="mag"){tmMag=!tmMag;tmTools();return}
   if(t==="wide"){tm.wide=tm.wide?0:1;$("vterm").classList.toggle("wide",!!tm.wide);tmSave();tmTools();tmSched();return}
   if(t==="af"){const v=tmVobj();if(v.auto===false){v.auto=true;delete v.lo;delete v.hi}else if(tmG){v.auto=false;v.lo=tmG.lo;v.hi=tmG.hi}tmSched();return}
-  if(t==="eye"){tmHide=!tmHide;if(tmHide){tmSel=null;tmSyncLt()}tmTools();tmSched();return}
+  if(t==="eye"){tmHide=!tmHide;if(tmHide){tmSel=null;tmSelM.clear();tmSyncLt()}tmTools();tmSched();return}
   if(t==="del"){const id=tmMid(),n=(tmL[id]||[]).length;if(!n){tmMsg("На цьому символі немає малюнків.");return}
    if(!confirm(`Видалити всі малюнки на ${tmDisp(tm.sym)} (${n} шт.)? Сповіщення на цих лініях теж вимкнуться.`))return;delete tmL[id];tmSel=null;tmSaveL();tmSyncLt();tmList();tmSched();return}
   if(tmDrw)tmEndDraw();tmSetTool(t==="cur"||t===tmTool?"cur":t);
@@ -3852,7 +4099,7 @@ function tmUiInit(){
   if(tmMeas&&tmMeas.st==="draw"&&tmMeas.drag){tmMeas.st="fixed";tmSetTool("cur");tmSched();return}
   if(tmBox){
    const L=Math.min(tmBox.x0,tmBox.x1),R=Math.max(tmBox.x0,tmBox.x1),T=Math.min(tmBox.y0,tmBox.y1),B=Math.max(tmBox.y0,tmBox.y1);tmBox=null;
-   if(R-L>3||B-T>3){tmSelM=new Set(tmLs().filter(tmVis).filter(l=>tmAnch(l).some(([px,py])=>(px==null||(px>=L&&px<=R))&&(py==null||(py>=T&&py<=B)))).map(l=>l.id))}
+   if(!tmHide&&(R-L>3||B-T>3)){tmSelM=new Set(tmLs().filter(tmVis).filter(l=>tmAnch(l).some(([px,py])=>(px==null||(px>=L&&px<=R))&&(py==null||(py>=T&&py<=B)))).map(l=>l.id))}
    tmSel=tmSelM.size===1?[...tmSelM][0]:null;if(tmSelM.size<2)tmSelM.clear();tmSyncLt();tmSched();return;
   }
   if(tmDrag&&tmDrag.multi){const d=tmDrag;tmDrag=null;if(d.moved){d.multi.forEach(([id])=>{const l=tmGetL(id);if(l)delete l.alS});tmSaveL()}tmSched();return}
@@ -3886,14 +4133,14 @@ function tmUiInit(){
   }
   if(!$("tmpd").hidden){if(e.key==="Escape"){e.preventDefault();tmPdClose(false)}else if(e.key==="Enter"&&tg!=="SELECT"){e.preventDefault();tmPdClose(true)}return}
   if(/INPUT|SELECT|TEXTAREA/.test(tg)||(document.activeElement&&document.activeElement.isContentEditable))return;
-  if(e.key.length===1&&/[a-z0-9]/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tmFlyClose();tmSOpen(e.key.toUpperCase());return}
+  if(e.key.length===1&&/[a-z0-9]/i.test(tmLat(e.key))&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tmFlyClose();tmSOpen(tmLat(e.key).toUpperCase());return}
   if((e.key==="Delete"||e.key==="Backspace")&&(tmSel||tmSelM.size)&&!tmDrw){e.preventDefault();tmDelSel()}
   else if(e.key==="Escape"){tmFlyClose();tmSelM.clear();tmBox=null;if(tmDrw){const id=tmMid();tmL[id]=(tmL[id]||[]).filter(l=>l.id!==tmDrw.id);tmDrw=null}tmMeas=null;tmSel=null;tmSetTool("cur");tmSyncLt();tmSched()}
  });
  if(typeof ResizeObserver==="function")new ResizeObserver(()=>tmSched()).observe($("tmcw"));else addEventListener("resize",tmSched);
  // Пошук
  $("tmsym").onclick=()=>tmSOpen("");
- $("tmsi").addEventListener("input",()=>{tmSI=0;tmSRender()});
+ $("tmsi").addEventListener("input",e=>{const i=$("tmsi"),v=tmLat(i.value);if(v!==i.value&&!e.isComposing){const a=i.selectionStart;i.value=v;i.setSelectionRange(a,a)}tmSI=0;tmSRender()});
  $("tmsx").onclick=tmSClose;
  $("tms").addEventListener("pointerdown",e=>{if(e.target.id==="tms")tmSClose()});
  $("tmsfl").onclick=e=>{const b=e.target.closest("[data-sf]");if(!b)return;tmSF=b.dataset.sf;[...$("tmsfl").children].forEach(c=>c.classList.toggle("on",c.dataset.sf===tmSF));tmSI=0;tmSRender();$("tmsi").focus()};
@@ -3936,6 +4183,17 @@ function tmUiInit(){
 }
 function tmPick(s){
  if(tmDrw)tmEndDraw();if(tmPdL)tmPdClose(true);tm.sym=s;tmSel=null;tmSelM.clear();tmBox=null;tmMeas=null;tmHov=null;tmSave();tmList();tmHead();tmChart();
+}
+// Кнопка на графіку токена в «Парах»: той самий ф'ючерс Binance на тому самому таймфреймі в Терміналі (ck — "A/B#a" або "A/B#b")
+function openTerm(ck){
+ const[k,x]=ck.split("#");if(!x)return;
+ const[a,b]=k.split("/");tmGo((x==="a"?a:b)+"USDT",TM_PIV[ctf[k]||tf]);
+}
+// fs — ф'ючерс Binance (SOLUSDT). Є у списках Термінала — беремо той запис, щоб він підсвітився (поки ціни не завантажились, шукаємо за назвою)
+function tmGo(fs,iv){
+ const L=tm.g.flatMap(g=>g.s),s=L.find(q=>{const r=tmRes(q);return !r.pend&&tmIdOf(r)==="bf:"+fs})||(tmAt?null:L.find(q=>!q.includes(":")&&!TM_IDX[q]&&!TM_DVS[q]&&tmBase(q)===fs))||"BINANCE:"+fs+".P";
+ if(!tmUi)tmUiInit();if(tmDrw)tmEndDraw();if(TM_IV.some(x=>x[0]===iv))tm.iv=iv;
+ tmPick(s);showView("terminal");scrollTo(0,0);
 }
 // Опит цін списку (лише поки відкритий термінал). Частота:
 //  2 с — ціни всіх ф'ючерсів Binance легким запитом ticker/price (вага 2);
@@ -3996,7 +4254,7 @@ function tmShow(){
  tmList();tmHead();tmApR();tmPoll();
  if(tmAt)tmChart();else{$("tmmain").classList.remove("tv");tmSched()}
 }
-setInterval(()=>{if(tmOn&&!passive&&!document.hidden)tmPoll()},2000);
+setInterval(()=>{if(tmOn&&!document.hidden)tmPoll()},2000);
 setInterval(()=>{tmTail()},2000);
 // Перевірка сповіщень термінала. Браузер у фоновій вкладці гальмує таймери (до разу на хвилину),
 // тому перевірки також запускаються з кожного повідомлення WebSocket Pairs Desk (через обгортку runAlerts, код Pairs Desk не змінено)
@@ -4004,36 +4262,146 @@ let tmBgA=0,tmBgI=0;
 function tmBg(){if(tgMuted)return;const n=Date.now();if(n-tmBgA>=5000){tmBgA=n;tmCheckAl()}if(n-tmBgI>=10000){tmBgI=n;tmCheckIA()}}
 {const _ra=runAlerts;runAlerts=function(){_ra();try{tmBg()}catch(e){}}}
 setInterval(tmBg,2500);
-$("vtabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b&&b.dataset.v!==curView)showView(b.dataset.v)};
-// Журнал змінили в іншій вкладці браузера: оновлюємо, щоб стара копія не перезаписала нові записи
-addEventListener("storage",e=>{
- if(e.key!=="tj-v2"||!jLoaded)return;
- if(curView!=="journal")jStale=true;
- else if(document.hidden||!document.hasFocus())loadJ();
-});
-// Одна активна вкладка: друга не пише дані й не надсилає сповіщень. Позначка стара, якщо їй понад 90 с (фонові вкладки гальмуються)
-const tabId=uid();
-const tabRead=()=>{try{return JSON.parse(localStorage.getItem("pdtab")||"null")}catch(e){return null}};
-const tabWrite=()=>{try{localStorage.setItem("pdtab",JSON.stringify({id:tabId,t:Date.now()}))}catch(e){}};
-function goPassive(){
- if(passive)return;passive=frozenStore=true;clearTimeout(wt);if(ws){ws.onclose=null;ws.onmessage=null;ws.close()}
- const o=document.createElement("div");o.id="tabov";o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center";
- o.innerHTML='<b>Trading tools уже відкрито в іншій вкладці</b><span>Щоб дані не перезаписувались, а сповіщення не дублювались, працює лише одна вкладка.</span><button class="go" type="button" style="max-width:260px">Працювати тут</button>';
- o.querySelector("button").onclick=()=>{try{sessionStorage.setItem("pdtake","1")}catch(e){}location.reload()};
- document.body.appendChild(o);
+// Розділи — справжні посилання: колесико, Ctrl+клік чи меню правої кнопки відкривають їх у новій вкладці
+$("vtabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b||newTab(e))return;e.preventDefault();if(b.dataset.v!==curView)showView(b.dataset.v)};
+// ---------- Дані, спільні для всіх вкладок (як це працює — див. shIn / shOut) ----------
+let shRq=false;
+const shDesk=()=>{dirty=true;if(shRq||document.hidden||curView!=="desk")return;shRq=true;raf(()=>{shRq=false;if(ctlHover)sched();else hitRender()})};
+// Інша вкладка додала пари чи сповіщення: довантажуємо потрібні свічки й підписуємось на їхні ціни
+function shNeed(){
+ if(!deskLive())return;const go=()=>{ensAll();syncWS()};
+ if(passive&&kNeed().length>12)setTimeout(()=>askK().then(go),3000);else go(); // багато нових пар одразу — свічки дасть головна вкладка, коли завантажить
 }
-let beatT=0;
+function shPairs(){
+ const H=new Set(pairs.map(p=>p.a+"/"+p.b)),no=ck=>!H.has(ck.split("#")[0]);
+ [open,histOpen,forceShow].forEach(s=>[...s].forEach(k=>{if(no(k))s.delete(k)}));[ctf,vmode].forEach(o=>Object.keys(o).forEach(k=>{if(no(k))delete o[k]}));
+ if(selLine&&no(selLine.k))selLine=null;if(tool&&no(tool))tool=null;if(entryMode&&no(entryMode.k))entryMode=null;if(bellOpen&&no(bellOpen.k))bellOpen=null;
+ frozen=lastSnap=null;shNeed();shDesk();
+}
+const shObj=(k,g,a)=>shReg(k,{g,s:v=>{into(g(),v)},a}),shSet=(k,S,a)=>shReg(k,{g:()=>[...S],s:v=>{S.clear();v.forEach(x=>S.add(x))},a});
+const shTg=()=>{if(!["tgt","tgc","tga"].includes((document.activeElement||{}).id))loadTgUI()};
+shObj("pd3",()=>pairs,shPairs);shObj("pd3fav",()=>favs,shDesk);shObj("pd3new",()=>newKeys,shDesk);shSet("pd3seen",seen,shDesk);
+shObj("pd3lines",()=>lines,()=>{if(selLine&&!getLine(selLine.k,selLine.id))selLine=null;syncTb();sched();shDesk()});
+// jr: рядок у журнал дописує та вкладка, де поставили вхід (або його вже дописано) — тут не повторюємо
+shReg("pd3pos",{g:()=>pos,s:v=>{into(pos,v);Object.values(pos).forEach(q=>{if(q.ins.length)q.jr=true})},a:()=>{sched();shDesk()}});
+shObj("pd3hist",()=>hist,()=>{jRes();if(!hpop.hidden)renderHist();sched();shDesk()});
+shObj("pd3jm",()=>jMap);shObj("pd3jq",()=>jQ,()=>flushJ());
+[["pd3ba",()=>ba],["pd3sa",()=>sa],["pd3ia",()=>ia]].forEach(([k,g])=>shObj(k,g,()=>{shNeed();sched();shDesk()}));
+shObj("pd3fired",()=>fired,shDesk);shSet("pd3excl",excl,()=>renderExcl());
+shReg("pd3sect",{g:()=>sect,n:v=>({on:false,cats:[],...v}),s:v=>{into(sect,v)},a:()=>renderSect()});
+shReg("pdone",{g:()=>one,n:v=>({on:false,t:"",...v}),s:v=>{into(one,v)},a:()=>oneUI()});
+shReg("pd3cfg",{g:()=>{const o={};CFG_IDS.forEach(id=>o[id]=$(id).value);return o},n:v=>{const o={};CFG_IDS.forEach(id=>o[id]=v[id]!=null&&v[id]!==""?String(v[id]):$(id).value);return o},s:v=>CFG_IDS.forEach(id=>{if(v[id]!==$(id).value)$(id).value=v[id]}),a:()=>{cA.fix();cB.fix();shDesk()}});
+shReg("pd3tg",{g:()=>tg,n:v=>({token:"",chat:"",sig:true,api:"",s1d:true,s1w:true,sfav:false,...v}),s:v=>{into(tg,v)},a:shTg});
+shObj("pd3sig",()=>sigSt);shObj("pd3day",()=>sentDay);shObj("pd3q",()=>alertQ);
+// Термінал: символ і таймфрейм (sym, iv) у кожної вкладки свої, решта спільне
+shReg("pd3term",{g:()=>tm,n:v=>tmLoad({...v,sym:tm.sym,iv:tm.iv}),s:v=>{into(tm,{...v,sym:tm.sym,iv:tm.iv})},a:()=>{
+ if(!tmUi)return;$("vterm").classList.toggle("wide",!!tm.wide);if(!tmFly)tmTools();tmInd();
+ if(tmOn){tmList();tmHead();if(!$("tmap").hidden)tmApR();tmSched()}}});
+shObj("pd3tl",()=>tmL,()=>{if(tmSel&&!tmGetL(tmSel)){tmSel=null;tmSyncLt()}if(tmOn)tmAlChanged();else tmApCnt()});
+addEventListener("storage",e=>{
+ const k=e.key;
+ if(k===null)shAll();
+ else if(k.startsWith("pdv.")){const o=pj(e.newValue).v,a=SHO[k.slice(4)]||(SHO[k.slice(4)]=[]);if(Array.isArray(o)){a.push(o);if(a.length>40)a.shift()}}
+ else if(SH[k])shIn(k,e.newValue);
+ else if(k==="pd3chat"){const f=()=>{chatSync();shTg()};if(lsRaw(k)==null)setTimeout(f,500);else f()}
+ else if(k==="pdmute"){tgMuted=lsRaw(k)==="1";$("cmute").checked=tgMuted}
+ else if(k==="pdhold")shHold=Date.now();
+ else if(k==="pdtab")tabEvt();
+});
+// ---------- Кілька вкладок: одна головна, решта додаткові ----------
+// Головна веде Telegram-сповіщення, хмару, ордери Binance і записи в журнал; решта (додаткові) — повноцінні вкладки з тими самими даними.
+// pdtab={id,t,v:2}: позначка головної, поновлюється раз на 5 с. bye — головну закривають або перезавантажують: через 4 с її місце займає інша.
+// Стара, якщо їй понад 90 с (фонові вкладки гальмуються). Без v — сторінку відкрито у версії, де працювала лише одна вкладка: місце забираємо одразу.
+const TAB_OLD=90000,TAB_BYE=4000;
+let tabId=uid();
+const tabRead=()=>{try{return JSON.parse(localStorage.getItem("pdtab")||"null")}catch(e){return null}};
+const tabWrite=x=>{try{localStorage.setItem("pdtab",JSON.stringify({id:tabId,t:Date.now(),v:2,...x}))}catch(e){}};
+const tabFree=o=>!o||o.id===tabId||typeof o.t!=="number"||!o.v||Math.abs(Date.now()-o.t)>=(o.bye?TAB_BYE:TAB_OLD);
+const bxNow=()=>typeof bxBusy!=="undefined"&&bxBusy; // зараз відправляється ордер — роль головної не віддаємо
+let beatT=0,claimT=null,claimAt=0,claimAsk=false;
 function beat(){
- if(passive||Date.now()-beatT<5000)return;beatT=Date.now();
- const o=tabRead();if(o&&o.id!==tabId&&Date.now()-o.t<90000){goPassive();return}
+ const n=Date.now();
+ if(passive){if(n-beatT<1000)return;beatT=n;if(claimT){if(n-claimAt>=400)tabWin()}else if(tabFree(tabRead()))tabClaim();return}
+ if(n-beatT<5000)return;beatT=n;
+ const o=tabRead();if(o&&o.id!==tabId&&!o.bye&&!tabFree(o)&&!bxNow()){goExtra();return}
  tabWrite();
 }
-addEventListener("storage",e=>{if(e.key==="pdtab"&&e.newValue){try{if(JSON.parse(e.newValue).id!==tabId)goPassive()}catch(x){}}});
-addEventListener("pagehide",()=>{const o=tabRead();if(!passive&&o&&o.id===tabId)try{localStorage.removeItem("pdtab")}catch(e){}});
+// Стати головною: ставимо свою позначку й за мить перевіряємо, що її ніхто не перебив
+function tabClaim(ask){
+ clearTimeout(claimT);claimAsk=!!ask;claimAt=Date.now();tabWrite();claimT=setTimeout(tabWin,400);
+}
+function tabWin(){clearTimeout(claimT);claimT=null;claimAsk=false;const o=tabRead();if(o&&o.id===tabId)goMain()}
+function tabEvt(){
+ const o=tabRead();if(!o||o.id===tabId)return;
+ if(passive){
+  if(claimT){clearTimeout(claimT);claimT=null;if(claimAsk&&o.busy)note("Головна вкладка саме працює з ордером Binance. Закінчіть там і спробуйте ще раз.");claimAsk=false}
+  return;
+ }
+ if(!o.v){tabWrite();return} // сторінка старої версії побачить нашу позначку й зупиниться сама
+ if(o.bye)return;
+ if(bxNow()){tabWrite({busy:1});return}
+ goExtra();
+}
+const tabUi=()=>{$("xtab").hidden=!passive};
+function goMain(){
+ if(!passive)return;passive=false;beatT=Date.now();tabWrite();tabUi();shAll();
+ const was=deskOn;deskOn=true;if(was){ensAll();syncWS()}else syncAll();
+ loadU().then(()=>{cA.fix();cB.fix()});
+ dispatchEvent(new Event("pdmain"));note("Тепер ця вкладка головна: Telegram-сповіщення, хмара й ордери Binance працюють звідси.");
+}
+function goExtra(){
+ if(passive)return;passive=true;deskOn=true;beatT=Date.now();tabUi();
+ dispatchEvent(new Event("pdextra"));note("Головною стала інша вкладка. Тут працює все, крім ордерів Binance.");
+}
+$("xtabb").onclick=()=>tabClaim(true);
+// Додаткова вкладка бере вже завантажені свічки й список токенів у головної, щоб кілька вкладок не впирались у ліміт запитів Binance і CoinGecko
+let bc=null;const askW={},pgId=location.href.split(/[?#]/)[0];try{bc=new BroadcastChannel("pdtabs")}catch(e){}
+const kNeed=()=>[...streamSet()].filter(k=>!K[k]||!K[k].length);
+const uPack=()=>({U,ALLS,avail:avail?[...avail]:null,cg2f,hasCG});
+const uSend=()=>{if(bc&&!passive&&U.length)try{bc.postMessage({m:"u",p:pgId,u:uPack()})}catch(e){}};
+function uTake(u){U=u.U;ALLS=u.ALLS;avail=u.avail?new Set(u.avail):null;cg2f=u.cg2f;hasCG=u.hasCG;UM={};U.forEach(x=>UM[x.sym]=x);cA.fix();cB.fix();dirty=true}
+function askK(){return new Promise(res=>{
+ const keys=kNeed();if(!bc||!passive||(!keys.length&&U.length)){res();return}
+ const n=uid(),t=setTimeout(()=>{delete askW[n];res()},1500);askW[n]=()=>{clearTimeout(t);delete askW[n];res()};
+ try{bc.postMessage({m:"k?",p:pgId,n,keys})}catch(e){askW[n]()}
+})}
+if(bc)bc.onmessage=e=>{const d=e.data;if(!d||d.p!==pgId)return;
+ if(d.m==="k?"&&!passive){const o={};if(fresh())d.keys.forEach(k=>{if(K[k]&&K[k].length)o[k]=K[k]});try{bc.postMessage({m:"k",p:pgId,n:d.n,K:o,u:uPack()})}catch(x){}}
+ else if(d.m==="k"&&askW[d.n]){Object.keys(d.K).forEach(k=>{if(!K[k]||!K[k].length){K[k]=d.K[k];bad.delete(k)}});if(d.u.U.length&&(!U.length||!hasCG))uTake(d.u);askW[d.n]()}
+ else if(d.m==="u"&&passive)uTake(d.u);
+};
+// Перше відкриття «Пар» у додатковій вкладці
+function deskStart(){
+ if(deskOn)return;deskOn=true;setSt("warn","Завантаження…");
+ askK().then(()=>{connect();ensAll();if(!U.length)loadU().then(()=>{cA.fix();cB.fix()});dirty=true});
+}
+addEventListener("pagehide",()=>{const o=tabRead();if(!passive&&o&&o.id===tabId){ssSet("pdtid",tabId);tabWrite({bye:1})}}); // номер — щоб після оновлення сторінки головною лишилась ця ж вкладка
 addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
-let take=false;try{take=sessionStorage.getItem("pdtake")==="1";sessionStorage.removeItem("pdtake")}catch(e){}
-if(take)tabWrite();else beat();
-if(!passive){try{const sv=JSON.parse(localStorage.getItem("pd3view")||'""');if(sv==="journal"||sv==="terminal")showView(sv)}catch(e){}loadU().then(()=>{cA.fix();cB.fix()});setInterval(()=>{if(!passive)loadU()},300000);syncAll()}
+// Клік з Ctrl / Shift / колесиком: посилання відкриває сам браузер (нова вкладка чи вікно)
+function newTab(e){return !!(e.ctrlKey||e.metaKey||e.shiftKey||e.button)}
+// Посилання на розділ чи графік: #v=terminal&s=SOLUSDT&iv=60. Після відкриття адреса очищається, щоб оновлення сторінки не повертало сюди ж
+function goHash(){
+ if(!/^#v=/.test(location.hash))return false;const q=new URLSearchParams(location.hash.slice(1)),v=q.get("v"),s=q.get("s")||"";
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ if(v==="terminal"&&/^[\p{L}\p{N}_]{2,40}$/u.test(s))tmGo(s,q.get("iv"));else showView(v);
+ return true;
+}
+addEventListener("hashchange",goHash);
+{
+ const o=tabRead();
+ // Цю ж вкладку щойно оновили, і вона була головною — лишається головною
+ const id=ssGet("pdtid");try{sessionStorage.removeItem("pdtid")}catch(e){}
+ if(id&&o&&o.id===id&&o.bye)tabId=id;
+ if(tabFree(o))tabWrite();else passive=true;
+ beatT=Date.now();tabUi();
+ if(!goHash()){const sv=pj(ssGet("pd3view")||lsRaw("pd3view")).v;if(sv==="journal"||sv==="terminal")showView(sv);else tabTitle()}
+ // Своє — запам'ятати одразу: якщо інша вкладка змінить таймфрейм чи розділ, ця після оновлення лишиться на своєму
+ if(!frozenStore){ssSet("pd3view",JSON.stringify(curView));ssSet("pd3tf",tf);ssSet("pdtm",JSON.stringify([tm.sym,tm.iv]))}
+ if(!passive){loadU().then(()=>{cA.fix();cB.fix()});syncAll()}
+ else if(curView==="desk")deskStart();
+ else setSt("long","Працює");
+ setInterval(()=>{if(!passive)loadU()},300000);
+}
 </script>
 <!-- BINANCE: ордери з вкладки «Пари» -->
 <style>
@@ -4085,8 +4453,12 @@ let bxCfg={on:false,url:"http://127.0.0.1:8899",tok:"",amt:{},sep:{},amtA:{},amt
 try{const f=JSON.parse(localStorage.getItem("pdbx")||"null");if(f&&typeof f==="object"&&!Array.isArray(f))bxCfg={...bxCfg,...f}}catch(e){}
 ["amt","sep","amtA","amtB","frac"].forEach(x=>{if(!bxCfg[x]||typeof bxCfg[x]!=="object")bxCfg[x]={}});
 let bxOpenK=null; // для якої пари відкрите меню Binance
-const bxSave=()=>{try{localStorage.setItem("pdbx",JSON.stringify(bxCfg))}catch(e){}};
-let bxBusy=false;
+const bxSave=()=>{try{lsSet("pdbx",JSON.stringify(bxCfg))}catch(e){}};
+// Налаштування Binance спільні для всіх вкладок цього браузера
+shReg("pdbx",{g:()=>bxCfg,n:v=>({on:false,url:"http://127.0.0.1:8899",tok:"",amt:{},sep:{},amtA:{},amtB:{},frac:{},last:"",...v}),s:v=>{into(bxCfg,v)},a:()=>{
+ const f=(i,p,v)=>{const e=$(i);if(e&&document.activeElement!==e)e[p]=v};f("bxon","checked",!!bxCfg.on);f("bxurl","value",bxCfg.url||"");f("bxtok","value",bxCfg.tok||"");shDesk()}});
+let bxBusy=false,bxBusyK=null; // bxBusyK — пара, для якої зараз виконується дія на Binance
+function bxHold(k){return bxBusy&&bxBusyK===k}
 const bxEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const bxSym=t=>t+"USDT",bxTk=s=>s.replace(/USDT$/,"");
 const bxCid=()=>"pd"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -4097,7 +4469,8 @@ function bxFloor(x,step){const st=+step;if(!(st>0)||!(x>0))return "0";const n=Ma
 const bxRefresh=()=>{dirty=true;try{if(!editing())render()}catch(e){}};
 function bxReady(){
  if(!bxCfg.on){note("Ордери Binance вимкнені: «Налаштування → Binance».");return false}
- if(passive||frozenStore){note("Ця вкладка зараз неактивна (сторінка відкрита ще десь) — ордери звідси не відправляються.");return false}
+ if(passive){note("Ордери Binance відправляє лише головна вкладка. Натисніть «Зробити головною» вгорі сторінки й повторіть.");return false}
+ if(frozenStore){note("Сторінка саме перезавантажується — ордер не відправлено. Повторіть за мить.");return false}
  if(!bxCfg.tok){note("Вставте код програми в «Налаштування → Binance».");return false}
  if(bxBusy){note("Binance: попередня дія ще виконується.");return false}
  return true;
@@ -4111,6 +4484,8 @@ async function bxApi(op,extra,ms){
  let j=null;try{j=await r.json()}catch(e){}
  if(r.status===401)throw new Error("програма не прийняла код. Вставте код з файлу «код-для-сайту.txt» у «Налаштування → Binance»");
  if(r.status===403)throw new Error("програма відхилила запит з цієї сторінки");
+ // Програма впала посеред дії: ордери могли вже піти на біржу, тож це «невідомо» (bxExec допитає їх), а не відмова
+ if(r.status>=500)throw new Error(j&&j.err||"помилка програми (HTTP "+r.status+")");
  if(!j)throw new Error("дивна відповідь програми (HTTP "+r.status+")");
  return j;
 }
@@ -4129,9 +4504,18 @@ const bxNetTag=n=>n==="real"?`<span class="bxreal">РЕАЛЬНИЙ рахуно
 // Усі ноги пари на біржі за записами сайту
 function bxLegsOf(q){const out=[];if(!q)return out;[...(q.ins||[]),...(q.outs||[])].forEach(z=>{if(z&&z.bx&&Array.isArray(z.bx.legs))out.push(...z.bx.legs)});(q.bxAdj||[]).forEach(l=>out.push(l));return out}
 function bxNet(k){const m={};bxLegsOf(pos[k]).forEach(l=>{m[l.s]=(m[l.s]||0)+bxNum(l.q)*(l.side==="BUY"?1:-1)});Object.keys(m).forEach(s=>{if(Math.abs(m[s])<1e-9)delete m[s]});return m}
+// Відкрите на біржі за записами сайту — текстом для запитань («SOL +0,5, AVAX -2,5»); порожньо — нічого
+const bxQty=n=>Object.keys(n).map(x=>`${bxTk(x)} ${n[x]>0?"+":""}${bxNf(n[x])}`).join(", ");
+function bxOpenTxt(k){return bxQty(bxNet(k))}
+function bxLegTxt(L){const n={};(L||[]).forEach(l=>{n[l.s]=(n[l.s]||0)+bxNum(l.q)*(l.side==="BUY"?1:-1)});return bxQty(n)}
+// Угоду на біржі завжди має бути видно: якщо пару тим часом прибрали чи перевернули в іншій вкладці — повертаємо її у список
+function bxSee(k){
+ const[a,b]=k.split("/");if(!Object.keys(bxNet(k)).length||pairs.some(p=>p.a===a&&p.b===b))return;
+ pairs.push({a,b,m:1});save();try{syncAll()}catch(e){}note(`Пару ${k} повернуто у список: на Binance для неї є відкрита позиція.`);
+}
 function bxCloseGuard(k){
- const n=bxNet(k),s=Object.keys(n);if(!s.length)return true;
- return confirm(`За записами сайту на Binance ще відкрито: ${s.map(x=>`${bxTk(x)} ${n[x]>0?"+":""}${bxNf(n[x])}`).join(", ")}.\n\n«Закрити угоду» лише переносить угоду в історію на сайті. На Binance нічого не закриється.\n\nПеренести в історію?`);
+ const tx=bxOpenTxt(k);if(!tx)return true;
+ return confirm(`За записами сайту на Binance ще відкрито: ${tx}.\n\n«Закрити угоду» лише переносить угоду в історію на сайті. На Binance нічого не закриється.\n\nПеренести в історію?`);
 }
 // Меню по центру кнопки; якщо вилазить за край екрана — зсуваємо всередину
 let bxPopDx=0; // зсув меню (px); меню перемальовується з цінами, тому зсув пам'ятаємо і вписуємо в HTML
@@ -4147,7 +4531,7 @@ async function bxPosLoad(k,p){
   let j=await bxApi("positions",{symbols:syms},15000),rows;
   if(j&&!j.ok&&/невідома команда/.test(j.err||"")){ // стара програма: беремо з «info»
    j=await bxApi("info",{symbols:syms},20000);if(!j.ok)throw new Error(j.err||"помилка");
-   rows=[];syms.forEach(s=>{const e=j.symbols&&j.symbols[s];(e&&e.pos||[]).forEach(x=>{if(Math.abs(bxNum(x.amt))>1e-12){const mk=bxNum(e.price);rows.push({s,side:x.side,amt:x.amt,entry:x.entry,mark:mk,upnl:(mk-bxNum(x.entry))*bxNum(x.amt),lev:x.lev,mt:x.mt,old:1})}})});
+   rows=[];syms.forEach(s=>{const e=j.symbols&&j.symbols[s],pe=bxPErr(e);if(pe)throw new Error(`${bxTk(s)}: ${pe}`);(e&&e.pos||[]).forEach(x=>{if(Math.abs(bxNum(x.amt))>1e-12){const mk=bxNum(e.price);rows.push({s,side:x.side,amt:x.amt,entry:x.entry,mark:mk,upnl:(mk-bxNum(x.entry))*bxNum(x.amt),lev:x.lev,mt:x.mt,old:1})}})});
   }else{if(!j.ok)throw new Error(j.err||"помилка");rows=(j.rows||[]).filter(r=>syms.includes(r.s));c.err=j.err||""}
   c.rows=rows;if(!j.err)c.err="";
  }catch(e){c.err=e.message}
@@ -4241,7 +4625,7 @@ const bxTbl=out=>`<table class="bxt"><tr><th>Токен</th><th>Дія</th><th>�
 const bxLeg=(x,t)=>({s:x.o.symbol,side:x.o.side,q:String(x.ord.executedQty),p:x.p,oid:x.ord.orderId,t,...(x.fee?{fee:x.fee}:{}),...(x.approx?{approx:1}:{})});
 // Результат у $ за всіма ногами пари на біржі (продали − купили − комісія); лише коли все закрито
 function bxPnl(q){const L=bxLegsOf(q);if(!L.length)return null;const m={};let c=0;L.forEach(l=>{const v=bxNum(l.q)*bxNum(l.p);c+=l.side==="SELL"?v:-v;c-=bxNum(l.fee);m[l.s]=(m[l.s]||0)+bxNum(l.q)*(l.side==="BUY"?1:-1)});if(Object.values(m).some(v=>Math.abs(v)>1e-9))return null;return +c.toFixed(2)}
-function bxAdj(k,legs){const q=posOf(k);q.bxAdj=(q.bxAdj||[]).concat(legs);saveP()}
+function bxAdj(k,legs){const q=posOf(k);q.bxAdj=(q.bxAdj||[]).concat(legs);saveP();bxSee(k)}
 // Записати вхід або вихід у «Пари»: ціна пари = середня ціна A / середня ціна B з біржі
 function bxRecord(k,kind,dir,out,meta){
  const[a,b]=k.split("/"),A=out.find(x=>x.o.symbol===bxSym(a)),B=out.find(x=>x.o.symbol===bxSym(b)),t=Date.now();
@@ -4260,7 +4644,7 @@ function bxRecord(k,kind,dir,out,meta){
   bx.f=+meta.f.toFixed(4);
   q.outs.push({id:uid(),p,t,w,bx});
  }
- saveP();dirty=true;try{sched()}catch(e){}return p;
+ saveP();bxSee(k);dirty=true;try{sched()}catch(e){}return p;
 }
 // Після відправки: усе виконалось — записати; частково — вирішує користувач
 async function bxAfter(k,kind,dir,out,meta){
@@ -4284,13 +4668,13 @@ async function bxAfter(k,kind,dir,out,meta){
    return;
   }
   // Частково або невідомо — сигнал і вибір користувача
-  note(`⚠ Binance: ${nm.toLowerCase()} виконано лише частково! Потрібне ваше рішення.`);
+  note(ok.length?`⚠ Binance: ${nm.toLowerCase()} виконано лише частково! Потрібне ваше рішення.`:`⚠ Binance: невідомо, чи дійшли ордери (${nm.toLowerCase()}). Потрібне ваше рішення.`);
   const btns=[];
   if(unk.length)btns.push({t:"Перевірити ще раз",v:"recheck"});
   if(fl.length)btns.push({t:fl.length>1?"Повторити ноги, що не пройшли":"Повторити ногу, що не пройшла",v:"retry"});
   if(kind==="in"&&ok.length)btns.push({t:ok.length>1?"Закрити виконані ноги":"Закрити виконану ногу",v:"close",red:true});
   btns.push({t:"Нічого не робити",v:"none",alt:true,f:true});
-  const ch=await bxModal(`<h3 class="bxerr">⚠ ${nm}: виконано не все · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(out)}<p class="bxwarn">Пара зараз <b>не збалансована</b>: ${kind==="in"?"відкрито лише частину ніг":"закрито лише частину ніг"}.${unk.length?" Для ордерів «НЕВІДОМО» біржа ще не відповіла — перевірте їх на Binance, перш ніж повторювати.":""}</p><p>Що робити далі, вирішуєте ви:</p><p>${fl.length?"• <b>Повторити</b> — ще раз ринковий ордер для ноги, що не пройшла.<br>":""}${kind==="in"&&ok.length?"• <b>Закрити виконані</b> — ринковий reduce-only ордер, щоб прибрати те, що встигло відкритись.<br>":""}• <b>Нічого не робити</b> — сайт запам'ятає, що виконалось (вхід/вихід у «Пари» не запишеться), далі дієте самі на Binance.</p>`,btns);
+  const ch=await bxModal(`<h3 class="bxerr">⚠ ${nm}: ${ok.length?"виконано не все":"невідомо, чи виконано"} · ${bxEsc(k)} ${bxNetTag(meta.net)}</h3>${bxTbl(out)}<p class="bxwarn">${ok.length?`Пара зараз <b>не збалансована</b>: ${kind==="in"?"відкрито лише частину ніг":"закрито лише частину ніг"}.`:"Жодного підтвердження немає, але ордери <b>могли виконатись</b>."}${unk.length?" Для ордерів «НЕВІДОМО» біржа ще не відповіла — перевірте їх на Binance, перш ніж повторювати.":""}</p><p>Що робити далі, вирішуєте ви:</p><p>${fl.length?"• <b>Повторити</b> — ще раз ринковий ордер для ноги, що не пройшла.<br>":""}${kind==="in"&&ok.length?"• <b>Закрити виконані</b> — ринковий reduce-only ордер, щоб прибрати те, що встигло відкритись.<br>":""}• <b>Нічого не робити</b> — сайт запам'ятає, що виконалось (вхід/вихід у «Пари» не запишеться), далі дієте самі на Binance.</p>`,btns);
   if(ch==="recheck"){for(let i=0;i<out.length;i++)if(out[i].state==="unknown")out[i]=await bxFind(out[i].o,out[i].err);continue}
   if(ch==="retry"){
    const list=fl.map(x=>({...x.o,cid:bxCid()}));note("Binance: повторюю…");
@@ -4319,6 +4703,8 @@ async function bxPrep(syms){
  const inf=await bxApi("info",{symbols:syms});if(!inf.ok)throw new Error(inf.err||"помилка даних символів");
  return{st,inf:inf.symbols||{}};
 }
+// Програма не змогла прочитати позицію (posErr) — це НЕ «позиції немає»: за такою відповіддю нічого не вирішуємо
+const bxPErr=i=>{if(!i||i.posErr==null)return "";let t=String(i.posErr);try{const j=JSON.parse(t);if(j&&j.msg)t=j.msg}catch(e){}return(t||"немає відповіді").slice(0,160)};
 const bxPosAmt=(i,dual,long)=>{const a=(i&&i.pos)||[];if(dual){const r=a.find(x=>x.side===(long?"LONG":"SHORT"));return r?bxNum(r.amt):0}const r=a.find(x=>x.side==="BOTH")||a[0];return r?bxNum(r.amt):0};
 const bxLev=i=>{const r=i&&i.pos&&i.pos[0];return r?`${bxEsc(r.lev)}× ${r.mt==="isolated"?"isolated":"cross"}`:"—"};
 const bxHave=(i,dual)=>{const a=((i&&i.pos)||[]).filter(x=>bxNum(x.amt));return a.length?a.map(x=>`${bxNum(x.amt)>0?"+":""}${bxNf(x.amt)}${dual?" "+x.side:""}`).join(", "):"—"};
@@ -4334,7 +4720,7 @@ async function bxOpen(k){
  const one=bxAmt(bxCfg.amt[k]!=null&&bxCfg.amt[k]!==""?bxCfg.amt[k]:bxCfg.last);
  const tA=sep?bxAmt(bxCfg.amtA[k]):one,tB=sep?bxAmt(bxCfg.amtB[k]):one;
  if(!(tA>0)||!(tB>0)){note(sep?`Binance: вкажіть суму в $ і для ${a}, і для ${b}.`:"Binance: вкажіть суму в $ на кожну ногу.");return}
- bxBusy=true;bxRefresh();
+ bxBusy=true;bxBusyK=k;bxRefresh();
  try{
   const{st,inf}=await bxPrep([sA,sB]);
   const errs=[],L={[sA]:{s:sA,side:"BUY",t:tA},[sB]:{s:sB,side:"SELL",t:tB}};
@@ -4367,6 +4753,7 @@ async function bxOpen(k){
   const warn=[];
   // Пару перевернули (⇄) після входу: «Відкрити» купить A і продасть B — це протилежний бік до вже відкритої позиції
   {const q0=pos[k],n0=bxNet(k);if(q0&&q0.inv&&(Object.keys(n0).length||q0.ins.length))warn.push(`<b>Пару перевернуто (⇄) після входу.</b> Відкрита угода — у протилежний бік (${bxEsc(b)}/${bxEsc(a)}). Ці ордери (купити ${bxEsc(a)}, продати ${bxEsc(b)}) ${Object.keys(n0).length?"підуть <b>проти</b> вже відкритої позиції на Binance":"підуть у протилежний бік до угоди"}, а вхід у «Пари» запишеться з неправильним напрямком. Якщо хотіли додати до позиції — скасуйте й поверніть пару кнопкою ⇄.`)}
+  {const pe=legs.filter(l=>bxPErr(l.i));if(pe.length)warn.push(`Не вдалося прочитати, чи вже є позиція: ${pe.map(l=>bxEsc(bxTk(l.s))).join(", ")}. Колонки «Плече» і «Вже є» для цих токенів неповні.`)}
   if(levs.size>1)warn.push("Плече або режим маржі на ногах різні.");
   if(legs.some(l=>bxPosAmt(l.i,st.dual,true)||bxPosAmt(l.i,st.dual,false)))warn.push("На Binance вже є позиція в одному з цих токенів (колонка «Вже є»). Нові ордери додадуться до неї.");
   if(st.usdt!=null&&tot>bxNum(st.usdt)*levMin(legs))warn.push("Можливо, не вистачить маржі (доступно "+bxNf(st.usdt,2)+" USDT).");
@@ -4382,20 +4769,21 @@ async function bxOpen(k){
   const out=await bxExec(legs.map(l=>({symbol:l.s,side:l.side,quantity:l.qs,cid:bxCid(),est:l.pr})));
   await bxAfter(k,"in",1,out,{net:st.net});
  }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p><p>Якщо помилка сталась до вікна підтвердження — ордери не відправлялись.</p>`,[{t:"OK",v:1,f:1}])}
- finally{bxBusy=false;bxRefresh()}
+ finally{bxBusy=false;bxBusyK=null;bxRefresh()}
 }
 const levMin=legs=>{let m=Infinity;legs.forEach(l=>{const r=l.i&&l.i.pos&&l.i.pos[0];const v=r?bxNum(r.lev):0;if(v>0&&v<m)m=v});return isFinite(m)?m:1};
 async function bxExit(k){
  if(!bxReady())return;
  const net=bxNet(k),syms=Object.keys(net);if(!syms.length){note("Binance: за записами сайту на біржі нічого не відкрито.");return}
  const f=Math.min(1,Math.max(0,+(bxCfg.frac[k]||0.5))),fl=f>=0.999?"усе":f>0.49&&f<0.51?"1/2":f>0.33&&f<0.34?"1/3":"1/4";
- bxBusy=true;bxRefresh();
+ bxBusy=true;bxBusyK=k;bxRefresh();
  try{
   const{st,inf}=await bxPrep(syms);
   const legs=[],errs=[],warn=[];
   syms.forEach(s=>{
    const i=inf[s],n=net[s],long=n>0;
    if(!i||i.missing){errs.push(`${bxTk(s)}: немає на ф'ючерсах Binance`);return}
+   if(bxPErr(i)){errs.push(`${bxTk(s)}: не вдалося прочитати позицію на Binance (${bxEsc(bxPErr(i))}). Повторіть за кілька секунд; якщо терміново — закрийте на самій Binance.`);return}
    let qs=f>=0.999?bxFloor(Math.abs(n)+1e-12,i.step):bxFloor(Math.abs(n)*f,i.step);
    const ex=bxPosAmt(i,st.dual,long);
    if(!ex||(ex>0)!==long){errs.push(`${bxTk(s)}: на Binance немає позиції ${long?"Long":"Short"} (сайт думає, що відкрито ${long?"+":""}${bxNf(n)}). Перевірте на Binance.`);return}
@@ -4415,16 +4803,17 @@ async function bxExit(k){
   const out=await bxExec(legs.map(l=>({symbol:l.s,side:l.side,quantity:l.qs,reduce:true,cid:bxCid(),est:l.pr})));
   await bxAfter(k,"out",0,out,{net:st.net,f});
  }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p><p>Якщо помилка сталась до вікна підтвердження — ордери не відправлялись.</p>`,[{t:"OK",v:1,f:1}])}
- finally{bxBusy=false;bxRefresh()}
+ finally{bxBusy=false;bxBusyK=null;bxRefresh()}
 }
 // Кнопки в парі (перехоплюються до загального обробника списку)
 // Звірити з Binance: підігнати записи сайту під реальні позиції токенів пари (на біржі нічого не змінюється)
 async function bxSyncEx(k){
  if(!bxReady())return;
  const[a,b]=k.split("/"),syms=[bxSym(a),bxSym(b)],net=bxNet(k);
- bxBusy=true;bxRefresh();
+ bxBusy=true;bxBusyK=k;bxRefresh();
  try{
-  const{st,inf}=await bxPrep(syms);
+  const{st,inf}=await bxPrep(syms),pe=syms.filter(s=>bxPErr(inf[s]));
+  if(pe.length){note("Binance: позиції прочитати не вдалося, записи сайту не змінено.");await bxModal(`<h3>Звірити не вдалося · ${bxEsc(k)} ${bxNetTag(st.net)}</h3>${pe.map(s=>`<p class="bxerr">${bxEsc(bxTk(s))}: не вдалося прочитати позицію на Binance (${bxEsc(bxPErr(inf[s]))}).</p>`).join("")}<p>Записи сайту не змінено. Спробуйте ще раз за кілька секунд.</p>`,[{t:"OK",v:1,f:1}]);return}
   const rows=syms.map(s=>{const i=inf[s];const ex=i&&!i.missing?(st.dual?bxPosAmt(i,true,true)+bxPosAmt(i,true,false):bxPosAmt(i,false,true)):0;const site=net[s]||0;const r=(i&&i.pos||[]).find(x=>bxNum(x.amt)),e=r?bxNum(r.entry):0;return{s,ex,site,d:ex-site,ep:e>0?e:bxNum(i&&i.price)}});
   const diff=rows.filter(r=>Math.abs(r.d)>1e-9);
   const tbl=`<table class="bxt"><tr><th>Токен</th><th>На Binance</th><th>За записами сайту</th></tr>${rows.map(r=>`<tr><td>${bxEsc(bxTk(r.s))}</td><td>${r.ex>0?"+":""}${bxNf(r.ex)}</td><td${Math.abs(r.d)>1e-9?' class="bxwarn"':""}>${r.site>0?"+":""}${bxNf(r.site)}</td></tr>`).join("")}</table>`;
@@ -4451,7 +4840,7 @@ async function bxSyncEx(k){
   }
   note(ch==="rec"?"Binance: вхід записано за цінами Binance.":"Binance: записи сайту звірено з біржею.");
  }catch(e){note("Binance: "+e.message);await bxModal(`<h3>Binance: помилка</h3><p class="bxerr">${bxEsc(e.message)}</p>`,[{t:"OK",v:1,f:1}])}
- finally{bxBusy=false;bxRefresh()}
+ finally{bxBusy=false;bxBusyK=null;bxRefresh()}
 }
 LST.addEventListener("click",e=>{
  const t=e.target.closest&&e.target.closest("[data-bxtg],[data-bxo],[data-bxx],[data-bxsep],[data-bxsync]");
@@ -4503,47 +4892,24 @@ const CFG={apiKey:"AIzaSyDTCmWri8brj3wl1Q-kLO815da8DD7qlhM",authDomain:"desk-db0
 const SKIP=new Set(["pd3tg","pd3q","pd3jq","pd3sig","pd3day","pd3view","pd3ctb","pd3sec","pd3col","pd3tf"]);
 const isSync=k=>!!k&&!SKIP.has(k)&&(k.startsWith("pd3")||k==="tj-v2"||k==="tj-hide");
 const $c=id=>document.getElementById(id);
-const h53=s=>{if(s==null)return null;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
+// h53 (хеш запису) — у головному скрипті
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const newSt=()=>({uid:null,h:{},t:{},d:{}});
-let st;try{st=JSON.parse(lsG("pdsync")||"null")}catch(e){}if(!st||typeof st!=="object"||!st.h)st=newSt();
+// st і bs читаємо наново щоразу, коли ця вкладка стає головною: доти хмару вела інша
+let st=null;
 const saveSt=()=>lsS("pdsync",JSON.stringify(st));
 // ---- Злиття змін двох пристроїв (напр., сторож вимкнув спрацьоване сповіщення, а на ПК тим часом додали вхід) ----
 // bs (pdsyncbase, лише в цьому браузері) — для кожного ключа остання версія, що точно була і тут, і в хмарі.
-// Зміни відносно неї з обох боків поєднуються по полях; елементи списків — за id; видалене з будь-якого боку лишається видаленим;
-// якщо одне й те саме поле змінили обидва — лишається версія цього пристрою.
-let bs={};try{const b=JSON.parse(lsG("pdsyncbase")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))bs=b}catch(e){}
+// Саме злиття (m3) — спільне з кількома вкладками, у головному скрипті.
+let bs={};
 const saveBs=()=>lsS("pdsyncbase",JSON.stringify(bs));
-// Після оновлення сторінки бази ще немає: беремо поточне значення, якщо воно вже збережене в хмарі
-if(st.uid){Object.keys(st.h).forEach(k=>{if(!(k in bs)&&!st.d[k]){const v=lsG(k);if(h53(v)===st.h[k])bs[k]=v}});saveBs()}
-const pj=s=>{if(s==null)return{ok:true,v:undefined};try{return{ok:true,v:JSON.parse(s)}}catch(e){return{ok:false}}};
-const isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x),jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-// «Ім'я» елемента списку: id; пара a/b; сповіщення BB (t+лінія); сповіщення на сигнал (t); список термінала (назва); рядок чи число — саме значення
-const idOf=x=>typeof x==="string"||typeof x==="number"?"v:"+x:isO(x)?(x.id!=null?"i:"+x.id:typeof x.a==="string"&&typeof x.b==="string"?"p:"+x.a+"/"+x.b:x.t!=null&&typeof x.ln==="string"?"b:"+x.t+"|"+x.ln:typeof x.t==="string"?"s:"+x.t:typeof x.n==="string"&&Array.isArray(x.s)?"g:"+x.n:null):null;
-const idsOk=a=>{const s=a.map(idOf);return s.every(x=>x!=null)&&new Set(s).size===s.length};
-function m3(b,l,r){
- if(jeq(l,r))return l;if(jeq(l,b))return r;if(jeq(r,b))return l;
- if(isO(l)&&isO(r)){
-  const B=isO(b)?b:{},o={};
-  new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{
-   const inL=k in l,inR=k in r,inB=k in B;
-   if(inL&&inR)o[k]=m3(B[k],l[k],r[k]);
-   else if(inL){if(!inB)o[k]=l[k]} // є в базі, а там видалили — видалено
-   else if(!inB)o[k]=r[k];
-  });
-  return o;
- }
- if(Array.isArray(l)&&Array.isArray(r)){
-  const bb=Array.isArray(b)?b:[];
-  if(idsOk(bb)&&idsOk(l)&&idsOk(r)){
-   const mb=new Map(bb.map(x=>[idOf(x),x])),ml=new Map(l.map(x=>[idOf(x),x])),mr=new Map(r.map(x=>[idOf(x),x])),out=[];
-   l.forEach(x=>{const i=idOf(x);if(mr.has(i))out.push(m3(mb.get(i),x,mr.get(i)));else if(!mb.has(i))out.push(x)});
-   r.forEach(x=>{const i=idOf(x);if(!ml.has(i)&&!mb.has(i))out.push(x)});
-   return out;
-  }
- }
- return l; // одне й те саме змінено з обох боків — лишається версія цього пристрою
+function loadSt(){
+ st=null;try{st=JSON.parse(lsG("pdsync")||"null")}catch(e){}if(!st||typeof st!=="object"||!st.h)st=newSt();
+ bs={};try{const b=JSON.parse(lsG("pdsyncbase")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))bs=b}catch(e){}
+ // Після оновлення сторінки бази ще немає: беремо поточне значення, якщо воно вже збережене в хмарі
+ if(st.uid&&!passive){Object.keys(st.h).forEach(k=>{if(!(k in bs)&&!st.d[k]){const v=lsG(k);if(h53(v)===st.h[k])bs[k]=v}});saveBs()}
 }
+loadSt();
 let dev=lsG("pddev");if(!dev){dev=Math.random().toString(36).slice(2,10);lsS("pddev",dev)}
 const devName=(/iPhone|iPad/.test(navigator.userAgent)?"iPhone/iPad":/Android/.test(navigator.userAgent)?"Android":/Windows/.test(navigator.userAgent)?"Windows":/Mac/.test(navigator.userAgent)?"Mac":"інший")+" · "+dev.slice(0,4);
 const localSync=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSync(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
@@ -4552,7 +4918,8 @@ let A=null,DB=null,F=null,user=null,unsubKV=null,unsubG=null,ready=false,pushing
 // --- стан на екрані ---
 function show(){
  const dot=$c("sdot"),s=$c("cst");if(!dot||!s)return;
- $c("cin").hidden=!!user||!A;$c("cout").hidden=!user;$c("cmute").checked=!!tgMuted;
+ $c("cin").hidden=!!user||!A||passive;$c("cout").hidden=!user;$c("cmute").checked=!!tgMuted;
+ if(passive){s.textContent="Це додаткова вкладка: хмару веде головна. Усі зміни звідси вона зберігає сама.";dot.className="sdot ";showGuard();return}
  let txt,cls="";
  if(!A)txt=err||"Хмара недоступна (немає зв’язку). Сторінка працює з даними цього браузера.";
  else if(!user)txt="Вхід не виконано: дані лише в цьому браузері.";
@@ -4579,7 +4946,7 @@ function showGuard(){
 }
 // --- запис локальних змін у хмару ---
 function scan(){
- if(!user||!ready||frozenStore||passive)return;
+ if(!user||!ready||frozenStore||passive||held())return;
  const cur=localSync(),now=Date.now();let ch=false;
  new Set([...Object.keys(cur),...Object.keys(st.h)]).forEach(k=>{
   const hv=k in cur?h53(cur[k]):null,old=k in st.h?st.h[k]:null;
@@ -4590,7 +4957,7 @@ function scan(){
 }
 async function push(){
  // Ключ, для якого з хмари прийшла нова версія і чекає злиття, не надсилаємо — інакше він затре чужу зміну
- if(pushing||!user||!DB)return;const ks=Object.keys(st.d).filter(k=>!(inbox[k]&&k in bs));if(!ks.length)return;
+ if(pushing||!user||!DB||passive)return;const ks=Object.keys(st.d).filter(k=>!(inbox[k]&&k in bs));if(!ks.length)return;
  pushing=true;const uid=user.uid,was={},sent={};
  try{
   const b=F.writeBatch(DB);
@@ -4626,7 +4993,7 @@ function applyIn(){
  const ks=Object.keys(inbox);if(!ks.length||frozenStore||passive||bxBusy)return;
  if(!(document.hidden||Date.now()-lastInput>20000))return; // користувач працює — чекаємо 20 с тиші
  frozenStore=true; // сторінка більше нічого не записує до перезавантаження
- const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+ const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else{shMark(k,lsG(k),v);localStorage.setItem(k,v)}}catch(e){}};
  ks.forEach(k=>{const x=inbox[k],rv=x.del?null:String(x.v),lv=lsG(k);
   if(k in bs&&lv!==bs[k]&&lv!==rv){
    // Змінено і тут, і в хмарі: зливаємо; не JSON чи видалений ключ — лишається новіша версія
@@ -4668,20 +5035,35 @@ async function firstLogin(u){
  if(confirm("Замінити дані в хмарі даними ЦЬОГО пристрою?\n\nОК — так, у хмарі будуть дані цього браузера.\nСкасувати — вийти з акаунта, нічого не змінюючи."))return upload();
  await F.signOut(A);return false;
 }
+// Не вдалося прочитати хмару під час першого входу: повтор раз на хвилину і щойно зʼявиться звʼязок
+let loginT=null;
+const loginAgain=()=>{if(!loginT)return;clearTimeout(loginT);loginT=null;if(user&&!passive&&!frozenStore)startUser(user)};
+addEventListener("online",loginAgain);
 async function startUser(u){
+ clearTimeout(loginT);loginT=null;
  user=u;ready=false;err="";inbox={};show();
  if(st.uid!==u.uid){
-  try{if(!await firstLogin(u))return}catch(e){err="не вдалося прочитати хмару ("+(e.code||e.message)+")";show();return}
+  try{if(!await firstLogin(u))return}catch(e){if(user!==u||passive)return;err="не вдалося прочитати хмару ("+(e.code||e.message)+"), повторю за хвилину";loginT=setTimeout(loginAgain,60000);show();return}
  }
+ if(passive||user!==u)return; // поки чекали, головною стала інша вкладка
  unsubKV=F.onSnapshot(F.collection(DB,"users",u.uid,"kv"),onKV,e=>{err="хмара не відповідає ("+(e.code||e.message)+")";show()});
  unsubG=F.onSnapshot(F.doc(DB,"users",u.uid,"meta","guard"),d=>{guard=d.exists()?d.data():null;showGuard()},()=>{});
  scan();
 }
-function stopUser(){if(unsubKV)unsubKV();if(unsubG)unsubG();unsubKV=unsubG=null;user=null;guard=null;ready=false;inbox={};show()}
+function stopUser(){clearTimeout(loginT);loginT=null;if(unsubKV)unsubKV();if(unsubG)unsubG();unsubKV=unsubG=null;user=null;guard=null;ready=false;inbox={};show()}
 // --- «я живий»: пристрій, що надсилає сповіщення (є токен, не вимкнено), щохвилини пише час у хмару і раз на добу пише в Telegram ---
 const dayS=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 let aliveTry=0,tgLast="",gChk=false;
 const guardLate=()=>tgMuted&&tgReady()&&!!guard&&guard.dev!==dev&&Date.now()-guard.t>15*60000&&lsG("pdgwarn")!==String(guard.t);
+// Свіжа позначка сторожа — звичайним запитом до сервера. getDocFromServer тут не годиться: поки є підписка на цей документ (unsubG), бібліотека віддає
+// копію з пам'яті, а після сну телефона чи комп'ютера їй може бути кілька годин (звідси були хибні «Сторож мовчить» одразу після відкриття сайту).
+async function guardNow(u){
+ const t0=Date.now(),r=await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/users/${u.uid}/meta/guard`,{cache:"no-store",headers:{Authorization:"Bearer "+await u.getIdToken()}});
+ if(!r.ok)return null;
+ const f=(await r.json()).fields||{},n=x=>x?Number(x.integerValue!=null?x.integerValue:x.doubleValue):0,s=x=>x&&x.stringValue||"";
+ if(Date.now()-t0>30000||!(n(f.t)>0))return null; // пристрій заснув посеред запиту — відповідь уже теж стара
+ return{t:n(f.t),dev:s(f.dev),name:s(f.name),px:n(f.px)||0,tg:s(f.tg)};
+}
 setInterval(async()=>{
  if(!user||!DB||passive)return;
  const px=lastMsg?Math.round((Date.now()-lastMsg)/1000):9999;
@@ -4696,8 +5078,8 @@ setInterval(async()=>{
   // Після сну комп'ютера guard ще старий: перед тривогою питаємо свіжу позначку в хмари. Немає зв'язку — мовчимо й перевіримо за хвилину
   gChk=true;const u=user.uid;
   try{
-   const d=await Promise.race([F.getDocFromServer(F.doc(DB,"users",u,"meta","guard")),new Promise((_,no)=>setTimeout(no,20000))]);
-   if(user&&user.uid===u&&d.exists()){guard=d.data();showGuard();if(guardLate()){lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")}}
+   const g=await Promise.race([guardNow(user),new Promise((_,no)=>setTimeout(no,20000))]);
+   if(g&&user&&user.uid===u&&!passive){guard=g;showGuard();if(guardLate()){lsS("pdgwarn",String(guard.t));tgSend("⚠️ Сторож мовчить з "+tm(guard.t)+" ("+guard.name+"). Сповіщення зараз ніхто не надсилає.")}}
   }catch(e){}finally{gChk=false}
  }
 },60000);
@@ -4722,10 +5104,16 @@ async function boot(){
  try{
   const[a,b,c]=await Promise.all([import(FB+"app.js"),import(FB+"auth.js"),import(FB+"firestore.js")]);
   F={...b,...c};const app=a.initializeApp(CFG);A=b.getAuth(app);DB=c.getFirestore(app);err="";
-  b.onAuthStateChanged(A,u=>{stopUser();if(u)startUser(u)});show();
+  b.onAuthStateChanged(A,u=>{authU=u;stopUser();if(u&&!passive)startUser(u)});show();
  }catch(e){err="";show();setTimeout(boot,60000)}
 }
-boot();
+// Хмару веде лише головна вкладка. Додаткова під'єднається, щойно стане головною
+let authU=null,booted=false;
+const cloudOn=()=>{if(!booted){booted=true;boot()}else if(authU&&!user)startUser(authU);show()};
+addEventListener("pdmain",()=>{loadSt();cloudOn()});
+addEventListener("pdextra",()=>{stopUser()});
+addEventListener("storage",e=>{if(isSync(e.key))scan()}); // зміни з додаткових вкладок — у хмару, навіть коли ця у фоні
+if(!passive)cloudOn();else show();
 </script>
 </body>
 </html>
