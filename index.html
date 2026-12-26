@@ -1476,7 +1476,7 @@ let fired={};try{const f=JSON.parse(localStorage.getItem("pd3fired")||"{}");if(f
 const saveFired=()=>{try{lsSet("pd3fired",JSON.stringify(fired))}catch(e){}};
 const ackFired=k=>{if(fired[k]){delete fired[k];saveFired();dirty=true}};
 // Сповіщення щойно вимкнулось: показуємо це одразу, щоб клік по старому дзвіночку не ввімкнув його знову
-const hitRender=()=>{dirty=true;syncTb();if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing())render()};
+const hitRender=()=>{dirty=true;syncTb();if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing()&&!prWait())render()};
 function armedN(k){
  const q=pos[k];let n=(ba[k]||[]).filter(x=>!x.fd).length+(sa[k]||[]).filter(x=>!x.fd).length;
  if(q){n+=q.ins.filter(z=>z.al).length+q.outs.filter(z=>z.al).length;if(q.slAl&&q.sl!=null)n++;if(q.aiAl)n++;if(q.aoAl)n++}
@@ -1523,7 +1523,7 @@ function streamSet(){
 }
 function ensureChart(k){const[a,b]=k.split("/"),t=ctf[k]||tf;Promise.all([ensure(a,t),ensure(b,t)]).then(()=>{dirty=true;
  // Якщо графік ще показує «Завантаження…», малюємо одразу, навіть коли мишка над кнопками графіка
- const L=document.getElementById("list"),w=L&&L.querySelector(`.item[data-k="${k}"] .det .empty`);if(w&&!rdOn&&!dragOn()&&!editing())render()})}
+ const L=document.getElementById("list"),w=L&&L.querySelector(`.item[data-k="${k}"] .det .empty`);if(w&&!rdOn&&!dragOn()&&!editing()&&!prWait())render()})}
 function upd(sym,t,c){
  const a=K[sym+"|"+t];if(!a||!a.length)return;
  const l=a[a.length-1];c.w=Date.now();
@@ -2061,6 +2061,7 @@ try{const f=JSON.parse(localStorage.getItem("pd3sect")||"null");if(f&&typeof f==
 const secEsc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const psQ=()=>{const el=document.getElementById("psq");return el?el.value.toLowerCase().split(/[\s,\/]+/).filter(Boolean):[]};
 function render(){
+ prW=false;
  const K0=p=>p.a+"/"+p.b,find=k=>pairs.find(q=>K0(q)===k);
  const hz=+$("hz").value||1.8,rl=+$("rl").value||35,rh=+$("rh").value||65;
  const sigOf=d=>!d||d.rsi==null?null:d.z<=-hz&&d.rsi<=rl?"l":d.z>=hz&&d.rsi>=rh?"s":null;
@@ -2330,6 +2331,17 @@ const chartOf=t=>t&&t.closest?t.closest("canvas.cv"):null;
 // ptT — чим керують зараз (mouse/touch/pen), ptAtT — час останнього руху, ptY — висота кожного пальця (горизонталь — у ptrs)
 let ptT="mouse",ptAtT=0;const ptY=new Map();
 ["pointerdown","pointermove"].forEach(n=>addEventListener(n,e=>{ptT=e.pointerType||"mouse";ptAtT=Date.now();if(n==="pointerdown"||ptrs.has(e.pointerId))ptY.set(e.pointerId,e.clientY)},true));
+// Поки на списку пар натиснуто кнопку миші (або його торкається палець), сам він не перебудовується: інакше рядок зникає між натисканням
+// і відпусканням, і клік губиться. prT — коли натиснули, prW — перебудову відкладено до відпускання. Запобіжник: не довше 5 с
+let prT=0,prI=null,prW=false;
+const prWait=()=>prT>0&&Date.now()-prT<5000&&(prW=true);
+const prEnd=()=>{prT=0;if(!prW)return;prW=false;dirty=true;if(curView==="desk"&&!rdOn&&!drag&&!drawing&&!editing()){dirty=false;render()}};
+LST.addEventListener("pointerdown",e=>{if(e.button===0&&!chartOf(e.target)){prT=Date.now();prI=e.pointerId}},true);
+// Клік приходить після відпускання (від дотику — трохи пізніше): спершу він, потім оновлення списку
+addEventListener("pointerup",e=>{if(!prT||e.pointerId!==prI)return;const t=prT;setTimeout(()=>{if(prT===t)prEnd()},e.pointerType==="touch"?350:30)});
+addEventListener("click",()=>{if(prT)prEnd()});
+addEventListener("pointercancel",e=>{if(prT&&e.pointerId===prI)prEnd()});
+addEventListener("pointermove",e=>{if(prT&&e.pointerType==="mouse"&&!e.buttons)prEnd()}); // відпустили там, де сторінка цього не бачила
 // Поки графік тягнуть, список не перебудовуємо: інакше полотно зникає з-під пальця. 10 с без руху — вважаємо, що відпустили
 const dragOn=()=>!!drag&&ptrs.size>0&&Date.now()-ptAtT<10000;
 // Відстань між двома пальцями в будь-якому напрямку
@@ -3043,7 +3055,7 @@ function runAlerts(){
  try{if(n-lastSigChk>=10000){lastSigChk=n;checkSignals()}}catch(e){}
 }
 setInterval(()=>{
- if(dirty&&curView==="desk"&&!rdOn&&!dragOn()&&!ctlHover&&!editing()){dirty=false;render()}
+ if(dirty&&curView==="desk"&&!rdOn&&!dragOn()&&!ctlHover&&!editing()&&!prWait()){dirty=false;render()}
  if(ws&&ws.readyState===1&&lastMsg&&Date.now()-lastMsg<=STALE_MS)$("stt").textContent="Live · "+new Date(lastMsg).toLocaleTimeString("uk-UA");
  beat();runAlerts();watchdog();flushJ();jRes();
 },1000);
@@ -4466,7 +4478,7 @@ const bxNum=v=>{const n=+v;return isFinite(n)?n:0};
 const bxNf=(v,d)=>{const n=+v;if(!isFinite(n))return "—";const a=Math.abs(n);return n.toLocaleString("uk-UA",{maximumFractionDigits:d!=null?d:a>=100?2:a>=1?4:8})};
 function bxDec(step){const s=String(step);if(/e-/i.test(s))return +s.split(/e-/i)[1];return (s.split(".")[1]||"").replace(/0+$/,"").length}
 function bxFloor(x,step){const st=+step;if(!(st>0)||!(x>0))return "0";const n=Math.floor(x/st+1e-9);return (n*st).toFixed(bxDec(step))}
-const bxRefresh=()=>{dirty=true;try{if(!editing())render()}catch(e){}};
+const bxRefresh=()=>{dirty=true;try{if(!editing()&&!prWait())render()}catch(e){}};
 function bxReady(){
  if(!bxCfg.on){note("Ордери Binance вимкнені: «Налаштування → Binance».");return false}
  if(passive){note("Ордери Binance відправляє лише головна вкладка. Натисніть «Зробити головною» вгорі сторінки й повторіть.");return false}
